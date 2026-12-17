@@ -246,6 +246,34 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .cta-v { font: 600 17px/1.15 var(--display); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cta.alt { background: transparent; border: 1px solid var(--crimson); }
 
+/* hold-to-confirm: press and hold ~1 s, a crimson fill sweeps across, then a check pops */
+.dock-row { display: flex; align-items: stretch; gap: 8px; }
+.cta-wrap { position: relative; flex: 1; min-width: 0; }
+.cta.hold { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--crimson); transition: transform 0.45s var(--spring), background-color 0.18s, opacity 0.2s; }
+.cta.hold.holding { background-color: rgba(217, 38, 56, 0.2); }
+.cta-fill { position: absolute; inset: -1px; z-index: -1; background: var(--crimson); transform-origin: left center; transform: scaleX(0); pointer-events: none; }
+.cta.hold .cta-k, .cta.hold .cta-v { transition: opacity 0.15s, transform 0.4s var(--spring); }
+.cta.hold.confirmed .cta-k, .cta.hold.confirmed .cta-v { opacity: 0; transform: scale(0.92); }
+.cta-check { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: 0; transform: scale(0.4); pointer-events: none; }
+.cta-check svg { width: 30px; height: 30px; fill: none; stroke: var(--white); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.cta.hold.confirmed .cta-check { animation: checkPop 0.62s var(--spring) forwards; }
+.cta-hint {
+  position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 2; padding: 7px 12px; border-radius: 12px;
+  background: var(--navy); border: 1px solid var(--line-strong); white-space: nowrap; pointer-events: none;
+  font: 600 11px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--white);
+  opacity: 0; transform: translate(-50%, 6px) scale(0.96); transition: opacity 0.18s, transform 0.4s var(--spring);
+}
+.cta-hint.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+.cta-hint:empty { display: none; }
+.back-btn {
+  flex: none; min-width: 76px; min-height: 58px; padding: 0 12px 0 6px; border-radius: 18px; border: 1px solid var(--line-mid);
+  display: flex; align-items: center; justify-content: center; gap: 2px; font: 600 15px/1 var(--sans); color: var(--white);
+  animation: backIn 0.45s var(--spring);
+}
+.back-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--white); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.back-btn:active { background: rgba(255, 255, 255, 0.08); }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
 /* ---------- completion overlay ---------- */
 .overlay {
   position: fixed; inset: 0; z-index: 30; background: var(--navy);
@@ -324,6 +352,8 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 @keyframes drawArc { to { stroke-dashoffset: 0; } }
 @keyframes drawCheck { to { stroke-dashoffset: 0; } }
 @keyframes popIn { 0% { transform: scale(0.6); } 100% { transform: scale(1); } }
+@keyframes checkPop { 0% { opacity: 0; transform: scale(0.4); } 35% { opacity: 1; } 100% { opacity: 1; transform: scale(1); } }
+@keyframes backIn { 0% { opacity: 0; transform: translateX(-10px) scale(0.9); } 100% { opacity: 1; transform: none; } }
 @keyframes burst { 0% { opacity: 0; transform: rotate(var(--a)) translateY(-54px) scaleY(0.4); } 30% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(-78px) scaleY(1); } }
 
 .rest { border-radius: 12px; }

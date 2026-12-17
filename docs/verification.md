@@ -37,3 +37,12 @@ Unit tests: 14/14, including PBKDF2/AES-GCM round trip, wrong-password and tampe
 - Live: `docs/evidence/live/live-check.json`, `live-lock-screen-393x852.png`, `live-unlocked-393x852.png` (from `node scripts/verify-live.mjs`).
 
 Known limit: earlier commits in this public repo (before the lock screen) contain the Watch history in plaintext. It's gone from the current files and the live site, but stays in git history unless the history is rewritten.
+
+## Hold-to-confirm red button and Back (2026-12-17, branch `feat/hold-to-confirm`)
+
+Unit tests: 31/31, including 6 new undo tests in `test/undo.test.js`. Browser: `e2e.mjs` 58/58 and `e2e-volume.mjs` 27/27, both now pressing and holding the red button, plus the new `e2e-hold.mjs` at 24/24. Results are in `docs/evidence/hold/results.json`.
+- H1–H3c, H7, H8: a quick tap (80 ms) and releases at 600 and ~940 ms do nothing; a 1.2 s hold logs exactly one set; holding 3 s still confirms once; sliding off the button cancels; a plain click never acts; the "Workout complete" state also needs a hold. All use real mouse pointer events.
+- H4, H5: real touch events (CDP) and keyboard (Space or Enter held) behave the same way. H6: no text selection, touch callout or context menu. H10: works with reduced motion.
+- B0–B3: Back is hidden until something is confirmed. It restores the exact stored state in all six routine/split combinations, and repeated Backs walk back step by step. B2: Back after the confirm that completes a workout returns the session count, streak, progress and Volume totals to their earlier values.
+- L1: no horizontal overflow at 393 px with Back and the rest timer showing; Back is 79 × 58 pt.
+- Frames: `hold/01-quick-tap-hint.png`, `hold/02-fill-*.png`, `hold/03-confirm-check-pop.png`, `hold/04-after-confirm-back.png`, `hold/05-back-visible-with-rest-timer.png`, `hold/06-completed.png` … `hold/08-after-back-restored.png`. Recording: `hold/hold-and-back-393x852.webm`.

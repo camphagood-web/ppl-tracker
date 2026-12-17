@@ -115,7 +115,20 @@
       <button class="chip press" type="button" id="restSkip">Skip</button>
     </div>
   </div>
-  <button class="cta press" type="button" id="cta"><span class="cta-k" id="ctaK">Log set</span><span class="cta-v" id="ctaV"></span></button>
+  <div class="dock-row">
+    <button class="back-btn press" type="button" id="backBtn" hidden aria-label="Back: undo the last confirm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg><span>Back</span>
+    </button>
+    <div class="cta-wrap">
+      <div class="cta-hint" id="ctaHint" role="status" aria-live="polite"></div>
+      <button class="cta hold press" type="button" id="cta" aria-describedby="ctaHow">
+        <span class="cta-fill" id="ctaFill" aria-hidden="true"></span>
+        <span class="cta-k" id="ctaK">Log set</span><span class="cta-v" id="ctaV"></span>
+        <span class="cta-check" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+      </button>
+      <span class="sr-only" id="ctaHow">Press and hold for one second to confirm</span>
+    </div>
+  </div>
 </div>
 
 <div class="overlay" id="complete" role="dialog" aria-modal="true" aria-labelledby="cTitle" hidden>

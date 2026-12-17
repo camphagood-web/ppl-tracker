@@ -232,3 +232,67 @@ export function mergeState(local, incoming) {
   out.sessions = [...byId.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return { state: out, added };
 }
+
+// ---- Undo for the hold-to-confirm button ----
+// undoBegin() snapshots what a confirm can touch; undoCommit() records what it changed; undoApply()
+// puts back the earlier values. Each value is restored only if it still equals what the confirm left
+// behind, so a weight edited after the confirm survives Back. Restores: the set, the exercise entry,
+// the day's start/update times, logged weights and any session the confirm completed (which brings
+// back the earlier session count, streak and Volume totals, since those are derived from state).
+const undoClone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const undoSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+export function undoBegin(state, date, routine, split, exId, index) {
+  const key = dayKey(date, routine, split);
+  const day = state.days[key];
+  return {
+    key, date, routine, split, exId, index, dayExisted: !!day,
+    before: {
+      ex: undoClone(day ? day.ex[exId] : undefined),
+      startedAt: day ? day.startedAt : null,
+      updatedAt: day ? day.updatedAt : null,
+      weights: undoClone(state.weights),
+      sessionIds: state.sessions.map((s) => s.id),
+    },
+  };
+}
+
+export function undoCommit(state, begin) {
+  const day = state.days[begin.key];
+  const bw = begin.before.weights;
+  const weights = [];
+  for (const k of new Set([...Object.keys(state.weights), ...Object.keys(bw)])) {
+    if (!undoSame(state.weights[k], bw[k])) weights.push({ k, before: undoClone(bw[k]), after: undoClone(state.weights[k]) });
+  }
+  return {
+    key: begin.key, date: begin.date, routine: begin.routine, split: begin.split, exId: begin.exId, index: begin.index,
+    dayExisted: begin.dayExisted,
+    before: { ex: begin.before.ex, startedAt: begin.before.startedAt, updatedAt: begin.before.updatedAt },
+    after: { ex: undoClone(day ? day.ex[begin.exId] : undefined), startedAt: day ? day.startedAt : null, updatedAt: day ? day.updatedAt : null },
+    weights,
+    created: state.sessions.filter((s) => !begin.before.sessionIds.includes(s.id)).map((s) => s.id),
+  };
+}
+
+// Returns true if something was undone, false if that set is no longer checked (nothing to undo).
+export function undoApply(state, u) {
+  const day = state.days[u.key];
+  const cur = day && day.ex[u.exId];
+  if (!cur || !Array.isArray(cur.sets) || !cur.sets[u.index]) return false;
+  if (undoSame(cur, u.after.ex)) {
+    if (u.before.ex === undefined) delete day.ex[u.exId];
+    else day.ex[u.exId] = undoClone(u.before.ex);
+  } else {
+    cur.sets[u.index] = false;
+  }
+  if (day.startedAt === u.after.startedAt) day.startedAt = u.before.startedAt;
+  if (day.updatedAt === u.after.updatedAt) day.updatedAt = u.before.updatedAt;
+  if (!u.dayExisted && !Object.keys(day.ex).length && !day.startedAt) delete state.days[u.key];
+  for (const w of u.weights) {
+    if (!undoSame(state.weights[w.k], w.after)) continue;
+    if (w.before === undefined) delete state.weights[w.k];
+    else state.weights[w.k] = undoClone(w.before);
+  }
+  if (u.created.length) state.sessions = state.sessions.filter((s) => !u.created.includes(s.id));
+  return true;
+}

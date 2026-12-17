@@ -6,6 +6,7 @@ import { nyToday, isISODate, splitForDate, defaultRoutine, isWeekday, formatLong
 import {
   loadState, saveState, getSets, getWeight, setWeight, setSet, progress, findSession, completeSession,
   stats, buildSummary, makeBackup, parseBackup, mergeState, getDay, setCount, emptyState,
+  undoBegin, undoCommit, undoApply,
 } from './store.js';
 import { mountVolume } from './volume-ui.js';
 
@@ -241,6 +242,7 @@ export function startApp() {
     } else {
       dock.classList.add('is-hidden');
     }
+    renderBack();
   }
 
   function renderWatch() {
@@ -286,7 +288,8 @@ export function startApp() {
       renderProgress();
       renderCTA();
       renderStats(true);
-      if (isNew) setTimeout(() => showComplete(session), reduceMotion.matches ? 0 : 450);
+      clearTimeout(completeTimer);
+      if (isNew) completeTimer = setTimeout(() => { if (findSession(state, today, view.routine, view.split) === session) showComplete(session); }, reduceMotion.matches ? 0 : 450);
       return;
     }
     if (ex.type !== 'timed') startRest();
@@ -376,6 +379,7 @@ export function startApp() {
 
   // ---------- completion ----------
   let lastFocus = null;
+  let completeTimer = 0;
   function showComplete(session) {
     const s = stats(state, today);
     $('cTitle').textContent = `${session.split} complete`;
@@ -460,6 +464,7 @@ export function startApp() {
       if (!window.confirm(`Import this backup (${n} session${n === 1 ? '' : 's'})? It merges with this device; the latest change wins.`)) return;
       const { state: merged, added } = mergeState(state, incoming);
       state = merged;
+      undoStacks.clear();
       persist();
       resetView();
       renderAll();
@@ -504,6 +509,7 @@ export function startApp() {
     if (!window.confirm(`Clear today's checked sets for ${view.split}? Logged sessions stay.`)) return;
     const day = getDay(state, today, view.routine, view.split);
     if (day) { for (const id of Object.keys(day.ex)) day.ex[id].sets = []; day.startedAt = null; }
+    undoStacks.delete(undoCtx());
     persist();
     closeMenu();
     stopRest(true);
@@ -540,11 +546,159 @@ export function startApp() {
     renderAll();
   });
 
-  $('cta').addEventListener('click', () => {
+  // ---------- red button: hold to confirm ----------
+  // The button only acts after a ~1 s press-and-hold (touch, mouse, or Space/Enter held down).
+  // A crimson fill sweeps across while held; letting go early springs it back and shows a hint.
+  const HOLD_MS = 1000;
+  const cta = $('cta'), ctaFill = $('ctaFill');
+  const holdCta = { active: false, src: null, pointerId: null, t0: 0, anim: null, timer: 0, done: false, token: 0, hintTimer: 0 };
+  const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function fillScale() {
+    const m = getComputedStyle(ctaFill).transform;
+    const v = m && m !== 'none' ? m.match(/^matrix\(([^,]+)/) : null;
+    return v ? Math.max(0, Math.min(1, parseFloat(v[1]))) : 0;
+  }
+  function showHint(text = 'Hold to confirm') {
+    const h = $('ctaHint');
+    h.textContent = text;
+    void h.offsetWidth;
+    h.classList.add('show');
+    clearTimeout(holdCta.hintTimer);
+    holdCta.hintTimer = setTimeout(() => { h.classList.remove('show'); setTimeout(() => { if (!h.classList.contains('show')) h.textContent = ''; }, 250); }, 1500);
+  }
+  function hideHint() { clearTimeout(holdCta.hintTimer); $('ctaHint').classList.remove('show'); }
+
+  function holdStart(src, pointerId = null) {
+    if (holdCta.active || $('dock').classList.contains('is-hidden')) return;
+    holdCta.active = true; holdCta.src = src; holdCta.pointerId = pointerId; holdCta.done = false;
+    holdCta.t0 = performance.now();
+    const token = ++holdCta.token;
+    if (holdCta.anim) holdCta.anim.cancel();
+    cta.classList.remove('confirmed');
+    cta.classList.add('holding');
+    hideHint();
+    holdCta.anim = ctaFill.animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1 }],
+      { duration: HOLD_MS, easing: 'cubic-bezier(0.35, 0.1, 0.6, 1)', fill: 'forwards' });
+    const fire = () => { if (holdCta.token === token && holdCta.active && !holdCta.done) holdComplete(); };
+    holdCta.anim.finished.then(fire, () => {});
+    holdCta.timer = setTimeout(fire, HOLD_MS + 30); // backup if the animation clock is throttled
+  }
+
+  function holdComplete() {
+    holdCta.done = true;
+    clearTimeout(holdCta.timer);
+    haptic(isIOS ? [10, 60, 10] : 35); // firm: one strong buzz (Android) / a double tick (iOS)
+    retrigger(cta, 'confirmed');
+    ctaConfirm();
+    const token = holdCta.token;
+    setTimeout(() => {
+      if (holdCta.token !== token) return;
+      const fade = ctaFill.animate([{ transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: reduceMotion.matches ? 1 : 260, easing: 'ease-out', fill: 'forwards' });
+      fade.finished.then(() => {
+        if (holdCta.token !== token) return;
+        if (holdCta.anim) holdCta.anim.cancel();
+        fade.cancel();
+        cta.classList.remove('holding', 'confirmed');
+      }, () => {});
+    }, reduceMotion.matches ? 250 : 520);
+  }
+
+  // Ends a press. Before the fill completes: spring back, no action, show the hint.
+  function holdRelease() {
+    if (!holdCta.active) return;
+    holdCta.active = false;
+    clearTimeout(holdCta.timer);
+    if (holdCta.done) return;
+    holdCta.token++;
+    const from = fillScale();
+    if (holdCta.anim) holdCta.anim.cancel();
+    const token = holdCta.token;
+    holdCta.anim = ctaFill.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(0)' }],
+      { duration: reduceMotion.matches ? 1 : 520, easing: cssVar('--spring-soft') || 'ease-out', fill: 'forwards' });
+    holdCta.anim.finished.then(() => { if (holdCta.token === token) cta.classList.remove('holding'); }, () => {});
+    showHint();
+  }
+
+  function ctaConfirm() {
     const t = nextTarget();
-    if (t) toggleSet(t.ex, t.i, true);
-    else if (findSession(state, today, view.routine, view.split)) showComplete(findSession(state, today, view.routine, view.split));
+    if (t) {
+      const begin = undoBegin(state, today, view.routine, view.split, t.ex.id, t.i);
+      toggleSet(t.ex, t.i, true);
+      pushUndo(undoCommit(state, begin));
+    } else {
+      const s = findSession(state, today, view.routine, view.split);
+      if (s) showComplete(s); // opens the share screen; nothing to undo (Done closes it)
+    }
+  }
+
+  cta.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { cta.setPointerCapture(e.pointerId); } catch {}
+    holdStart('pointer', e.pointerId);
   });
+  const endPointer = (e) => { if (holdCta.src === 'pointer' && e.pointerId === holdCta.pointerId) holdRelease(); };
+  cta.addEventListener('pointerup', endPointer);
+  cta.addEventListener('pointercancel', endPointer);
+  cta.addEventListener('lostpointercapture', endPointer);
+  cta.addEventListener('pointermove', (e) => {
+    if (!holdCta.active || holdCta.src !== 'pointer' || e.pointerId !== holdCta.pointerId) return;
+    const r = cta.getBoundingClientRect(), slop = 24;
+    if (e.clientX < r.left - slop || e.clientX > r.right + slop || e.clientY < r.top - slop || e.clientY > r.bottom + slop) holdRelease();
+  });
+  cta.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.repeat) holdStart('key');
+  });
+  cta.addEventListener('keyup', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (holdCta.src === 'key') holdRelease();
+  });
+  cta.addEventListener('blur', () => { if (holdCta.src === 'key') holdRelease(); });
+  cta.addEventListener('click', (e) => e.preventDefault()); // a plain click never acts
+  cta.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('blur', holdRelease);
+
+  // ---------- Back: undo the last confirm ----------
+  const undoStacks = new Map(); // 'date|routine|split' -> [undo entries], newest last
+  const undoCtx = () => `${today}|${view.routine}|${view.split}`;
+  function pushUndo(u) {
+    const k = undoCtx();
+    const st = undoStacks.get(k) || [];
+    st.push(u);
+    if (st.length > 50) st.shift();
+    undoStacks.set(k, st);
+    renderBack();
+  }
+  function renderBack() {
+    const st = undoStacks.get(undoCtx());
+    const b = $('backBtn');
+    const show = !!(st && st.length);
+    if (b.hidden === show) b.hidden = !show;
+  }
+  function goBack() {
+    const st = undoStacks.get(undoCtx());
+    const u = st && st.pop();
+    if (!u) { renderBack(); return; }
+    clearTimeout(completeTimer);
+    const ok = undoApply(state, u);
+    persist();
+    stopRest(true);
+    if (!$('complete').hidden) hideCompleteSilently();
+    const ex = exById(u.exId);
+    syncCards();
+    renderProgress();
+    renderStats(true);
+    renderElapsed();
+    if (vol) vol.refresh();
+    haptic(10);
+    if (!ok || !ex) { toast('Nothing to undo there'); return; }
+    toast(ex.type === 'timed' ? `Back: ${ex.name} not done` : `Back: set ${u.index + 1} of ${setCount(ex)} · ${ex.name}`);
+    const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
+    if (card) setTimeout(() => scrollCardIntoView(card), reduceMotion.matches ? 0 : 120);
+  }
+  $('backBtn').addEventListener('click', goBack);
   $('doneBanner').addEventListener('click', () => {
     const s = findSession(state, today, view.routine, view.split);
     if (s) showComplete(s);
@@ -602,7 +756,8 @@ export function startApp() {
   setInterval(renderElapsed, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (!dateOverride && nyToday() !== today) { today = nyToday(); resetView(); stopRest(true); renderAll(); return; }
+    if (!dateOverride && nyToday() !== today) { today = nyToday(); undoStacks.clear(); resetView(); stopRest(true); renderAll(); return; }
+    if (document.visibilityState !== 'visible') holdRelease();
     tickRest();
     renderElapsed();
   });
@@ -682,9 +837,10 @@ export function startApp() {
   applyLock();
 
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);
+  let vol = null;
   renderAll();
-  mountVolume({ getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic, reduceMotion });
+  vol = mountVolume({ getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic, reduceMotion });
 
   // test hook (read-only snapshot)
-  window.__ppl = { get locked() { return !unlock; }, get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, emptyState, setCount };
+  window.__ppl = { get locked() { return !unlock; }, get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, get undoDepth() { const st = undoStacks.get(undoCtx()); return st ? st.length : 0; }, HOLD_MS, emptyState, setCount };
 }

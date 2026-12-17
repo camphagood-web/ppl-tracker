@@ -8,6 +8,17 @@ import { ROUTINES } from '../src/exercises.js';
 import { emptyState, setSet, completeSession, STORAGE_KEY } from '../src/store.js';
 import { volPlanned, volSummary } from '../src/volume.js';
 
+
+// The red button is press-and-hold (~1 s). Real mouse down, hold, release.
+async function holdCTA(page, ms = 1150) {
+  const b = await page.locator('#cta').boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+  await page.waitForTimeout(60);
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EVID = path.join(root, 'docs/evidence');
 const SINGLE = path.join(root, 'dist-single/ppl-tracker.html');
@@ -190,7 +201,7 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   const s = emptyState();
   logSplit(s, TODAY, 'gym', 'Push', { except: 1 }); // everything but the walk
   await seed(page, s);
-  await page.click('#cta'); // mark the walk done -> session completes
+  await holdCTA(page); // mark the walk done -> session completes
   await settle(page, 2600);
   if (await visible(page, '#complete')) { await page.click('#cDone'); await settle(page, 400); }
   await page.click('#viewNav [data-view="volume"]');

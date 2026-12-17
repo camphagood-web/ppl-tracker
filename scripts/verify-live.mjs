@@ -77,7 +77,11 @@ await p.screenshot({ path: `${OUT}/live-volume-393x852.png` });
 check('L-VOLUME', 'Volume tab renders hero stats, muscle-group bars and the Logged/Planned toggle', v0.hero && v0.bars >= 10 && v0.logged && v0.planned && plannedOn === 'true', { ...v0, plannedSelectable: plannedOn === 'true' });
 await p.click('#viewNav [data-view="workout"]');
 await p.waitForTimeout(500);
-await p.click('#cta');
+{ // press-and-hold ~1 s (works on the hold-to-confirm build and on the older tap build)
+  const bb = await p.locator('#cta').boundingBox();
+  await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+  await p.mouse.down(); await p.waitForTimeout(1150); await p.mouse.up();
+}
 await p.waitForTimeout(300);
 await p.click('#viewNav [data-view="volume"]');
 await p.waitForTimeout(900);

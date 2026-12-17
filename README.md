@@ -45,7 +45,8 @@ The app opens on a lock screen. The password lives only in `PASSWORD.txt` on the
 
 - **Routine switch** at the top: Gym PPL or Home Pilot. Home Pilot is the default Dec 21, 2026 – Jan 3, 2027. A manual switch sticks for that day only.
 - **Today's split** is auto-selected (America/New_York): Mon Push, Tue Pull, Wed Legs, Thu Push, Fri Pull. Sat/Sun show Monday's split (Push). Any tab can be opened.
-- **One-thumb logging:** the big crimson button at the bottom logs the next set. You can also tap any set pill directly. After each set, the rest timer starts and the next set is highlighted. When an exercise is done, its card collapses with a check and the list glides to the next exercise.
+- **One-thumb logging:** press and hold the big crimson button at the bottom for about a second to log the next set. A crimson fill sweeps across while you hold, and it confirms with a check and a haptic when the fill completes. Letting go early, or a quick tap, does nothing (a quick tap shows "Hold to confirm"). Holding Space or Enter works too. You can also tap any set pill directly.
+- **Back:** after the red button logs a set, a **‹ Back** button appears beside it. Back undoes the last thing the red button did and returns to the previous step: the set unchecks, the progress bar drops back, and if that set finished the workout, the session, streak and Volume totals go back too. Tap it again to step further back. A weight you changed after logging is kept. After each set, the rest timer starts and the next set is highlighted. When an exercise is done, its card collapses with a check and the list glides to the next exercise.
 - **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight. Bodyweight and timed items have no weight control.
 - **Rest timer:** 90 s by default (change it in Menu). Tap **+30s** or **Skip**. At zero it shows GO, pulses and vibrates where the device supports it.
 - **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email. A "workout complete" banner stays on the page.
@@ -98,6 +99,7 @@ npm run build        # src/ -> site/ and dist-single/ppl-tracker.html (re-encryp
 npm test             # unit tests: schedule, streak, store, summary, backup merge
 npm run e2e          # build + headless checks (lock, workout, volume) at 393x852, writes docs/evidence/ (needs PASSWORD.txt + private/)
 npm run e2e:volume   # Volume view checks only
+npm run e2e:hold     # hold-to-confirm and Back checks only (writes docs/evidence/hold/)
 npm run serve        # serve site/ at http://localhost:8080
 npm run icons        # re-render PNG icons from src/icons/icon.svg
 ```

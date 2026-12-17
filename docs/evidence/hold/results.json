@@ -1,0 +1,313 @@
+{
+  "ranAt": "2026-12-17T23:17:13.401Z",
+  "viewport": {
+    "width": 393,
+    "height": 852
+  },
+  "passed": 24,
+  "total": 24,
+  "checks": [
+    {
+      "id": "B0",
+      "name": "Back is hidden before anything is confirmed",
+      "pass": true
+    },
+    {
+      "id": "H1",
+      "name": "Quick tap (80 ms, mouse) logs nothing and shows \"Hold to confirm\"",
+      "pass": true,
+      "detail": {
+        "sets": 0,
+        "hint": "Hold to confirm",
+        "hintShown": true
+      }
+    },
+    {
+      "id": "H2",
+      "name": "Release at 600 ms: fill was part-way, springs back to empty, nothing logged",
+      "pass": true,
+      "detail": {
+        "sets": 0,
+        "fillAt600": 0.687,
+        "fillJustAfterRelease": 0.572,
+        "fillAfterSpring": 0,
+        "holding": false
+      }
+    },
+    {
+      "id": "H2b",
+      "name": "Release at ~940 ms still does nothing",
+      "pass": true,
+      "detail": {
+        "sets": 0
+      }
+    },
+    {
+      "id": "H3",
+      "name": "Full 1.2 s hold logs exactly one set, with the check pop and one firm haptic",
+      "pass": true,
+      "detail": {
+        "sets": 1,
+        "confirmedClass": true,
+        "firmHaptic": 1,
+        "pressed": "true"
+      }
+    },
+    {
+      "id": "H3b",
+      "name": "Holding 3 s confirms only once (no repeat while held)",
+      "pass": true,
+      "detail": {
+        "sets": 2
+      }
+    },
+    {
+      "id": "H3c",
+      "name": "Sliding the finger off the button mid-hold cancels it",
+      "pass": true,
+      "detail": {
+        "sets": 2
+      }
+    },
+    {
+      "id": "H6",
+      "name": "No text selection or callout: user-select none, touch-callout none, context menu blocked, nothing selected after holds",
+      "pass": true,
+      "detail": {
+        "userSelect": "none",
+        "callout": "",
+        "contextMenuBlocked": true,
+        "selection": ""
+      }
+    },
+    {
+      "id": "H7",
+      "name": "A plain click event (no hold) does nothing",
+      "pass": true
+    },
+    {
+      "id": "HERR1",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "H4",
+      "name": "Touch: a quick tap does nothing; a 1.25 s touch hold logs one set (Home Pilot)",
+      "pass": true,
+      "detail": {
+        "afterTap": 0,
+        "afterHold": 1,
+        "routine": "home"
+      }
+    },
+    {
+      "id": "H5",
+      "name": "Keyboard: a quick Enter does nothing; holding Space or Enter ~1.2 s confirms once each",
+      "pass": true,
+      "detail": {
+        "quickEnter": 1,
+        "holdSpace": 2,
+        "holdEnter": 3
+      }
+    },
+    {
+      "id": "HERR2",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B1",
+      "name": "Every split in both routines: Back after a confirm restores state exactly and the progress label",
+      "pass": true,
+      "detail": [
+        {
+          "routine": "gym",
+          "split": "Push",
+          "equal": true,
+          "backVisible": true,
+          "progBefore": "1 / 22 sets",
+          "progAfterConfirm": "2 / 22 sets",
+          "progAfterBack": "1 / 22 sets"
+        },
+        {
+          "routine": "gym",
+          "split": "Pull",
+          "equal": true,
+          "backVisible": true,
+          "progBefore": "1 / 28 sets",
+          "progAfterConfirm": "2 / 28 sets",
+          "progAfterBack": "1 / 28 sets"
+        },
+        {
+          "routine": "gym",
+          "split": "Legs",
+          "equal": true,
+          "backVisible": true,
+          "progBefore": "1 / 15 sets",
+          "progAfterConfirm": "2 / 15 sets",
+          "progAfterBack": "1 / 15 sets"
+        },
+        {
+          "routine": "home",
+          "split": "Push",
+          "equal": true,
+          "backVisible": true,
+          "progBefore": "1 / 21 sets",
+          "progAfterConfirm": "2 / 21 sets",
+          "progAfterBack": "1 / 21 sets"
+        },
+        {
+          "routine": "home",
+          "split": "Pull",
+          "equal": true,
+          "backVisible": true,
+          "progBefore": "1 / 24 sets",
+          "progAfterConfirm": "2 / 24 sets",
+          "progAfterBack": "1 / 24 sets"
+        },
+        {
+          "routine": "home",
+          "split": "Legs",
+          "equal": true,
+          "backVisible": true,
+          "progBefore": "1 / 14 sets",
+          "progAfterConfirm": "2 / 14 sets",
+          "progAfterBack": "1 / 14 sets"
+        }
+      ]
+    },
+    {
+      "id": "L1",
+      "name": "At 393 px with Back + rest timer showing: no horizontal overflow, Back ≥ 44 pt, button fully on screen",
+      "pass": true,
+      "detail": {
+        "scrollW": 393,
+        "back": {
+          "w": 79,
+          "h": 58
+        },
+        "cta": {
+          "left": 103,
+          "right": 377,
+          "w": 274
+        }
+      }
+    },
+    {
+      "id": "B3",
+      "name": "Three confirms then three Backs returns to the starting state; Back hides when nothing is left",
+      "pass": true,
+      "detail": {
+        "depth": 0
+      }
+    },
+    {
+      "id": "HERR3",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "B2",
+      "name": "Back after completing: session count, streak, progress, Volume totals and stored state all return to before",
+      "pass": true,
+      "detail": {
+        "before": {
+          "sessions": "1",
+          "streak": "1",
+          "prog": "21 / 22 sets",
+          "vol": {
+            "lbs": "13320",
+            "sets": "21",
+            "sessions": "0"
+          }
+        },
+        "completed": {
+          "sessions": "2",
+          "streak": "2",
+          "prog": "22 / 22 sets",
+          "vol": {
+            "lbs": "13320",
+            "sets": "21",
+            "sessions": "1"
+          }
+        },
+        "afterBack": {
+          "sessions": "1",
+          "streak": "1",
+          "prog": "21 / 22 sets",
+          "vol": {
+            "lbs": "13320",
+            "sets": "21",
+            "sessions": "0"
+          }
+        },
+        "stateEqual": true,
+        "bannerHidden": true
+      }
+    },
+    {
+      "id": "B2b",
+      "name": "Holding again re-completes the workout exactly once",
+      "pass": true,
+      "detail": {
+        "sessions": 2
+      }
+    },
+    {
+      "id": "H8",
+      "name": "\"Workout complete\" button: a tap does nothing, a hold opens the share screen",
+      "pass": true,
+      "detail": {
+        "tapKeptClosed": true,
+        "holdOpened": true
+      }
+    },
+    {
+      "id": "HERR4",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "H9",
+      "name": "Fill sweeps forward while held (frames saved)",
+      "pass": true,
+      "detail": [
+        {
+          "ms": 80,
+          "fill": 0.029
+        },
+        {
+          "ms": 330,
+          "fill": 0.291
+        },
+        {
+          "ms": 580,
+          "fill": 0.664
+        },
+        {
+          "ms": 830,
+          "fill": 0.937
+        }
+      ]
+    },
+    {
+      "id": "H10",
+      "name": "prefers-reduced-motion: tap does nothing, hold confirms once",
+      "pass": true,
+      "detail": {
+        "afterTap": 0,
+        "afterHold": 1
+      }
+    },
+    {
+      "id": "VIDEO",
+      "name": "Recording of the hold fill and Back saved",
+      "pass": true,
+      "detail": "docs/evidence/hold/hold-and-back-393x852.webm"
+    }
+  ]
+}

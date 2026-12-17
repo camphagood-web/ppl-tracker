@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-17T22:29:27.836Z",
+  "ranAt": "2026-12-17T23:15:09.104Z",
   "viewport": {
     "width": 393,
     "height": 852
@@ -113,7 +113,7 @@
         "watchRows": 7,
         "rowsMatchPrivateData": true,
         "keptUnlocked": true,
-        "unlockMs": 88
+        "unlockMs": 90
       }
     },
     {
@@ -552,7 +552,7 @@
       "name": "Crimson appears only on interactive elements (5 UI states incl. lock screen)",
       "pass": true,
       "detail": {
-        "totalCrimsonUses": 268,
+        "totalCrimsonUses": 276,
         "nonInteractive": []
       }
     },

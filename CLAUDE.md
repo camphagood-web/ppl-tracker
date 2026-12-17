@@ -5,7 +5,7 @@ A private single-user Push/Pull/Legs workout tracker for iPhone Safari. It's a p
 ## Layout
 - `src/` is the source: `exercises.js` (routine data), `crypto.js` (PBKDF2 + AES-GCM), `vault.js` (GENERATED encrypted Watch history, safe to commit), `schedule.js` (NY dates, split, Home Pilot window, streak), `store.js` (state, persistence, summary, backup merge), `volume.js` (muscle-group map, tonnage, weekly and planned volume math), `volume-ui.js` + `volume.css` (Volume view), `app.js` (UI), `app.css`, `index.html` (template), `icons/`.
 - `scripts/build.mjs` concatenates the modules into one classic script and writes `site/` and `dist-single/ppl-tracker.html`. Both outputs are committed.
-- `test/` has unit tests (node:test). `scripts/e2e.mjs` runs the Playwright checks and writes `docs/evidence/`; `scripts/e2e-volume.mjs` checks the Volume view (`npm run e2e:volume`).
+- `test/` has unit tests (node:test). `scripts/e2e.mjs` runs the Playwright checks and writes `docs/evidence/`; `scripts/e2e-volume.mjs` checks the Volume view (`npm run e2e:volume`). `scripts/e2e-hold.mjs` checks the hold-to-confirm red button and Back (`npm run e2e:hold`, writes `docs/evidence/hold/`).
 
 ## Commands
 - Build: `npm run build`. Test: `npm test`. E2E + evidence: `npm run e2e`. Serve site: `npm run serve`.

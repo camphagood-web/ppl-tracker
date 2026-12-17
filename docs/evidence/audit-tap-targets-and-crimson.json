@@ -723,9 +723,33 @@
         "interactive": true
       },
       {
-        "el": "cta press",
+        "el": "cta hold press",
         "pseudo": null,
         "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-right-color",
         "interactive": true
       }
     ],
@@ -1455,9 +1479,33 @@
         "interactive": true
       },
       {
-        "el": "cta press",
+        "el": "cta hold press",
         "pseudo": null,
         "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "cta hold press",
+        "pseudo": null,
+        "prop": "border-right-color",
         "interactive": true
       },
       {
@@ -1515,25 +1563,25 @@
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-top-color",
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-bottom-color",
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-left-color",
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-right-color",
         "interactive": true
@@ -1569,25 +1617,25 @@
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-top-color",
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-bottom-color",
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-left-color",
         "interactive": true
       },
       {
-        "el": "cta press alt",
+        "el": "cta hold press alt",
         "pseudo": null,
         "prop": "border-right-color",
         "interactive": true

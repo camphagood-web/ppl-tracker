@@ -31,9 +31,9 @@ const leaks = (text) => MARKERS.filter((m) => text.includes(m)).length;
 const RECORD_MARKERS = MARKERS.filter((m) => m.includes('kcal')).concat(WATCH.map((w) => `"durationMin":${w.durationMin},"kcal"`));
 const recordLeaks = (text) => RECORD_MARKERS.filter((m) => text.includes(m)).length;
 
-// keep docs/evidence/live/ (written by scripts/verify-live.mjs); regenerate everything else
+// keep docs/evidence/live/ (scripts/verify-live.mjs) and docs/evidence/hold/ (scripts/e2e-hold.mjs); regenerate everything else
 await mkdir(EVID, { recursive: true });
-for (const f of await readdir(EVID)) if (f !== 'live') await rm(path.join(EVID, f), { recursive: true, force: true });
+for (const f of await readdir(EVID)) if (f !== 'live' && f !== 'hold') await rm(path.join(EVID, f), { recursive: true, force: true });
 await mkdir(PRIV, { recursive: true });
 
 const checks = [];
@@ -77,6 +77,15 @@ async function unlockUI(page, password = PASSWORD) {
 async function go(page, u) {
   await page.goto(u);
   if (await page.evaluate(() => document.documentElement.classList.contains('locked'))) await unlockUI(page);
+}
+// The red button is press-and-hold (~1 s). Real mouse down, hold, release.
+async function holdCTA(page, ms = 1150) {
+  const b = await page.locator('#cta').boundingBox();
+  await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(ms);
+  await page.mouse.up();
+  await page.waitForTimeout(60);
 }
 async function settle(page, ms = 700) { await page.waitForTimeout(ms); }
 const txt = (page, sel) => page.locator(sel).first().textContent();
@@ -158,7 +167,7 @@ async function unfreeze(page) {
   const re = await page.evaluate(() => ({ locked: document.documentElement.classList.contains('locked'), rows: document.querySelectorAll('#watchList li').length }));
   check('LOCK7', 'Unlocked state persists across reload (Keep unlocked)', !re.locked && re.rows === 7, re);
 
-  await page.click('#cta'); // log a set so there is workout data to keep
+  await holdCTA(page); // log a set so there is workout data to keep
   await page.click('#restSkip');
   await page.click('#menuBtn');
   await settle(page, 500);
@@ -293,7 +302,7 @@ async function unfreeze(page) {
   check('DW3a', 'Weight and checked sets survive reload', before.w === '190' && after.w === '190' && JSON.stringify(after.sets) === JSON.stringify(['true', 'true', 'false']), { before, after });
 
   // finish bench via the CTA -> card collapses, next exercise becomes current
-  await page.click('#cta');
+  await holdCTA(page);
   await settle(page, 900);
   await page.screenshot({ path: shot('10-progression-bench-done.png') });
   const prog = await page.evaluate(() => ({
@@ -306,7 +315,7 @@ async function unfreeze(page) {
 
   // rest timer reaching zero (fast-forward the clock)
   await page.clock.install();
-  await page.click('#cta'); // incline set 1
+  await holdCTA(page); // incline set 1
   await page.clock.fastForward(91000);
   await page.waitForTimeout(120);
   await page.screenshot({ path: shot('11-rest-timer-zero-cue.png') });
@@ -318,7 +327,7 @@ async function unfreeze(page) {
   for (let i = 0; i < 40; i++) {
     const done = await page.evaluate(() => window.__ppl.state.sessions.length > 0);
     if (done) break;
-    await page.click('#cta');
+    await holdCTA(page);
   }
   await page.waitForSelector('#complete:not([hidden])');
   // completion frames
@@ -359,7 +368,7 @@ async function unfreeze(page) {
   await settle(page, 300);
   for (let i = 0; i < 40; i++) {
     if (await page.evaluate(() => window.__ppl.state.sessions.length > 1)) break;
-    await page.click('#cta');
+    await holdCTA(page);
   }
   await page.waitForSelector('#complete:not([hidden])');
   await page.click('#cDone');
@@ -483,7 +492,7 @@ async function unfreeze(page) {
   states.menu = await audit();
   await page.click('.sheet-close'); await settle(page, 400);
   // complete to audit the overlay
-  for (let i = 0; i < 40; i++) { if (await page.evaluate(() => window.__ppl.state.sessions.length > 0)) break; await page.click('#cta'); }
+  for (let i = 0; i < 40; i++) { if (await page.evaluate(() => window.__ppl.state.sessions.length > 0)) break; await holdCTA(page); }
   await page.waitForSelector('#complete:not([hidden])'); await settle(page, 1800);
   states.completion = await audit();
   await page.click('#cDone'); await settle(page, 400);
@@ -564,9 +573,9 @@ async function unfreeze(page) {
   await page.waitForTimeout(1000);
   await page.click('#restSkip');
   await page.waitForTimeout(600);
-  await page.click('#cta');
+  await holdCTA(page);
   await page.waitForTimeout(1300);
-  await page.click('#cta');
+  await holdCTA(page);
   await page.waitForTimeout(2000);
   // jump ahead: seed a state where only the last exercise and the walk are left, then finish
   const seed = emptyState();
@@ -574,8 +583,8 @@ async function unfreeze(page) {
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify(seed)]);
   await page.reload();
   await page.waitForTimeout(1200);
-  for (let i = 0; i < 3; i++) { await page.click('#cta'); await page.waitForTimeout(900); }
-  await page.click('#cta'); // walk -> completion
+  for (let i = 0; i < 3; i++) { await holdCTA(page); await page.waitForTimeout(900); }
+  await holdCTA(page); // walk -> completion
   await page.waitForTimeout(3200);
   await page.click('#complete [data-share="copy"]');
   await page.waitForTimeout(1600);
