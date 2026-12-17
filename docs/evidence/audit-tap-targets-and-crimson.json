@@ -1,0 +1,1574 @@
+{
+  "workout": {
+    "small": [],
+    "uses": [
+      {
+        "el": "tab-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press",
+        "pseudo": null,
+        "prop": "background-color",
+        "interactive": true
+      }
+    ],
+    "nonInteractive": []
+  },
+  "menu": {
+    "small": [],
+    "uses": [
+      {
+        "el": "tab-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press pop",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press is-next",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "pill wide press",
+        "pseudo": "::after",
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press",
+        "pseudo": null,
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "chip press",
+        "pseudo": null,
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "chip press",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "chip press",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "chip press",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "chip press",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      }
+    ],
+    "nonInteractive": []
+  },
+  "completion": {
+    "small": [],
+    "uses": [
+      {
+        "el": "tab-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "done-go",
+        "pseudo": null,
+        "prop": "color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press c-done",
+        "pseudo": null,
+        "prop": "background-color",
+        "interactive": true
+      }
+    ],
+    "nonInteractive": []
+  },
+  "doneWithDrawer": {
+    "small": [],
+    "uses": [
+      {
+        "el": "tab-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "done-go",
+        "pseudo": null,
+        "prop": "color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press alt",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      }
+    ],
+    "nonInteractive": []
+  }
+}

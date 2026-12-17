@@ -562,7 +562,9 @@ export function startApp() {
       hold.interval = setInterval(() => { hold.repeated = true; changeWeight(ex, d); haptic(4); }, 110);
     }, 450);
   });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => list$.addEventListener(t, clearHold));
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, clearHold));
+  list$.addEventListener('pointerout', (e) => { if (e.target.closest('[data-act="minus"],[data-act="plus"]')) clearHold(); });
+  list$.addEventListener('contextmenu', (e) => { if (e.target.closest('button')) e.preventDefault(); });
 
   list$.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');

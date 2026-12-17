@@ -1,5 +1,5 @@
 // Optional offline cache for the served site/ build. The single-file build never registers this.
-const CACHE = 'ppl-76156f7d99';
+const CACHE = 'ppl-972e7cb803';
 const ASSETS = ["./","index.html","app.css","app.js","manifest.webmanifest","icon.svg","apple-touch-icon.png","icon-192.png","icon-512.png"];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));

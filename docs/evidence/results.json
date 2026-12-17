@@ -1,0 +1,449 @@
+{
+  "ranAt": "2026-12-17T03:42:18.442Z",
+  "viewport": {
+    "width": 393,
+    "height": 852
+  },
+  "passed": 42,
+  "total": 42,
+  "checks": [
+    {
+      "id": "DW1",
+      "name": "No horizontal scroll at 393x852",
+      "pass": true,
+      "detail": {
+        "scrollW": 393,
+        "innerW": 393,
+        "bodyW": 393
+      }
+    },
+    {
+      "id": "DW1b",
+      "name": "No horizontal scroll with drawer open, scrolled to bottom",
+      "pass": true,
+      "detail": {
+        "scrollW": 393
+      }
+    },
+    {
+      "id": "SELF",
+      "name": "Single file makes no network requests (CSS, JS and icons inlined)",
+      "pass": true,
+      "detail": {
+        "requests": 1,
+        "external": []
+      }
+    },
+    {
+      "id": "SW-SINGLE",
+      "name": "Single file never registers a service worker",
+      "pass": true,
+      "detail": {
+        "dataSw": null,
+        "swRegs": true
+      }
+    },
+    {
+      "id": "ERR1",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "DW2",
+      "name": "Monday 2026-12-14 -> gym Push",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Push"
+        },
+        "selTab": "Push",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Tuesday 2026-12-15 -> gym Pull",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Pull"
+        },
+        "selTab": "Pull",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Wednesday 2026-12-16 -> gym Legs",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Legs"
+        },
+        "selTab": "Legs",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Thursday 2026-12-17 -> gym Push",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Push"
+        },
+        "selTab": "Push",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Friday 2026-12-18 -> gym Pull",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Pull"
+        },
+        "selTab": "Pull",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Saturday 2026-12-19 -> gym Push",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Push"
+        },
+        "selTab": "Push",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Sunday (day before pilot) 2026-12-20 -> gym Push",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Push"
+        },
+        "selTab": "Push",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Mon Dec 21 (pilot day 1) 2026-12-21 -> home Push",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "home",
+          "split": "Push"
+        },
+        "selTab": "Push",
+        "selRoutine": "home"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Fri Jan 1 (pilot) 2027-01-01 -> home Pull",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "home",
+          "split": "Pull"
+        },
+        "selTab": "Pull",
+        "selRoutine": "home"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Sun Jan 3 (pilot last day) 2027-01-03 -> home Push",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "home",
+          "split": "Push"
+        },
+        "selTab": "Push",
+        "selRoutine": "home"
+      }
+    },
+    {
+      "id": "DW2",
+      "name": "Mon Jan 4 (after pilot) 2027-01-04 -> gym Push",
+      "pass": true,
+      "detail": {
+        "view": {
+          "routine": "gym",
+          "split": "Push"
+        },
+        "selTab": "Push",
+        "selRoutine": "gym"
+      }
+    },
+    {
+      "id": "DW2b",
+      "name": "Saturday shows rest-day note with next split",
+      "pass": true,
+      "detail": "Rest day. Next up: Push on Monday. Any split can be opened."
+    },
+    {
+      "id": "DW2c",
+      "name": "Manual routine switch sticks for the day, default returns next day",
+      "pass": true,
+      "detail": {
+        "after": "gym",
+        "nextDay": "home"
+      }
+    },
+    {
+      "id": "REST1",
+      "name": "Checking a set starts a visible 90s rest countdown",
+      "pass": true,
+      "detail": {
+        "restVisible": true,
+        "restTime": "1:30"
+      }
+    },
+    {
+      "id": "REST2",
+      "name": "+30s adds time",
+      "pass": true,
+      "detail": "2:00"
+    },
+    {
+      "id": "FLOW1",
+      "name": "After a tap, the next set is highlighted",
+      "pass": true,
+      "detail": "Bench Press set 2 of 3"
+    },
+    {
+      "id": "REST3",
+      "name": "Skip hides the rest timer",
+      "pass": true
+    },
+    {
+      "id": "DW3a",
+      "name": "Weight and checked sets survive reload",
+      "pass": true,
+      "detail": {
+        "before": {
+          "w": "190",
+          "sets": [
+            "true",
+            "true",
+            "false"
+          ]
+        },
+        "after": {
+          "w": "190",
+          "sets": [
+            "true",
+            "true",
+            "false"
+          ]
+        }
+      }
+    },
+    {
+      "id": "FLOW2",
+      "name": "Finished exercise collapses with a check; next exercise is highlighted",
+      "pass": true,
+      "detail": {
+        "benchDone": true,
+        "benchCollapsed": true,
+        "current": "incline-db-press",
+        "fill": "scaleX(0.136364)"
+      }
+    },
+    {
+      "id": "REST4",
+      "name": "At zero the timer shows GO with a pulse cue",
+      "pass": true,
+      "detail": {
+        "cls": "rest is-go",
+        "label": "Go · set 2, Incline DB Press",
+        "time": "0:00"
+      }
+    },
+    {
+      "id": "DONE1",
+      "name": "Completion moment shows title, session #, streak, sets",
+      "pass": true,
+      "detail": {
+        "title": "Push complete",
+        "session": "#1",
+        "streak": "1",
+        "sets": "22"
+      }
+    },
+    {
+      "id": "SHARE1",
+      "name": "Share sends a plain-text summary to navigator.share",
+      "pass": true,
+      "detail": {
+        "title": "PPL session 2026-12-14 Push",
+        "text": "PPL · Push · Gym PPL\nMon Dec 14, 2026 · 2 min\n\n✓ Bench Press: 3/3 sets @ 190 lb (3 × 8)\n✓ Incline DB Press: 3/3 sets @ 65 lb (3 × 8)\n✓ Flat DB Press: 3/3 sets @ 70 lb (3 × 8)\n✓ Chest Flies: 3/3 sets @ 35 lb (3 × 8)\n✓ Incline Chest Flies: 3/3 sets @ 30 lb (3 × 8)\n✓ Pec Deck Machine: 3/3 sets @ 115 lb (3 × 8)\n✓ Cable Tricep Extensions: 3/3 sets @ 55 lb (3 × 8)\n✓ Incline Walk: done (20 min · 3.3 mph · 12.5%)\n\n22/22 sets · Session #1 · Streak 1",
+        "files": null
+      }
+    },
+    {
+      "id": "SHARE2",
+      "name": "Copy puts the same summary on the clipboard",
+      "pass": true
+    },
+    {
+      "id": "SHARE3",
+      "name": "Email opens mailto with no address, subject \"PPL session <date> <split>\", summary as body",
+      "pass": true,
+      "detail": {
+        "href": "mailto:?subject=PPL%20session%202026-12-14%20Push&body=PPL%20%C2%B7%20Push%20%C2%B7%20Gym%…"
+      }
+    },
+    {
+      "id": "DW3b",
+      "name": "Finishing a session bumps session count and streak",
+      "pass": true,
+      "detail": {
+        "statsBefore": {
+          "s": "0",
+          "k": "0"
+        },
+        "statsAfter": {
+          "s": "1",
+          "k": "1"
+        }
+      }
+    },
+    {
+      "id": "DW3c",
+      "name": "Second weekday session: count 2, streak 2",
+      "pass": true,
+      "detail": {
+        "s": "2",
+        "k": "2"
+      }
+    },
+    {
+      "id": "DW3d",
+      "name": "Next Push session pre-fills last logged weight (190) with fresh sets",
+      "pass": true,
+      "detail": {
+        "w": "190",
+        "anyChecked": false
+      }
+    },
+    {
+      "id": "DW4",
+      "name": "Watch drawer collapsed by default with 7 seeded sessions",
+      "pass": true,
+      "detail": {
+        "closed": {
+          "open": false,
+          "count": "7",
+          "rows": 7
+        },
+        "rows": [
+          "Mon 12/14 Push 26 min 224 kcal",
+          "Thu 12/10 Push 33 min 317 kcal",
+          "Tue 12/08 Pull 25 min 167 kcal",
+          "Mon 12/07 Push 21 min 137 kcal",
+          "Wed 12/02 Legs 39 min 329 kcal",
+          "Wed 11/18 Legs 28 min 290 kcal",
+          "Tue 11/17 Pull 28 min 229 kcal"
+        ]
+      }
+    },
+    {
+      "id": "EXP1",
+      "name": "Export backup downloads a JSON file with all sessions",
+      "pass": true,
+      "detail": {
+        "file": "ppl-backup-2026-12-17.json",
+        "sessions": 2
+      }
+    },
+    {
+      "id": "IMP1",
+      "name": "Import JSON on a fresh device restores sessions and weights (and survives reload)",
+      "pass": true,
+      "detail": {
+        "emptyCount": "0",
+        "imp": {
+          "count": "2",
+          "w": "190",
+          "toast": "Imported. 2 new sessions."
+        },
+        "impReload": "2"
+      }
+    },
+    {
+      "id": "ERR3",
+      "name": "No console or page errors during the full flow",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "HOLD",
+      "name": "Press-and-hold +5 repeats; a tap on -5 steps once",
+      "pass": true,
+      "detail": {
+        "start": 185,
+        "held": 210,
+        "tapped": 205
+      }
+    },
+    {
+      "id": "DW6a",
+      "name": "All visible tap targets >= 44 x 44 pt (4 UI states)",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "DW6b",
+      "name": "Crimson appears only on interactive elements (4 UI states)",
+      "pass": true,
+      "detail": {
+        "totalCrimsonUses": 258,
+        "nonInteractive": []
+      }
+    },
+    {
+      "id": "MOTION",
+      "name": "prefers-reduced-motion: transitions ~0 and the pulsing ring is off",
+      "pass": true,
+      "detail": {
+        "pill": "1e-05s",
+        "before": "1e-05s",
+        "nextAnim": "none"
+      }
+    },
+    {
+      "id": "SITE",
+      "name": "site/ build: service worker caches the app and it loads offline",
+      "pass": true,
+      "detail": {
+        "title": "Push",
+        "cards": 8,
+        "sw": true
+      }
+    },
+    {
+      "id": "VIDEO",
+      "name": "Screen recording saved",
+      "pass": true,
+      "detail": "docs/evidence/flow-recording-393x852.webm"
+    }
+  ]
+}

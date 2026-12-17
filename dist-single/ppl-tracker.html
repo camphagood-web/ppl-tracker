@@ -54,7 +54,7 @@ body {
   -webkit-tap-highlight-color: transparent; overscroll-behavior-y: none;
 }
 button, input { font: inherit; color: inherit; }
-button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
 [hidden] { display: none !important; }
@@ -243,9 +243,10 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .rest-bar { height: 2px; background: var(--line); border-radius: 2px; overflow: hidden; margin-bottom: 8px; }
 .rest-fill { height: 100%; width: 100%; background: var(--white); transform-origin: left center; }
 .rest-row { display: flex; align-items: center; gap: 8px; }
-.rest-text { flex: 1; display: flex; align-items: baseline; gap: 10px; min-width: 0; }
+.rest-text { flex: 1; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .rest-label { font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rest-time { font: 600 28px/1 var(--display); letter-spacing: -0.01em; order: -1; }
+.rest-label { font-size: 10px; }
 .rest.is-go .rest-time, .rest.is-go .rest-label { color: var(--white); }
 .rest.is-go { animation: goPulse 0.9s ease-in-out 3; }
 .chip { min-width: 64px; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line-mid); font: 600 14px/1 var(--sans); }
@@ -292,6 +293,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .tile svg { width: 22px; height: 22px; fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .tile:active { background: rgba(255, 255, 255, 0.08); }
 .c-done { animation: rise 0.6s var(--spring) 1.25s both; }
+.c-done .cta-k { font: 600 17px/1 var(--display); letter-spacing: 0; text-transform: none; }
 
 /* ---------- bottom sheet ---------- */
 .sheet-wrap { position: fixed; inset: 0; z-index: 40; }
@@ -1470,7 +1472,9 @@ function startApp() {
       hold.interval = setInterval(() => { hold.repeated = true; changeWeight(ex, d); haptic(4); }, 110);
     }, 450);
   });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => list$.addEventListener(t, clearHold));
+  ['pointerup', 'pointercancel'].forEach((t) => document.addEventListener(t, clearHold));
+  list$.addEventListener('pointerout', (e) => { if (e.target.closest('[data-act="minus"],[data-act="plus"]')) clearHold(); });
+  list$.addEventListener('contextmenu', (e) => { if (e.target.closest('button')) e.preventDefault(); });
 
   list$.addEventListener('click', (e) => {
     const el = e.target.closest('[data-act]');

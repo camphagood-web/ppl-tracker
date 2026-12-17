@@ -1,0 +1,413 @@
+{
+  "app": "ppl-tracker",
+  "version": 1,
+  "exportedAt": "2026-12-17T03:43:19.190Z",
+  "data": {
+    "version": 1,
+    "weights": {
+      "gym:bench-press": {
+        "w": 190,
+        "at": "2026-12-17T03:43:12.211Z"
+      },
+      "gym:incline-db-press": {
+        "w": 65,
+        "at": "2026-12-17T03:43:12.211Z"
+      },
+      "gym:flat-db-press": {
+        "w": 70,
+        "at": "2026-12-17T03:43:12.211Z"
+      },
+      "gym:chest-flies": {
+        "w": 35,
+        "at": "2026-12-17T03:43:12.211Z"
+      },
+      "gym:incline-chest-flies": {
+        "w": 30,
+        "at": "2026-12-17T03:43:12.211Z"
+      },
+      "gym:pec-deck": {
+        "w": 115,
+        "at": "2026-12-17T03:43:12.211Z"
+      },
+      "gym:cable-tricep-ext": {
+        "w": 55,
+        "at": "2026-12-17T03:43:12.211Z"
+      },
+      "gym:barbell-rows": {
+        "w": 155,
+        "at": "2026-12-17T03:43:15.694Z"
+      },
+      "gym:lat-pulldown": {
+        "w": 130,
+        "at": "2026-12-17T03:43:15.694Z"
+      },
+      "gym:cable-rows": {
+        "w": 120,
+        "at": "2026-12-17T03:43:15.694Z"
+      },
+      "gym:rear-delt-flies": {
+        "w": 85,
+        "at": "2026-12-17T03:43:15.694Z"
+      },
+      "gym:wide-bicep-curls": {
+        "w": 25,
+        "at": "2026-12-17T03:43:15.694Z"
+      },
+      "gym:forearm-curls": {
+        "w": 20,
+        "at": "2026-12-17T03:43:15.694Z"
+      },
+      "gym:preacher-curls": {
+        "w": 55,
+        "at": "2026-12-17T03:43:15.694Z"
+      },
+      "gym:hammer-curls": {
+        "w": 30,
+        "at": "2026-12-17T03:43:15.694Z"
+      }
+    },
+    "days": {
+      "2026-12-14|gym|Push": {
+        "startedAt": "2026-12-17T03:41:37.478Z",
+        "updatedAt": "2026-12-17T03:43:12.211Z",
+        "ex": {
+          "bench-press": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 190
+          },
+          "incline-db-press": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 65
+          },
+          "flat-db-press": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 70
+          },
+          "chest-flies": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 35
+          },
+          "incline-chest-flies": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 30
+          },
+          "pec-deck": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 115
+          },
+          "cable-tricep-ext": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 55
+          },
+          "incline-walk": {
+            "sets": [
+              true
+            ],
+            "weight": null
+          }
+        }
+      },
+      "2026-12-15|gym|Pull": {
+        "startedAt": "2026-12-17T03:43:14.795Z",
+        "updatedAt": "2026-12-17T03:43:15.694Z",
+        "ex": {
+          "pull-up-warmup": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": null
+          },
+          "barbell-rows": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 155
+          },
+          "lat-pulldown": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 130
+          },
+          "cable-rows": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 120
+          },
+          "rear-delt-flies": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 85
+          },
+          "wide-bicep-curls": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 25
+          },
+          "forearm-curls": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 20
+          },
+          "preacher-curls": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 55
+          },
+          "hammer-curls": {
+            "sets": [
+              true,
+              true,
+              true
+            ],
+            "weight": 30
+          },
+          "incline-walk": {
+            "sets": [
+              true
+            ],
+            "weight": null
+          }
+        }
+      }
+    },
+    "sessions": [
+      {
+        "id": "2026-12-14|gym|Push",
+        "date": "2026-12-14",
+        "routine": "gym",
+        "split": "Push",
+        "startedAt": "2026-12-17T03:41:37.478Z",
+        "completedAt": "2026-12-17T03:43:12.211Z",
+        "durationMin": 2,
+        "exercises": [
+          {
+            "id": "bench-press",
+            "name": "Bench Press",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 190
+          },
+          {
+            "id": "incline-db-press",
+            "name": "Incline DB Press",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 65
+          },
+          {
+            "id": "flat-db-press",
+            "name": "Flat DB Press",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 70
+          },
+          {
+            "id": "chest-flies",
+            "name": "Chest Flies",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 35
+          },
+          {
+            "id": "incline-chest-flies",
+            "name": "Incline Chest Flies",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 30
+          },
+          {
+            "id": "pec-deck",
+            "name": "Pec Deck Machine",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 115
+          },
+          {
+            "id": "cable-tricep-ext",
+            "name": "Cable Tricep Extensions",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 55
+          },
+          {
+            "id": "incline-walk",
+            "name": "Incline Walk",
+            "type": "timed",
+            "plan": "20 min · 3.3 mph · 12.5%",
+            "setsDone": 1,
+            "setsTotal": 1,
+            "weight": null
+          }
+        ]
+      },
+      {
+        "id": "2026-12-15|gym|Pull",
+        "date": "2026-12-15",
+        "routine": "gym",
+        "split": "Pull",
+        "startedAt": "2026-12-17T03:43:14.795Z",
+        "completedAt": "2026-12-17T03:43:15.694Z",
+        "durationMin": 1,
+        "exercises": [
+          {
+            "id": "pull-up-warmup",
+            "name": "Pull-Up Warm-Up",
+            "type": "bw",
+            "plan": "3 × 10 goal / 6–8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": null
+          },
+          {
+            "id": "barbell-rows",
+            "name": "Heavy Barbell Rows",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 155
+          },
+          {
+            "id": "lat-pulldown",
+            "name": "Seated Lat Pulldown",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 130
+          },
+          {
+            "id": "cable-rows",
+            "name": "Seated Cable Rows",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 120
+          },
+          {
+            "id": "rear-delt-flies",
+            "name": "Rear Delt Flies on Pec Deck",
+            "type": "weight",
+            "plan": "3 × 8",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 85
+          },
+          {
+            "id": "wide-bicep-curls",
+            "name": "Wide Bicep Curls",
+            "type": "weight",
+            "plan": "3 sets",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 25
+          },
+          {
+            "id": "forearm-curls",
+            "name": "Forearm Curls",
+            "type": "weight",
+            "plan": "3 sets",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 20
+          },
+          {
+            "id": "preacher-curls",
+            "name": "Preacher Curls",
+            "type": "weight",
+            "plan": "3 sets",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 55
+          },
+          {
+            "id": "hammer-curls",
+            "name": "Hammer Curls",
+            "type": "weight",
+            "plan": "3 sets",
+            "setsDone": 3,
+            "setsTotal": 3,
+            "weight": 30
+          },
+          {
+            "id": "incline-walk",
+            "name": "Incline Walk",
+            "type": "timed",
+            "plan": "20 min · 3.3 mph · 12.5%",
+            "setsDone": 1,
+            "setsTotal": 1,
+            "weight": null
+          }
+        ]
+      }
+    ],
+    "settings": {
+      "restSec": 90
+    }
+  }
+}
