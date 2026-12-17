@@ -1,0 +1,11 @@
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+PASSCODE.txt
+HEALTH_SYNC_TOKEN.txt
+backups/
+*.log
+.DS_Store

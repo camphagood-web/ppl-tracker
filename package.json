@@ -1,0 +1,17 @@
+{
+  "name": "ppl-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Private, offline, single-user Push/Pull/Legs workout tracker for iPhone Safari",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.js",
+    "e2e": "node scripts/build.mjs && node scripts/e2e.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "serve": "python3 -m http.server 8080 --directory site"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.0"
+  }
+}

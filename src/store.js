@@ -1,0 +1,234 @@
+// Local-first state. localStorage is the only source of truth.
+import { ROUTINES, SPLITS, exerciseList, repsLabel } from './exercises.js';
+import { computeStreak, formatFull, isISODate } from './schedule.js';
+
+export const STORAGE_KEY = 'ppl.v1';
+export const BACKUP_APP = 'ppl-tracker';
+
+export function emptyState() {
+  return {
+    version: 1,
+    weights: {},   // 'routine:exerciseId' -> { w, at }   last logged weight
+    days: {},      // 'date|routine|split' -> { startedAt, updatedAt, ex: { id: { sets: [bool], weight } } }
+    sessions: [],  // completed sessions, see completeSession()
+    settings: { restSec: 90 },
+  };
+}
+
+export function loadState(storage) {
+  try {
+    const raw = storage.getItem(STORAGE_KEY);
+    if (!raw) return emptyState();
+    return normalize(JSON.parse(raw));
+  } catch {
+    return emptyState();
+  }
+}
+
+export function saveState(storage, state) {
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function normalize(s) {
+  const base = emptyState();
+  if (!s || typeof s !== 'object') return base;
+  return {
+    version: 1,
+    weights: isObj(s.weights) ? s.weights : {},
+    days: isObj(s.days) ? s.days : {},
+    sessions: Array.isArray(s.sessions) ? s.sessions.filter(validSession) : [],
+    settings: { ...base.settings, ...(isObj(s.settings) ? s.settings : {}) },
+  };
+}
+
+function isObj(v) {
+  return v !== null && typeof v === 'object' && !Array.isArray(v);
+}
+
+function validSession(x) {
+  return isObj(x) && isISODate(x.date) && !!ROUTINES[x.routine] && SPLITS.includes(x.split) && typeof x.id === 'string';
+}
+
+export const dayKey = (date, routine, split) => `${date}|${routine}|${split}`;
+export const weightKey = (routine, exId) => `${routine}:${exId}`;
+export const setCount = (ex) => (ex.type === 'timed' ? 1 : ex.sets);
+
+export function getDay(state, date, routine, split, create = false) {
+  const k = dayKey(date, routine, split);
+  if (!state.days[k] && create) state.days[k] = { startedAt: null, updatedAt: null, ex: {} };
+  return state.days[k] || null;
+}
+
+export function getSets(state, date, routine, split, ex) {
+  const day = getDay(state, date, routine, split);
+  const n = setCount(ex);
+  const saved = day && day.ex[ex.id] && day.ex[ex.id].sets;
+  return Array.from({ length: n }, (_, i) => !!(saved && saved[i]));
+}
+
+// Weight shown for an exercise: today's value, else last logged for (routine, exercise), else the starting weight.
+export function getWeight(state, date, routine, split, ex) {
+  if (ex.type !== 'weight') return null;
+  const day = getDay(state, date, routine, split);
+  const today = day && day.ex[ex.id] && day.ex[ex.id].weight;
+  if (typeof today === 'number') return today;
+  const last = state.weights[weightKey(routine, ex.id)];
+  if (last && typeof last.w === 'number') return last.w;
+  return ex.weight;
+}
+
+function touch(state, date, routine, split, now) {
+  const day = getDay(state, date, routine, split, true);
+  day.updatedAt = now;
+  return day;
+}
+
+export function setWeight(state, date, routine, split, ex, w, now) {
+  const clean = Math.max(0, Math.min(1500, Math.round(w * 2) / 2));
+  const day = touch(state, date, routine, split, now);
+  day.ex[ex.id] = { sets: getSets(state, date, routine, split, ex), ...(day.ex[ex.id] || {}), weight: clean };
+  state.weights[weightKey(routine, ex.id)] = { w: clean, at: now };
+  return clean;
+}
+
+export function setSet(state, date, routine, split, ex, index, value, now) {
+  const sets = getSets(state, date, routine, split, ex);
+  sets[index] = !!value;
+  const day = touch(state, date, routine, split, now);
+  if (value && !day.startedAt) day.startedAt = now;
+  const weight = getWeight(state, date, routine, split, ex);
+  day.ex[ex.id] = { ...(day.ex[ex.id] || {}), sets, weight };
+  // Checking a set logs the weight it was done at.
+  if (value && weight !== null) state.weights[weightKey(routine, ex.id)] = { w: weight, at: now };
+  return sets;
+}
+
+export function progress(state, date, routine, split) {
+  let done = 0, total = 0;
+  for (const ex of exerciseList(routine, split)) {
+    const s = getSets(state, date, routine, split, ex);
+    total += s.length;
+    done += s.filter(Boolean).length;
+  }
+  return { done, total };
+}
+
+export function findSession(state, date, routine, split) {
+  return state.sessions.find((s) => s.id === dayKey(date, routine, split)) || null;
+}
+
+export function exerciseRows(state, date, routine, split) {
+  return exerciseList(routine, split).map((ex) => {
+    const sets = getSets(state, date, routine, split, ex);
+    return {
+      id: ex.id, name: ex.name, type: ex.type, plan: repsLabel(ex),
+      setsDone: sets.filter(Boolean).length, setsTotal: sets.length,
+      weight: getWeight(state, date, routine, split, ex),
+    };
+  });
+}
+
+function minutesBetween(a, b) {
+  if (!a || !b) return null;
+  return Math.max(1, Math.round((Date.parse(b) - Date.parse(a)) / 60000));
+}
+
+// Logs the session once per (date, routine, split). Returns { session, isNew }.
+export function completeSession(state, date, routine, split, now) {
+  const existing = findSession(state, date, routine, split);
+  if (existing) return { session: existing, isNew: false };
+  const day = getDay(state, date, routine, split, true);
+  const exercises = exerciseRows(state, date, routine, split);
+  for (const ex of exercises) {
+    if (ex.weight !== null && ex.setsDone > 0) state.weights[weightKey(routine, ex.id)] = { w: ex.weight, at: now };
+  }
+  const session = {
+    id: dayKey(date, routine, split), date, routine, split,
+    startedAt: day.startedAt || now, completedAt: now,
+    durationMin: minutesBetween(day.startedAt || now, now),
+    exercises,
+  };
+  state.sessions.push(session);
+  state.sessions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return { session, isNew: true };
+}
+
+export function stats(state, today) {
+  return {
+    count: state.sessions.length,
+    streak: computeStreak(state.sessions.map((s) => s.date), today),
+  };
+}
+
+export function buildSummary(state, date, routine, split, now) {
+  const session = findSession(state, date, routine, split);
+  const rows = session ? session.exercises : exerciseRows(state, date, routine, split);
+  const day = getDay(state, date, routine, split);
+  let duration;
+  if (session) duration = `${session.durationMin} min`;
+  else {
+    const m = day && day.startedAt ? minutesBetween(day.startedAt, now) : null;
+    duration = m ? `${m} min so far (in progress)` : 'not started';
+  }
+  const lines = [];
+  lines.push(`PPL · ${split} · ${ROUTINES[routine].name}`);
+  lines.push(`${formatFull(date)} · ${duration}`);
+  lines.push('');
+  let done = 0, total = 0;
+  for (const r of rows) {
+    done += r.setsDone; total += r.setsTotal;
+    if (r.type === 'timed') {
+      lines.push(`${r.setsDone ? '✓' : '○'} ${r.name}: ${r.setsDone ? 'done' : 'not done'} (${r.plan})`);
+    } else {
+      const w = r.weight !== null ? ` @ ${r.weight} lb` : ' @ BW';
+      const mark = r.setsDone === r.setsTotal ? '✓' : r.setsDone ? '◐' : '○';
+      lines.push(`${mark} ${r.name}: ${r.setsDone}/${r.setsTotal} sets${w} (${r.plan})`);
+    }
+  }
+  lines.push('');
+  const s = stats(state, date);
+  lines.push(`${done}/${total} sets${session ? ` · Session #${state.sessions.indexOf(session) + 1}` : ''} · Streak ${s.streak}`);
+  return lines.join('\n');
+}
+
+// ---- Backup ----
+
+export function makeBackup(state, now) {
+  return { app: BACKUP_APP, version: 1, exportedAt: now, data: state };
+}
+
+export function parseBackup(text) {
+  let obj;
+  try { obj = JSON.parse(text); } catch { throw new Error('That file is not valid JSON.'); }
+  const data = obj && obj.app === BACKUP_APP ? obj.data : null;
+  if (!isObj(data) || !isObj(data.weights) || !isObj(data.days) || !Array.isArray(data.sessions)) {
+    throw new Error('That file is not a PPL Tracker backup.');
+  }
+  return normalize(data);
+}
+
+const later = (a, b) => (String(a || '') >= String(b || ''));
+
+// Merge a backup into local state. Last write wins per key; sessions are unioned by id.
+export function mergeState(local, incoming) {
+  const out = normalize(JSON.parse(JSON.stringify(local)));
+  let added = 0;
+  for (const [k, v] of Object.entries(incoming.weights)) {
+    if (!out.weights[k] || later(v.at, out.weights[k].at)) out.weights[k] = v;
+  }
+  for (const [k, v] of Object.entries(incoming.days)) {
+    if (!out.days[k] || later(v.updatedAt, out.days[k].updatedAt)) out.days[k] = v;
+  }
+  const byId = new Map(out.sessions.map((s) => [s.id, s]));
+  for (const s of incoming.sessions) {
+    if (!byId.has(s.id)) added++;
+    if (!byId.has(s.id) || later(s.completedAt, byId.get(s.id).completedAt)) byId.set(s.id, s);
+  }
+  out.sessions = [...byId.values()].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  return { state: out, added };
+}
