@@ -13,9 +13,28 @@ const EVID = path.join(root, 'docs/evidence');
 const SINGLE = path.join(root, 'dist-single/ppl-tracker.html');
 const url = (date) => pathToFileURL(SINGLE).href + (date ? `?date=${date}` : '');
 const shot = (name) => path.join(EVID, name);
+const PRIV = path.join(EVID, 'private'); // gitignored: evidence that shows decrypted Watch data
+const pshot = (name) => path.join(PRIV, name);
 
-await rm(EVID, { recursive: true, force: true });
+// The password is read into memory only; it is never logged or written to evidence.
+const PASSWORD = (await readFile(path.join(root, 'PASSWORD.txt'), 'utf8')).trim();
+const WATCH = JSON.parse(await readFile(path.join(root, 'private/watch-sessions.json'), 'utf8'));
+// Plaintext markers that must never appear in a shipped bundle or committed evidence.
+const MARKERS = [
+  ...WATCH.map((w) => w.date),
+  ...WATCH.map((w) => `${w.kcal} kcal`),
+  ...WATCH.map((w) => `"kcal":${w.kcal}`),
+  ...WATCH.map((w) => `kcal: ${w.kcal}`),
+];
+const leaks = (text) => MARKERS.filter((m) => text.includes(m)).length;
+// Evidence uses 2026-12-14 as a test date, so bare dates are not markers there; calorie/duration records are.
+const RECORD_MARKERS = MARKERS.filter((m) => m.includes('kcal')).concat(WATCH.map((w) => `"durationMin":${w.durationMin},"kcal"`));
+const recordLeaks = (text) => RECORD_MARKERS.filter((m) => text.includes(m)).length;
+
+// keep docs/evidence/live/ (written by scripts/verify-live.mjs); regenerate everything else
 await mkdir(EVID, { recursive: true });
+for (const f of await readdir(EVID)) if (f !== 'live') await rm(path.join(EVID, f), { recursive: true, force: true });
+await mkdir(PRIV, { recursive: true });
 
 const checks = [];
 function check(id, name, pass, detail) {
@@ -50,6 +69,15 @@ async function newPage(opts = {}) {
   return { ctx, page };
 }
 
+async function unlockUI(page, password = PASSWORD) {
+  await page.fill('#lockPass', password);
+  await page.click('#lockSubmit');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('locked'), null, { timeout: 15000 });
+}
+async function go(page, u) {
+  await page.goto(u);
+  if (await page.evaluate(() => document.documentElement.classList.contains('locked'))) await unlockUI(page);
+}
 async function settle(page, ms = 700) { await page.waitForTimeout(ms); }
 const txt = (page, sel) => page.locator(sel).first().textContent();
 
@@ -62,10 +90,101 @@ async function unfreeze(page) {
 }
 
 // ---------------------------------------------------------------------------
+// 0. Lock screen + encryption: no plaintext Watch data shipped, real unlock with the password
+{
+  for (const f of ['site/app.js', 'site/index.html', 'dist-single/ppl-tracker.html', 'src/vault.js', 'src/exercises.js']) {
+    const n = leaks(await readFile(path.join(root, f), 'utf8'));
+    check('ENC1', `No plaintext Watch history in ${f}`, n === 0, { markerHits: n, markersChecked: MARKERS.length });
+  }
+  const { ctx, page } = await newPage();
+  await page.goto(url('2026-12-14'));
+  await settle(page, 500);
+  await page.screenshot({ path: shot('00-lock-screen.png') });
+  const fresh = await page.evaluate(() => {
+    const u = document.querySelector('#lockForm input[name="username"]');
+    const p = document.querySelector('#lockForm input[name="password"]');
+    return {
+      locked: document.documentElement.classList.contains('locked'),
+      lockVisible: !!document.getElementById('lock').offsetParent,
+      appVisible: !!document.getElementById('app').offsetParent,
+      form: document.getElementById('lockForm').tagName,
+      username: { type: u.type, autocomplete: u.getAttribute('autocomplete'), value: u.value, visible: !!u.offsetParent },
+      password: { type: p.type, autocomplete: p.getAttribute('autocomplete'), required: p.required },
+      submit: document.querySelector('#lockForm button[type="submit"]')?.textContent.trim(),
+      keepChecked: document.getElementById('lockKeep').checked,
+      watchRows: document.querySelectorAll('#watchList li').length,
+      html: document.documentElement.outerHTML,
+    };
+  });
+  check('LOCK1', 'Fresh load shows the lock screen; app hidden', fresh.locked && fresh.lockVisible && !fresh.appVisible);
+  check('LOCK2', 'Semantic form: username (autocomplete=username, value camp, visible) + password (current-password, required) + submit Unlock + keep checked',
+    fresh.form === 'FORM' && fresh.username.type === 'text' && fresh.username.autocomplete === 'username' && fresh.username.value === 'camp' && fresh.username.visible
+    && fresh.password.type === 'password' && fresh.password.autocomplete === 'current-password' && fresh.password.required && fresh.submit === 'Unlock' && fresh.keepChecked,
+    { username: fresh.username, password: fresh.password, submit: fresh.submit, keepChecked: fresh.keepChecked });
+  check('LOCK3', 'Locked page DOM contains no plaintext Watch history', fresh.watchRows === 0 && leaks(fresh.html) === 0, { watchRows: fresh.watchRows, markerHits: leaks(fresh.html) });
+
+  // wrong password
+  const reqsBefore = page.__requests.length;
+  await page.fill('#lockPass', 'definitely-not-it');
+  await page.click('#lockSubmit');
+  await page.waitForSelector('#lockError:not([hidden])', { timeout: 15000 });
+  await settle(page, 500);
+  await page.screenshot({ path: shot('00b-lock-wrong-password.png') });
+  const wrong = await page.evaluate(() => ({ locked: document.documentElement.classList.contains('locked'), error: document.getElementById('lockError').textContent, invalid: document.getElementById('lockPass').getAttribute('aria-invalid') }));
+  check('LOCK4', 'Wrong password shows an inline error and stays locked', wrong.locked && /Wrong password/.test(wrong.error) && wrong.invalid === 'true', wrong);
+  check('LOCK5', 'Unlock attempt makes zero network requests', page.__requests.length === reqsBefore, { newRequests: page.__requests.slice(reqsBefore) });
+
+  // correct password
+  const t0 = Date.now();
+  await unlockUI(page);
+  const unlockMs = Date.now() - t0;
+  await settle(page, 500);
+  await page.screenshot({ path: shot('00c-unlocked-app.png') });
+  await page.evaluate(() => { document.getElementById('watchDrawer').open = true; window.scrollTo(0, document.body.scrollHeight); });
+  await settle(page, 400);
+  await page.screenshot({ path: pshot('00d-unlocked-watch-history.png') });
+  const un = await page.evaluate(() => ({
+    locked: document.documentElement.classList.contains('locked'),
+    cards: document.querySelectorAll('.card').length,
+    rows: [...document.querySelectorAll('#watchList li')].map((l) => l.textContent.replace(/\s+/g, ' ').trim()),
+    stored: !!localStorage.getItem('ppl.unlock'),
+  }));
+  const expectRows = WATCH.length;
+  const rowsMatch = un.rows.length === expectRows && WATCH.every((w) => un.rows.some((r) => r.includes(`${w.kcal} kcal`) && r.includes(`${w.durationMin} min`) && r.includes(w.split)));
+  check('LOCK6', 'Correct password (from PASSWORD.txt) unlocks: workouts render and the Watch history decrypts to all 7 sessions', !un.locked && un.cards === 8 && rowsMatch && un.stored, { cards: un.cards, watchRows: un.rows.length, rowsMatchPrivateData: rowsMatch, keptUnlocked: un.stored, unlockMs });
+
+  await page.reload();
+  await settle(page, 400);
+  const re = await page.evaluate(() => ({ locked: document.documentElement.classList.contains('locked'), rows: document.querySelectorAll('#watchList li').length }));
+  check('LOCK7', 'Unlocked state persists across reload (Keep unlocked)', !re.locked && re.rows === 7, re);
+
+  await page.click('#cta'); // log a set so there is workout data to keep
+  await page.click('#restSkip');
+  await page.click('#menuBtn');
+  await settle(page, 500);
+  await page.click('#lockBtn');
+  await settle(page, 300);
+  const relock = await page.evaluate(() => ({ locked: document.documentElement.classList.contains('locked'), rows: document.querySelectorAll('#watchList li').length, stored: !!localStorage.getItem('ppl.unlock'), workoutsKept: !!localStorage.getItem('ppl.v1') }));
+  await page.reload();
+  const relockReload = await page.evaluate(() => document.documentElement.classList.contains('locked'));
+  check('LOCK8', 'Menu → Lock re-locks (clears decrypted history, keeps workouts) and stays locked after reload', relock.locked && relock.rows === 0 && !relock.stored && relock.workoutsKept && relockReload, { ...relock, lockedAfterReload: relockReload });
+
+  // Keep unlocked unchecked -> unlocked for this visit only
+  await page.uncheck('#lockKeep', { force: true });
+  await unlockUI(page);
+  const noKeep = await page.evaluate(() => !!localStorage.getItem('ppl.unlock'));
+  await page.reload();
+  const noKeepReload = await page.evaluate(() => document.documentElement.classList.contains('locked'));
+  check('LOCK9', 'With "Keep unlocked" unchecked, nothing is stored and reload asks again', !noKeep && noKeepReload, { stored: noKeep, lockedAfterReload: noKeepReload });
+  check('ERR0', 'No console or page errors on the lock screen flow', page.__errors.length === 0, page.__errors);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------------------
 // 1. Layout at 393 x 852, no horizontal scroll, self-contained (no network)
 {
   const { ctx, page } = await newPage();
-  await page.goto(url('2026-12-14'));
+  await go(page, url('2026-12-14'));
   await settle(page);
   await page.screenshot({ path: shot('01-layout-monday-393x852.png') });
   const m = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, innerW: window.innerWidth, bodyW: document.body.scrollWidth }));
@@ -101,7 +220,7 @@ async function unfreeze(page) {
   ];
   const { ctx, page } = await newPage();
   for (const [date, label, routine, split, file] of cases) {
-    await page.goto(url(date));
+    await go(page, url(date));
     await settle(page, 250);
     const v = await page.evaluate(() => window.__ppl.view);
     const selTab = await page.locator('.tab[aria-selected="true"]').getAttribute('data-split');
@@ -110,16 +229,16 @@ async function unfreeze(page) {
     if (file) await page.screenshot({ path: shot(file) });
   }
   // weekend note
-  await page.goto(url('2026-12-19'));
+  await go(page, url('2026-12-19'));
   const note = await txt(page, '#dayNote');
   check('DW2b', 'Saturday shows rest-day note with next split', /Next up: Push/.test(note), note);
   // manual switch works and sticks for that day
-  await page.goto(url('2026-12-22'));
+  await go(page, url('2026-12-22'));
   await page.click('.seg-btn[data-routine="gym"]');
   await settle(page, 300);
   await page.reload();
   const after = await page.evaluate(() => window.__ppl.view.routine);
-  await page.goto(url('2026-12-23'));
+  await go(page, url('2026-12-23'));
   const nextDay = await page.evaluate(() => window.__ppl.view.routine);
   check('DW2c', 'Manual routine switch sticks for the day, default returns next day', after === 'gym' && nextDay === 'home', { after, nextDay });
   await ctx.close();
@@ -129,7 +248,7 @@ async function unfreeze(page) {
 // 3. Interactions, persistence, completion, streak, prefill, share/export/import
 {
   const { ctx, page } = await newPage();
-  await page.goto(url('2026-12-14'));
+  await go(page, url('2026-12-14'));
   await settle(page);
 
   // weight +5 then check two sets
@@ -191,8 +310,8 @@ async function unfreeze(page) {
   await page.clock.fastForward(91000);
   await page.waitForTimeout(120);
   await page.screenshot({ path: shot('11-rest-timer-zero-cue.png') });
-  const go = await page.evaluate(() => ({ cls: document.getElementById('rest').className, label: document.getElementById('restLabel').textContent, time: document.getElementById('restTime').textContent }));
-  check('REST4', 'At zero the timer shows GO with a pulse cue', /is-go/.test(go.cls) && go.time === '0:00' && /^Go/.test(go.label), go);
+  const goState = await page.evaluate(() => ({ cls: document.getElementById('rest').className, label: document.getElementById('restLabel').textContent, time: document.getElementById('restTime').textContent }));
+  check('REST4', 'At zero the timer shows GO with a pulse cue', /is-go/.test(goState.cls) && goState.time === '0:00' && /^Go/.test(goState.label), goState);
 
   // complete the rest of the workout via the one-thumb CTA
   const statsBefore = await page.evaluate(() => ({ s: document.getElementById('statSessions').textContent, k: document.getElementById('statStreak').textContent }));
@@ -236,7 +355,7 @@ async function unfreeze(page) {
   check('DW3b', 'Finishing a session bumps session count and streak', statsBefore.s === '0' && statsAfter.s === '1' && Number(statsAfter.k) > Number(statsBefore.k), { statsBefore, statsAfter });
 
   // Tuesday: finish Pull -> count 2, streak 2
-  await page.goto(url('2026-12-15'));
+  await go(page, url('2026-12-15'));
   await settle(page, 300);
   for (let i = 0; i < 40; i++) {
     if (await page.evaluate(() => window.__ppl.state.sessions.length > 1)) break;
@@ -248,7 +367,7 @@ async function unfreeze(page) {
   check('DW3c', 'Second weekday session: count 2, streak 2', tue.s === '2' && tue.k === '2', tue);
 
   // Thursday Push: pre-filled from Monday's logged weight, sets fresh
-  await page.goto(url('2026-12-17'));
+  await go(page, url('2026-12-17'));
   await settle(page);
   await page.screenshot({ path: shot('15-prefill-thursday.png') });
   const pre = await page.evaluate(() => ({ w: document.querySelector('.card[data-ex="bench-press"] input').value, anyChecked: !!document.querySelector('.pill[aria-pressed="true"]') }));
@@ -263,9 +382,9 @@ async function unfreeze(page) {
   await settle(page, 400);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
   await settle(page, 200);
-  await page.screenshot({ path: shot('17-watch-drawer-open.png') });
+  await page.screenshot({ path: pshot('17-watch-drawer-open.png') });
   const rows = await page.$$eval('#watchList li', (ls) => ls.map((l) => l.innerText.replace(/\s+/g, ' ').trim()));
-  check('DW4', 'Watch drawer collapsed by default with 7 seeded sessions', !closed.open && closed.count === '7' && closed.rows === 7, { closed, rows });
+  check('DW4', 'Watch drawer collapsed by default with 7 seeded sessions', !closed.open && closed.count === '7' && closed.rows === 7 && rows.length === 7, { closed, rowsRendered: rows.length });
 
   // Menu sheet: export / import
   await page.evaluate(() => window.scrollTo(0, 0));
@@ -280,7 +399,7 @@ async function unfreeze(page) {
 
   // Import into a fresh "device"
   const fresh = await newPage();
-  await fresh.page.goto(url('2026-12-17'));
+  await go(fresh.page, url('2026-12-17'));
   await settle(fresh.page, 300);
   const emptyCount = await txt(fresh.page, '#statSessions');
   fresh.page.on('dialog', (d) => d.accept());
@@ -300,7 +419,7 @@ async function unfreeze(page) {
 // Press-and-hold on +5 repeats; a single tap on -5 steps once
 {
   const { ctx, page } = await newPage();
-  await page.goto(url('2026-12-14'));
+  await go(page, url('2026-12-14'));
   await settle(page, 300);
   const plus = page.locator('.card[data-ex="bench-press"] [data-act="plus"]');
   await plus.hover();
@@ -319,7 +438,7 @@ async function unfreeze(page) {
 // 6. Tap targets >= 44pt and crimson only on interactive highlights, in several UI states
 {
   const { ctx, page } = await newPage();
-  await page.goto(url('2026-12-14'));
+  await go(page, url('2026-12-14'));
   await settle(page);
   await page.locator('.card[data-ex="bench-press"] .pill[data-i="0"]').click();
   await settle(page, 700);
@@ -370,11 +489,14 @@ async function unfreeze(page) {
   await page.click('#cDone'); await settle(page, 400);
   await page.evaluate(() => { document.getElementById('watchDrawer').open = true; });
   states.doneWithDrawer = await audit();
+  await page.click('#menuBtn'); await settle(page, 500);
+  await page.click('#lockBtn'); await settle(page, 700);
+  states.lockScreen = await audit();
   await writeFile(shot('audit-tap-targets-and-crimson.json'), JSON.stringify(states, null, 2));
   const smalls = Object.values(states).flatMap((s) => s.small);
   const bad = Object.values(states).flatMap((s) => s.nonInteractive);
-  check('DW6a', 'All visible tap targets >= 44 x 44 pt (4 UI states)', smalls.length === 0, smalls);
-  check('DW6b', 'Crimson appears only on interactive elements (4 UI states)', bad.length === 0, { totalCrimsonUses: Object.values(states).reduce((a, s) => a + s.uses.length, 0), nonInteractive: bad });
+  check('DW6a', 'All visible tap targets >= 44 x 44 pt (5 UI states incl. lock screen)', smalls.length === 0, smalls);
+  check('DW6b', 'Crimson appears only on interactive elements (5 UI states incl. lock screen)', bad.length === 0, { totalCrimsonUses: Object.values(states).reduce((a, s) => a + s.uses.length, 0), nonInteractive: bad });
   await ctx.close();
 }
 
@@ -382,7 +504,7 @@ async function unfreeze(page) {
 // Reduced motion respected
 {
   const { ctx, page } = await newPage({ reducedMotion: 'reduce' });
-  await page.goto(url('2026-12-14'));
+  await go(page, url('2026-12-14'));
   await settle(page, 300);
   const d = await page.evaluate(() => {
     const p = document.querySelector('.pill');
@@ -412,7 +534,7 @@ async function unfreeze(page) {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const base = `http://localhost:${server.address().port}/ppl-tracker/`;
   const { ctx, page } = await newPage({ serviceWorkers: 'allow' });
-  await page.goto(base + '?date=2026-12-14');
+  await go(page, base + '?date=2026-12-14');
   await page.evaluate(() => navigator.serviceWorker.ready);
   await settle(page, 500);
   await ctx.setOffline(true);
@@ -432,7 +554,7 @@ async function unfreeze(page) {
   const ctx = await browser.newContext({ ...device, deviceScaleFactor: 2, recordVideo: { dir: vdir, size: VIEWPORT } });
   await ctx.addInitScript(STUBS);
   const page = await ctx.newPage();
-  await page.goto(url('2026-12-14'));
+  await go(page, url('2026-12-14'));
   await page.waitForTimeout(1200);
   await page.locator('.card[data-ex="bench-press"] [data-act="plus"]').click();
   await page.waitForTimeout(700);
@@ -467,6 +589,14 @@ async function unfreeze(page) {
 }
 
 await browser.close();
+{
+  const files = (await readdir(EVID)).filter((f) => /\.(json|txt)$/.test(f));
+  let hits = 0;
+  for (const f of files) hits += recordLeaks(await readFile(shot(f), 'utf8'));
+  const resultsText = JSON.stringify(checks);
+  hits += recordLeaks(resultsText);
+  check('ENC2', 'Committed evidence (json/txt + results) contains no plaintext Watch history and no password', hits === 0 && !resultsText.includes(PASSWORD), { filesScanned: files.length + 1, markerHits: hits });
+}
 const passed = checks.filter((c) => c.pass).length;
 await writeFile(shot('results.json'), JSON.stringify({ ranAt: new Date().toISOString(), viewport: VIEWPORT, passed, total: checks.length, checks }, null, 2));
 console.log(`\n${passed}/${checks.length} checks passed`);

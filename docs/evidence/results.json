@@ -1,12 +1,157 @@
 {
-  "ranAt": "2026-12-17T21:57:51.191Z",
+  "ranAt": "2026-12-17T22:19:24.240Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
-  "passed": 42,
-  "total": 42,
+  "passed": 58,
+  "total": 58,
   "checks": [
+    {
+      "id": "ENC1",
+      "name": "No plaintext Watch history in site/app.js",
+      "pass": true,
+      "detail": {
+        "markerHits": 0,
+        "markersChecked": 28
+      }
+    },
+    {
+      "id": "ENC1",
+      "name": "No plaintext Watch history in site/index.html",
+      "pass": true,
+      "detail": {
+        "markerHits": 0,
+        "markersChecked": 28
+      }
+    },
+    {
+      "id": "ENC1",
+      "name": "No plaintext Watch history in dist-single/ppl-tracker.html",
+      "pass": true,
+      "detail": {
+        "markerHits": 0,
+        "markersChecked": 28
+      }
+    },
+    {
+      "id": "ENC1",
+      "name": "No plaintext Watch history in src/vault.js",
+      "pass": true,
+      "detail": {
+        "markerHits": 0,
+        "markersChecked": 28
+      }
+    },
+    {
+      "id": "ENC1",
+      "name": "No plaintext Watch history in src/exercises.js",
+      "pass": true,
+      "detail": {
+        "markerHits": 0,
+        "markersChecked": 28
+      }
+    },
+    {
+      "id": "LOCK1",
+      "name": "Fresh load shows the lock screen; app hidden",
+      "pass": true
+    },
+    {
+      "id": "LOCK2",
+      "name": "Semantic form: username (autocomplete=username, value camp, visible) + password (current-password, required) + submit Unlock + keep checked",
+      "pass": true,
+      "detail": {
+        "username": {
+          "type": "text",
+          "autocomplete": "username",
+          "value": "camp",
+          "visible": true
+        },
+        "password": {
+          "type": "password",
+          "autocomplete": "current-password",
+          "required": true
+        },
+        "submit": "Unlock",
+        "keepChecked": true
+      }
+    },
+    {
+      "id": "LOCK3",
+      "name": "Locked page DOM contains no plaintext Watch history",
+      "pass": true,
+      "detail": {
+        "watchRows": 0,
+        "markerHits": 0
+      }
+    },
+    {
+      "id": "LOCK4",
+      "name": "Wrong password shows an inline error and stays locked",
+      "pass": true,
+      "detail": {
+        "locked": true,
+        "error": "Wrong password. Try again.",
+        "invalid": "true"
+      }
+    },
+    {
+      "id": "LOCK5",
+      "name": "Unlock attempt makes zero network requests",
+      "pass": true,
+      "detail": {
+        "newRequests": []
+      }
+    },
+    {
+      "id": "LOCK6",
+      "name": "Correct password (from PASSWORD.txt) unlocks: workouts render and the Watch history decrypts to all 7 sessions",
+      "pass": true,
+      "detail": {
+        "cards": 8,
+        "watchRows": 7,
+        "rowsMatchPrivateData": true,
+        "keptUnlocked": true,
+        "unlockMs": 87
+      }
+    },
+    {
+      "id": "LOCK7",
+      "name": "Unlocked state persists across reload (Keep unlocked)",
+      "pass": true,
+      "detail": {
+        "locked": false,
+        "rows": 7
+      }
+    },
+    {
+      "id": "LOCK8",
+      "name": "Menu → Lock re-locks (clears decrypted history, keeps workouts) and stays locked after reload",
+      "pass": true,
+      "detail": {
+        "locked": true,
+        "rows": 0,
+        "stored": false,
+        "workoutsKept": true,
+        "lockedAfterReload": true
+      }
+    },
+    {
+      "id": "LOCK9",
+      "name": "With \"Keep unlocked\" unchecked, nothing is stored and reload asks again",
+      "pass": true,
+      "detail": {
+        "stored": false,
+        "lockedAfterReload": true
+      }
+    },
+    {
+      "id": "ERR0",
+      "name": "No console or page errors on the lock screen flow",
+      "pass": true,
+      "detail": []
+    },
     {
       "id": "DW1",
       "name": "No horizontal scroll at 393x852",
@@ -354,15 +499,7 @@
           "count": "7",
           "rows": 7
         },
-        "rows": [
-          "Mon 12/14 Push 26 min 224 kcal",
-          "Thu 12/10 Push 33 min 317 kcal",
-          "Tue 12/08 Pull 25 min 167 kcal",
-          "Mon 12/07 Push 21 min 137 kcal",
-          "Wed 12/02 Legs 39 min 329 kcal",
-          "Wed 11/18 Legs 28 min 290 kcal",
-          "Tue 11/17 Pull 28 min 229 kcal"
-        ]
+        "rowsRendered": 7
       }
     },
     {
@@ -406,16 +543,16 @@
     },
     {
       "id": "DW6a",
-      "name": "All visible tap targets >= 44 x 44 pt (4 UI states)",
+      "name": "All visible tap targets >= 44 x 44 pt (5 UI states incl. lock screen)",
       "pass": true,
       "detail": []
     },
     {
       "id": "DW6b",
-      "name": "Crimson appears only on interactive elements (4 UI states)",
+      "name": "Crimson appears only on interactive elements (5 UI states incl. lock screen)",
       "pass": true,
       "detail": {
-        "totalCrimsonUses": 258,
+        "totalCrimsonUses": 264,
         "nonInteractive": []
       }
     },
@@ -445,6 +582,15 @@
       "name": "Screen recording saved",
       "pass": true,
       "detail": "docs/evidence/flow-recording-393x852.webm"
+    },
+    {
+      "id": "ENC2",
+      "name": "Committed evidence (json/txt + results) contains no plaintext Watch history and no password",
+      "pass": true,
+      "detail": {
+        "filesScanned": 4,
+        "markerHits": 0
+      }
     }
   ]
 }

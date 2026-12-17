@@ -1,7 +1,36 @@
-// Checks the live GitHub Pages deploy at 393x852: renders, no errors, service worker installs, works offline.
+// Checks the live GitHub Pages deploy at 393x852: assets 200, no plaintext Watch history in the shipped files,
+// lock screen on fresh load, unlock with PASSWORD.txt (never printed), persistence, offline reload.
+// Writes docs/evidence/live/live-check.json and screenshots. Decrypted views go to the gitignored private/ folder.
 import { chromium } from 'playwright';
-import { writeFile } from 'node:fs/promises';
-const URL_ = process.argv[2] || 'https://camphagood-web.github.io/ppl-tracker/';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
+const BASE = (process.argv[2] || 'https://camphagood-web.github.io/ppl-tracker/').replace(/\/?$/, '/');
+const OUT = 'docs/evidence/live';
+await mkdir(OUT, { recursive: true });
+await mkdir('docs/evidence/private', { recursive: true });
+const PASSWORD = (await readFile('PASSWORD.txt', 'utf8')).trim();
+const WATCH = JSON.parse(await readFile('private/watch-sessions.json', 'utf8'));
+const MARKERS = [...WATCH.map((w) => w.date), ...WATCH.map((w) => `${w.kcal} kcal`), ...WATCH.map((w) => `"kcal":${w.kcal}`), ...WATCH.map((w) => `kcal: ${w.kcal}`)];
+const checks = [];
+const check = (id, name, pass, detail) => { checks.push({ id, name, pass: !!pass, detail }); console.log(`${pass ? 'PASS' : 'FAIL'}  [${id}] ${name}  ${JSON.stringify(detail ?? '')}`); };
+
+// 1. assets + plaintext scan of what the server actually ships
+const assets = ['', 'index.html', 'app.js', 'app.css', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', '.nojekyll'];
+const status = {};
+let leak = 0, rootRel = [];
+for (const a of assets) {
+  const r = await fetch(BASE + a, { cache: 'no-store' });
+  status[a || '/'] = r.status;
+  if (/(^|\.html|\.js|\.css|\.webmanifest)$/.test(a)) {
+    const t = await r.text();
+    leak += MARKERS.filter((m) => t.includes(m)).length;
+    if (a === '' || a === 'index.html') rootRel = rootRel.concat((t.match(/(?:href|src)="\/[^/"][^"]*"/g) || []));
+  }
+}
+check('L-HTTP', 'All live assets return HTTP 200', Object.values(status).every((s) => s === 200), status);
+check('L-ENC', 'No plaintext Watch history in live HTML/JS/CSS/manifest', leak === 0, { markerHits: leak, markersChecked: MARKERS.length });
+check('L-PATH', 'Live index.html has no root-relative asset paths', rootRel.length === 0, rootRel);
+
+// 2. browser flow
 const b = await chromium.launch();
 const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'allow' });
 const p = await ctx.newPage();
@@ -9,17 +38,46 @@ const errors = [], bad = [];
 p.on('pageerror', (e) => errors.push(e.message));
 p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 p.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
-await p.goto(URL_, { waitUntil: 'networkidle' });
+await p.goto(BASE, { waitUntil: 'networkidle' });
+await p.waitForTimeout(500);
+await p.screenshot({ path: `${OUT}/live-lock-screen-393x852.png` });
+const locked = await p.evaluate(() => ({ locked: document.documentElement.classList.contains('locked'), user: document.querySelector('input[name=username]')?.getAttribute('autocomplete'), pass: document.querySelector('input[name=password]')?.getAttribute('autocomplete'), rows: document.querySelectorAll('#watchList li').length, html: document.documentElement.outerHTML }));
+check('L-LOCK', 'Fresh load shows the lock screen (username + current-password autocomplete), no Watch rows in DOM',
+  locked.locked && locked.user === 'username' && locked.pass === 'current-password' && locked.rows === 0 && MARKERS.every((m) => !locked.html.includes(m)), { locked: locked.locked, user: locked.user, pass: locked.pass, rows: locked.rows });
+
+await p.fill('#lockPass', 'wrong-password-123');
+await p.click('#lockSubmit');
+await p.waitForSelector('#lockError:not([hidden])', { timeout: 20000 });
+check('L-WRONG', 'Wrong password shows an error and stays locked', await p.evaluate(() => document.documentElement.classList.contains('locked')));
+
+await p.fill('#lockPass', PASSWORD);
+await p.click('#lockSubmit');
+await p.waitForFunction(() => !document.documentElement.classList.contains('locked'), null, { timeout: 20000 });
 await p.evaluate(() => navigator.serviceWorker.ready);
 await p.waitForTimeout(800);
-const online = await p.evaluate(() => ({ title: document.getElementById('title').textContent, cards: document.querySelectorAll('.card').length, scrollW: document.documentElement.scrollWidth, manifest: document.querySelector('link[rel=manifest]').href }));
-await p.screenshot({ path: 'docs/evidence/22-live-github-pages-393x852.png' });
+await p.screenshot({ path: `${OUT}/live-unlocked-393x852.png` });
+const un = await p.evaluate(() => ({ title: document.getElementById('title').textContent, cards: document.querySelectorAll('.card').length, rows: document.querySelectorAll('#watchList li').length, scrollW: document.documentElement.scrollWidth }));
+check('L-UNLOCK', 'Correct password unlocks: workouts and 7 Watch sessions render, no horizontal scroll', un.cards > 0 && un.rows === WATCH.length && un.scrollW <= 393, un);
+await p.evaluate(() => { document.getElementById('watchDrawer').open = true; window.scrollTo(0, document.body.scrollHeight); });
+await p.waitForTimeout(300);
+await p.screenshot({ path: 'docs/evidence/private/live-watch-history.png' });
+
+await p.reload();
+await p.waitForTimeout(600);
+check('L-PERSIST', 'Unlocked state persists across reload', await p.evaluate(() => !document.documentElement.classList.contains('locked') && document.querySelectorAll('#watchList li').length === 7));
+
 await ctx.setOffline(true);
 await p.reload();
 await p.waitForTimeout(800);
-const offline = await p.evaluate(() => ({ cards: document.querySelectorAll('.card').length, controlled: !!navigator.serviceWorker.controller }));
-const result = { url: URL_, checkedAt: new Date().toISOString(), online, offline, errors, httpErrors: bad, pass: online.cards > 0 && online.scrollW <= 393 && offline.cards > 0 && offline.controlled && !errors.length && !bad.length };
-await writeFile('docs/evidence/live-check.json', JSON.stringify(result, null, 2));
-console.log(JSON.stringify(result, null, 2));
+const off = await p.evaluate(() => ({ unlocked: !document.documentElement.classList.contains('locked'), cards: document.querySelectorAll('.card').length, rows: document.querySelectorAll('#watchList li').length, controlled: !!navigator.serviceWorker.controller }));
+check('L-OFFLINE', 'Offline reload works (service worker), still unlocked', off.unlocked && off.cards > 0 && off.rows === 7 && off.controlled, off);
+await ctx.setOffline(false);
+check('L-ERR', 'No console errors or failed requests (besides none expected)', !errors.length && !bad.length, { errors, httpErrors: bad });
 await b.close();
-process.exit(result.pass ? 0 : 1);
+
+const passed = checks.filter((c) => c.pass).length;
+const result = { url: BASE, checkedAt: new Date().toISOString(), passed, total: checks.length, checks };
+if (JSON.stringify(result).includes(PASSWORD)) throw new Error('refusing to write evidence containing the password');
+await writeFile(`${OUT}/live-check.json`, JSON.stringify(result, null, 2));
+console.log(`\n${passed}/${checks.length} live checks passed`);
+process.exit(passed === checks.length ? 0 : 1);

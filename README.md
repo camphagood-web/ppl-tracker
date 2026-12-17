@@ -26,6 +26,21 @@ Whichever way you use it, **export a backup now and then** (Menu → Export back
 
 In Safari: open the served URL → Share button → **Add to Home Screen** → Add. The app opens full screen with the navy status bar. The home-screen app has its own storage, separate from Safari tabs. To carry data over, use Export / Import backup.
 
+## Unlocking (password, Face ID)
+
+The app opens on a lock screen. The password lives only in `PASSWORD.txt` on the Mac (gitignored, never committed). It decrypts the Apple Watch history in the browser, so nothing is sent anywhere and unlocking works offline.
+
+**Easiest way to get Face ID autofill on the iPhone:**
+1. On the Mac, open https://camphagood-web.github.io/ppl-tracker/ in Safari. Copy the password from `PASSWORD.txt`, paste it, and tap Unlock. If Safari offers to save the password, accept.
+2. If Safari doesn't offer, open the **Passwords** app on the Mac → **+** → Website `camphagood-web.github.io`, User `camp`, Password from `PASSWORD.txt` → Save.
+3. iCloud Keychain syncs it to the iPhone. On the phone's lock screen, tap the password field, choose the suggested `camp` login, and Face ID fills it in.
+
+**Keep unlocked on this device** (on by default) remembers the unlock and the decrypted Watch history in this browser's storage, so the app opens straight in, offline too. Menu → **Lock** clears that and asks for the password again; logged workouts stay. Untick the box to unlock for the current visit only.
+
+**What the password does and doesn't protect.** The Watch history ships encrypted (PBKDF2-SHA256 with 600,000 iterations, then AES-256-GCM with a random salt and IV), so the live site and repo don't expose it in readable form. The routine, exercises and starting weights are not secret: they're plain in the app code and the public repo, and the lock screen only hides them from casual viewing. Logged workouts never leave the phone.
+
+**Changing the password:** replace the contents of `PASSWORD.txt` (12+ characters), run `npm run build`, then commit and deploy. The build re-encrypts the history; anyone with "Keep unlocked" on must unlock again.
+
 ## Using it
 
 - **Routine switch** at the top: Gym PPL or Home Pilot. Home Pilot is the default Dec 21, 2026 – Jan 3, 2027. A manual switch sticks for that day only.
@@ -34,7 +49,7 @@ In Safari: open the served URL → Share button → **Add to Home Screen** → A
 - **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight. Bodyweight and timed items have no weight control.
 - **Rest timer:** 90 s by default (change it in Menu). Tap **+30s** or **Skip**. At zero it shows GO, pulses and vibrates where the device supports it.
 - **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email. A "workout complete" banner stays on the page.
-- **Apple Watch history:** the collapsed drawer at the bottom shows the 7 synced sessions (Nov 17 – Dec 14). It's read-only.
+- **Apple Watch history:** the collapsed drawer at the bottom shows the synced Watch sessions once unlocked. It's read-only.
 
 ### Rules worth knowing
 - **Streak** = consecutive scheduled training days (Mon–Fri) with a completed session. Weekends never break it, and weekend sessions don't add to it. Today counts once it's done; an unfinished today doesn't break the streak until the day is over. Apple Watch history doesn't count toward the streak or the session count.
@@ -71,9 +86,9 @@ The service worker's cache name changes with every build, so phones pick up the 
 
 ```bash
 npm install          # only dev dependency: playwright (for tests and icons)
-npm run build        # src/ -> site/ and dist-single/ppl-tracker.html
+npm run build        # src/ -> site/ and dist-single/ppl-tracker.html (re-encrypts the Watch vault if PASSWORD.txt + private/ exist)
 npm test             # unit tests: schedule, streak, store, summary, backup merge
-npm run e2e          # build + headless checks at 393x852, writes docs/evidence/
+npm run e2e          # build + headless checks at 393x852, writes docs/evidence/ (needs PASSWORD.txt + private/)
 npm run serve        # serve site/ at http://localhost:8080
 npm run icons        # re-render PNG icons from src/icons/icon.svg
 ```

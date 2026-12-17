@@ -27,6 +27,13 @@ Interaction evidence:
 
 Not verifiable here: real iPhone behavior (haptics, the share sheet, Files app handling, home-screen install). Headless Chromium stands in for Safari, and the share sheet and mailto were stubbed so their payloads could be checked.
 
-## Live deploy (2026-12-17)
+## Lock screen and encryption (2026-12-17)
 
-https://camphagood-web.github.io/ppl-tracker/ returns HTTP 200, and so do the manifest, all icons, `app.js`, `app.css`, `sw.js` and `.nojekyll`. The live `index.html` contains no root-relative paths. Headless check at 393×852: renders today's split with no errors, no horizontal scroll and no failed requests, and after going offline it reloads through the service worker. Evidence: `22-live-github-pages-393x852.png`, `live-check.json`.
+Unit tests: 14/14, including PBKDF2/AES-GCM round trip, wrong-password and tamper rejection, and the committed vault opening with the local password. E2E: 58/58.
+- ENC1: no plaintext Watch history in `site/app.js`, `site/index.html`, `dist-single/ppl-tracker.html`, `src/vault.js`, `src/exercises.js`.
+- LOCK1–9: the lock screen shows on fresh load with `autocomplete="username"` and `autocomplete="current-password"`. A wrong password shows an inline error. Unlocking makes zero network requests. The correct password renders the app and all 7 Watch sessions. The unlock persists across reload. Menu → Lock re-locks. With "Keep unlocked" off, nothing is stored.
+- ENC2: committed evidence contains no Watch records and no password. Screenshots of decrypted history are in the gitignored `docs/evidence/private/`.
+- Screens: `00-lock-screen.png`, `00b-lock-wrong-password.png`, `00c-unlocked-app.png`.
+- Live: `docs/evidence/live/live-check.json`, `live-lock-screen-393x852.png`, `live-unlocked-393x852.png` (from `node scripts/verify-live.mjs`).
+
+Known limit: earlier commits in this public repo (before the lock screen) contain the Watch history in plaintext. It's gone from the current files and the live site, but stays in git history unless the history is rewritten.

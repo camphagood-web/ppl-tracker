@@ -6,13 +6,15 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { sealWatch } from './seal-watch.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const src = (p) => path.join(root, 'src', p);
 const read = (p) => readFile(src(p), 'utf8');
 
 // Concatenate the ES modules into one classic script (works from file://, where module imports don't).
-const MODULES = ['exercises.js', 'schedule.js', 'store.js', 'app.js'];
+await sealWatch({ quiet: true }); // refresh src/vault.js if PASSWORD.txt + private data are present
+const MODULES = ['vault.js', 'crypto.js', 'exercises.js', 'schedule.js', 'store.js', 'app.js'];
 let body = '';
 for (const m of MODULES) {
   let code = await read(m);

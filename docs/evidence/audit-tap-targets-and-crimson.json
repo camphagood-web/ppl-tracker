@@ -1570,5 +1570,47 @@
       }
     ],
     "nonInteractive": []
+  },
+  "lockScreen": {
+    "small": [],
+    "uses": [
+      {
+        "el": "keep-box",
+        "pseudo": null,
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
+        "el": "keep-box",
+        "pseudo": null,
+        "prop": "border-top-color",
+        "interactive": true
+      },
+      {
+        "el": "keep-box",
+        "pseudo": null,
+        "prop": "border-bottom-color",
+        "interactive": true
+      },
+      {
+        "el": "keep-box",
+        "pseudo": null,
+        "prop": "border-left-color",
+        "interactive": true
+      },
+      {
+        "el": "keep-box",
+        "pseudo": null,
+        "prop": "border-right-color",
+        "interactive": true
+      },
+      {
+        "el": "cta press lock-submit",
+        "pseudo": null,
+        "prop": "background-color",
+        "interactive": true
+      }
+    ],
+    "nonInteractive": []
   }
 }

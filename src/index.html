@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en"<!--HTML_ATTRS-->>
+<html lang="en" class="locked"<!--HTML_ATTRS-->>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -15,6 +15,35 @@
 <!--HEAD-->
 </head>
 <body>
+<section class="lock" id="lock" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <div class="lock-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M13 32h38M18 24v16M23 27v10M46 24v16M41 27v10"/></svg>
+    </div>
+    <div class="eyebrow">PPL Tracker</div>
+    <h1 class="lock-title" id="lockTitle">Locked</h1>
+    <p class="lock-sub">Use Face ID to fill your saved password, or type it.</p>
+    <form class="lock-form" id="lockForm" action="#" method="post" autocomplete="on">
+      <label class="field">
+        <span class="field-k">Username</span>
+        <input type="text" name="username" id="lockUser" autocomplete="username" value="camp" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      </label>
+      <label class="field">
+        <span class="field-k">Password</span>
+        <input type="password" name="password" id="lockPass" autocomplete="current-password" required enterkeyhint="go" aria-describedby="lockError">
+      </label>
+      <p class="lock-error" id="lockError" role="alert" hidden></p>
+      <label class="keep press">
+        <input type="checkbox" name="keep" id="lockKeep" checked>
+        <span class="keep-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span>Keep unlocked on this device</span>
+      </label>
+      <button class="cta press lock-submit" type="submit" id="lockSubmit"><span class="cta-v">Unlock</span></button>
+    </form>
+    <p class="lock-foot">Everything stays on this device. Nothing is sent anywhere.</p>
+  </div>
+</section>
+
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
@@ -130,6 +159,7 @@
       </div>
     </div>
     <div class="sheet-group">
+      <button class="row press" type="button" id="lockBtn"><span>Lock</span><small>Ask for the password again</small></button>
       <button class="row press" type="button" id="resetBtn"><span>Clear this workout's sets</span><small>Today only</small></button>
     </div>
     <button class="sheet-close press" type="button" data-close>Close</button>

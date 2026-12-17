@@ -9,3 +9,6 @@ HEALTH_SYNC_TOKEN.txt
 backups/
 *.log
 .DS_Store
+PASSWORD.txt
+private/
+docs/evidence/private/

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="locked">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -58,6 +58,7 @@ button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; to
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
 [hidden] { display: none !important; }
+::selection { background: rgba(255, 255, 255, 0.28); color: var(--white); }
 svg { display: block; }
 
 /* tactile press: quick squeeze on touch, spring back on release */
@@ -344,6 +345,46 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 
 .rest { border-radius: 12px; }
 
+/* ---------- lock screen ---------- */
+.locked .app, .locked .dock, .locked #complete, .locked #menu, .locked #toast { display: none !important; }
+.lock {
+  min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center;
+  padding: calc(var(--sat) + 24px) calc(var(--sar) + 24px) calc(var(--sab) + 24px) calc(var(--sal) + 24px);
+}
+.lock-card { width: 100%; max-width: 360px; animation: rise 0.6s var(--spring); }
+.lock-mark { width: 64px; height: 64px; margin-bottom: 22px; }
+.lock-mark svg { width: 64px; height: 64px; fill: none; stroke: var(--white); stroke-width: 2; stroke-linecap: round; }
+.lock-mark circle { stroke: var(--line-mid); stroke-width: 1; }
+.lock-title { font: 700 34px/1.08 var(--display); letter-spacing: -0.02em; margin: 6px 0 8px; }
+.lock-sub { margin: 0 0 22px; color: var(--dim); font-size: 15px; }
+.lock-form { display: flex; flex-direction: column; gap: 12px; }
+.lock-form.shake { animation: shake 0.42s var(--out); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field-k { font: 500 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); }
+.field input {
+  width: 100%; height: 52px; padding: 0 14px; border-radius: 14px; border: 1px solid var(--line-mid);
+  background: transparent; color: var(--white); font: 500 17px/1 var(--sans); -webkit-appearance: none; appearance: none;
+  transition: border-color 0.2s;
+}
+.field input:focus { outline: none; border-color: var(--crimson); }
+.field input[aria-invalid="true"] { border-color: var(--crimson); }
+.field input:-webkit-autofill { -webkit-text-fill-color: var(--white); -webkit-box-shadow: 0 0 0 40px var(--navy) inset; caret-color: var(--white); }
+.lock-error { margin: -2px 0 0; font: 500 14px/1.3 var(--sans); color: var(--white); }
+.lock-error::before { content: "!"; display: inline-grid; place-items: center; width: 18px; height: 18px; margin-right: 8px; border-radius: 9px; border: 1px solid var(--white); font: 700 11px/1 var(--sans); vertical-align: 1px; }
+.keep { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 15px; color: var(--dim); }
+.keep input { position: absolute; opacity: 0; width: 1px; height: 1px; pointer-events: none; }
+.keep-box { width: 24px; height: 24px; flex: none; border-radius: 7px; border: 1px solid var(--line-mid); display: grid; place-items: center; transition: background-color 0.2s, border-color 0.2s, transform 0.45s var(--spring); }
+.keep-box svg { width: 16px; height: 16px; fill: none; stroke: var(--white); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 0.3s var(--out); }
+.keep input:checked + .keep-box { background: var(--crimson); border-color: var(--crimson); }
+.keep input:checked + .keep-box svg { stroke-dashoffset: 0; }
+.keep input:focus-visible + .keep-box { outline: 2px solid var(--crimson); outline-offset: 2px; }
+.lock-submit { margin-top: 6px; }
+.lock-submit:disabled { opacity: 0.7; }
+.lock-submit.busy .cta-v { animation: breathe 1s ease-in-out infinite; }
+.lock-foot { margin: 22px 0 0; font: 500 10px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+@keyframes shake { 0%, 100% { transform: none; } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+@keyframes breathe { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
@@ -354,6 +395,35 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 </style>
 </head>
 <body>
+<section class="lock" id="lock" aria-labelledby="lockTitle">
+  <div class="lock-card">
+    <div class="lock-mark" aria-hidden="true">
+      <svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="30"/><path d="M13 32h38M18 24v16M23 27v10M46 24v16M41 27v10"/></svg>
+    </div>
+    <div class="eyebrow">PPL Tracker</div>
+    <h1 class="lock-title" id="lockTitle">Locked</h1>
+    <p class="lock-sub">Use Face ID to fill your saved password, or type it.</p>
+    <form class="lock-form" id="lockForm" action="#" method="post" autocomplete="on">
+      <label class="field">
+        <span class="field-k">Username</span>
+        <input type="text" name="username" id="lockUser" autocomplete="username" value="camp" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next">
+      </label>
+      <label class="field">
+        <span class="field-k">Password</span>
+        <input type="password" name="password" id="lockPass" autocomplete="current-password" required enterkeyhint="go" aria-describedby="lockError">
+      </label>
+      <p class="lock-error" id="lockError" role="alert" hidden></p>
+      <label class="keep press">
+        <input type="checkbox" name="keep" id="lockKeep" checked>
+        <span class="keep-box" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></svg></span>
+        <span>Keep unlocked on this device</span>
+      </label>
+      <button class="cta press lock-submit" type="submit" id="lockSubmit"><span class="cta-v">Unlock</span></button>
+    </form>
+    <p class="lock-foot">Everything stays on this device. Nothing is sent anywhere.</p>
+  </div>
+</section>
+
 <div class="app" id="app">
   <header class="top">
     <div class="top-row">
@@ -469,6 +539,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
       </div>
     </div>
     <div class="sheet-group">
+      <button class="row press" type="button" id="lockBtn"><span>Lock</span><small>Ask for the password again</small></button>
       <button class="row press" type="button" id="resetBtn"><span>Clear this workout's sets</span><small>Today only</small></button>
     </div>
     <button class="sheet-close press" type="button" data-close>Close</button>
@@ -480,6 +551,67 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 <script>
 (function () {
 'use strict';
+
+// ---- vault.js ----
+// GENERATED by scripts/seal-watch.mjs. Encrypted Apple Watch history (PBKDF2-SHA256 + AES-256-GCM).
+// Contains only salt, iv and ciphertext; safe to commit. Do not edit by hand.
+const WATCH_VAULT = {"v":1,"kdf":"PBKDF2-SHA256","iter":600000,"salt":"mb1zdBBql3kRxb6SMFfzPQ==","iv":"yUL0kyw+mLjvtzOB","ct":"jj0KZHlgTijuBOB28YjyvSVSZV81nc2oskCLuX5jlPS7Pv/YbKLU6R4yRH6UqLEK8t3PEIjp09nzbq9td25LR2xU584JoCLep01Q7U62wGidRVXIS8/vwnEZ3dEOtbWtZuyivWyrqtOi/20gb2RnES+MPuym/5/VZQsnEaQkoD1/6tTBrCPQsNIix/urDUbrUDvPnphqXp7fKQ9Qhxr1rG5OBBfqqxMxEV+cBWlhvb9aCNQ6GYyAvZvQQWIDNLPo60IWTMPT87fDcEaILGbqliNnw0M9q+Zy6K4YfGokS1EX3qtECEI8KRFuu5/+e3DeHgVc37vnBCl0b08FAujXy75dXZR+CGImYHUhXrijD7Xb6JE/SBhLQS1dAmRSdqMM2jfA1SDTvbM77eJMGyFXefAss56Cd+NX7O1mn+sEShiyxypQqWzcE3KbiVZXv4zGSe78+rr9ZJ+QdNdK+Y97Nk9tVIA2huxdKgaFjjM6TZ3gR92K9r0GfqxShdBeiFswCqFCOnsig/l55+KM20oF8d75lla6pTQerCwL7aOW4fXeUarcU9VhliZnc79TONRgvT/3YXH6/w/DKu+K9zpzqBCdYlvSfjeWuYidAD5oGp8sjD1mP1gU9A=="};
+
+// ---- crypto.js ----
+// Password-based encryption with Web Crypto: PBKDF2-SHA256 -> AES-256-GCM.
+// Used at build time (Node's global crypto.subtle) and in the browser (unlock screen).
+
+const VAULT_ITERATIONS = 600000; // OWASP 2023 guidance for PBKDF2-SHA256
+const VAULT_AAD = 'ppl-tracker/watch/v1';
+
+function b64(bytes) {
+  let s = '';
+  for (const b of new Uint8Array(bytes)) s += String.fromCharCode(b);
+  return btoa(s);
+}
+function unb64(str) {
+  const s = atob(str);
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+
+async function vaultKey(password, salt, iterations) {
+  const subtle = globalThis.crypto && globalThis.crypto.subtle;
+  if (!subtle) throw new Error('NO_CRYPTO');
+  const base = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+
+// Returns { v, kdf, iter, salt, iv, ct } (base64 fields). salt/iv are random unless given.
+async function sealJSON(password, value, opts = {}) {
+  const iterations = opts.iterations || VAULT_ITERATIONS;
+  const salt = opts.salt || globalThis.crypto.getRandomValues(new Uint8Array(16));
+  const iv = opts.iv || globalThis.crypto.getRandomValues(new Uint8Array(12));
+  const key = await vaultKey(password, salt, iterations);
+  const ct = await globalThis.crypto.subtle.encrypt(
+    { name: 'AES-GCM', iv, additionalData: new TextEncoder().encode(VAULT_AAD) },
+    key, new TextEncoder().encode(JSON.stringify(value)));
+  return { v: 1, kdf: 'PBKDF2-SHA256', iter: iterations, salt: b64(salt), iv: b64(iv), ct: b64(ct) };
+}
+
+// Throws Error('BAD_PASSWORD') if the password is wrong or the data was tampered with.
+async function openJSON(password, vault) {
+  const key = await vaultKey(password, unb64(vault.salt), vault.iter);
+  let plain;
+  try {
+    plain = await globalThis.crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: unb64(vault.iv), additionalData: new TextEncoder().encode(VAULT_AAD) },
+      key, unb64(vault.ct));
+  } catch {
+    throw new Error('BAD_PASSWORD');
+  }
+  return JSON.parse(new TextDecoder().decode(plain));
+}
+
+function vaultId(vault) {
+  return `${vault.v}.${vault.iter}.${vault.salt}.${vault.ct.slice(0, 16)}`;
+}
 
 // ---- exercises.js ----
 // Routine data: exercises, sets x reps and starting weights, exactly as listed in the spec.
@@ -564,16 +696,8 @@ const ROUTINES = {
   },
 };
 
-// Apple Watch sessions, Nov 17 – Dec 14 2026. Read-only history.
-const WATCH_SESSIONS = [
-  { date: '2026-12-14', split: 'Push', durationMin: 26, kcal: 224 },
-  { date: '2026-12-10', split: 'Push', durationMin: 33, kcal: 317 },
-  { date: '2026-12-08', split: 'Pull', durationMin: 25, kcal: 167 },
-  { date: '2026-12-07', split: 'Push', durationMin: 21, kcal: 137 },
-  { date: '2026-12-02', split: 'Legs', durationMin: 39, kcal: 329 },
-  { date: '2026-11-18', split: 'Legs', durationMin: 28, kcal: 290 },
-  { date: '2026-11-17', split: 'Pull', durationMin: 28, kcal: 229 },
-];
+// Apple Watch history is not stored here. It lives encrypted in vault.js (see scripts/seal-watch.mjs);
+// the plaintext source is the gitignored private/watch-sessions.json.
 
 function exerciseList(routineId, split) {
   const r = ROUTINES[routineId];
@@ -916,6 +1040,8 @@ function mergeState(local, incoming) {
 
 
 
+
+
 function startApp() {
   const $ = (id) => document.getElementById(id);
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -1151,7 +1277,7 @@ function startApp() {
   }
 
   function renderWatch() {
-    const rows = [...WATCH_SESSIONS].sort((a, b) => (a.date < b.date ? 1 : -1));
+    const rows = (unlock ? [...unlock.watch] : []).sort((a, b) => (a.date < b.date ? 1 : -1));
     $('watchCount').textContent = rows.length;
     $('watchList').innerHTML = rows.map((w) =>
       `<li><span class="w-date">${formatShort(w.date)}</span><span class="w-split">${w.split}</span><span class="w-num">${w.durationMin} min</span><span class="w-num">${w.kcal} kcal</span></li>`).join('');
@@ -1519,11 +1645,80 @@ function startApp() {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 
+
+  // ---------- lock screen ----------
+  // The password decrypts the Apple Watch history (PBKDF2-SHA256 + AES-256-GCM, all on-device).
+  // "Keep unlocked" stores the decrypted history in localStorage so the app opens instantly offline.
+  const UNLOCK_KEY = 'ppl.unlock';
+  const VAULT_ID = vaultId(WATCH_VAULT);
+  function readUnlock() {
+    try {
+      const u = JSON.parse(store.getItem(UNLOCK_KEY) || 'null');
+      return u && u.vault === VAULT_ID && Array.isArray(u.watch) ? u : null;
+    } catch { return null; }
+  }
+  let unlock = readUnlock();
+  function applyLock() {
+    document.documentElement.classList.toggle('locked', !unlock);
+    $('lock').hidden = !!unlock;
+    if (!unlock) { $('watchList').innerHTML = ''; $('watchCount').textContent = ''; $('watchDrawer').open = false; }
+  }
+  $('lockForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pass = $('lockPass'), btn = $('lockSubmit'), err = $('lockError'), form = $('lockForm');
+    if (!pass.value) { pass.focus(); return; }
+    btn.disabled = true;
+    btn.classList.add('busy');
+    btn.querySelector('span').textContent = 'Unlocking…';
+    err.hidden = true;
+    form.classList.remove('shake');
+    try {
+      const watch = await openJSON(pass.value, WATCH_VAULT);
+      unlock = { vault: VAULT_ID, watch, at: nowISO() };
+      if ($('lockKeep').checked) store.setItem(UNLOCK_KEY, JSON.stringify(unlock));
+      else store.removeItem(UNLOCK_KEY);
+      haptic([12, 50, 18]);
+      // Same-document "navigation" after a successful login helps password managers offer to save.
+      try { history.replaceState({ unlocked: true }, '', location.href); } catch {}
+      pass.value = '';
+      pass.blur();
+      applyLock();
+      renderAll();
+      window.scrollTo(0, 0);
+    } catch (ex) {
+      err.textContent = ex && ex.message === 'NO_CRYPTO'
+        ? 'This browser blocks encryption on this page. Open the HTTPS link instead.'
+        : 'Wrong password. Try again.';
+      err.hidden = false;
+      pass.setAttribute('aria-invalid', 'true');
+      retrigger(form, 'shake');
+      haptic([40, 40, 40]);
+      pass.select();
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('busy');
+      btn.querySelector('span').textContent = 'Unlock';
+    }
+  });
+  $('lockPass').addEventListener('input', () => { $('lockPass').removeAttribute('aria-invalid'); $('lockError').hidden = true; });
+  $('lockBtn').addEventListener('click', () => {
+    store.removeItem(UNLOCK_KEY);
+    unlock = null;
+    closeMenu();
+    stopRest(true);
+    hideCompleteSilently();
+    applyLock();
+    window.scrollTo(0, 0);
+    haptic(10);
+  });
+  function hideCompleteSilently() { $('complete').hidden = true; }
+  applyLock();
+
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);
   renderAll();
 
   // test hook (read-only snapshot)
-  window.__ppl = { get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, emptyState, setCount };
+  window.__ppl = { get locked() { return !unlock; }, get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, emptyState, setCount };
 }
 
 startApp();

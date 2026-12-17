@@ -80,16 +80,8 @@ export const ROUTINES = {
   },
 };
 
-// Apple Watch sessions, Nov 17 – Dec 14 2026. Read-only history.
-export const WATCH_SESSIONS = [
-  { date: '2026-12-14', split: 'Push', durationMin: 26, kcal: 224 },
-  { date: '2026-12-10', split: 'Push', durationMin: 33, kcal: 317 },
-  { date: '2026-12-08', split: 'Pull', durationMin: 25, kcal: 167 },
-  { date: '2026-12-07', split: 'Push', durationMin: 21, kcal: 137 },
-  { date: '2026-12-02', split: 'Legs', durationMin: 39, kcal: 329 },
-  { date: '2026-11-18', split: 'Legs', durationMin: 28, kcal: 290 },
-  { date: '2026-11-17', split: 'Pull', durationMin: 28, kcal: 229 },
-];
+// Apple Watch history is not stored here. It lives encrypted in vault.js (see scripts/seal-watch.mjs);
+// the plaintext source is the gitignored private/watch-sessions.json.
 
 export function exerciseList(routineId, split) {
   const r = ROUTINES[routineId];

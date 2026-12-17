@@ -1,5 +1,7 @@
 // PPL Tracker UI. Local-first: everything lives in localStorage; no network calls.
-import { ROUTINES, SPLITS, WATCH_SESSIONS, exerciseList, repsLabel } from './exercises.js';
+import { ROUTINES, SPLITS, exerciseList, repsLabel } from './exercises.js';
+import { WATCH_VAULT } from './vault.js';
+import { openJSON, vaultId } from './crypto.js';
 import { nyToday, isISODate, splitForDate, defaultRoutine, isWeekday, formatLong, formatShort } from './schedule.js';
 import {
   loadState, saveState, getSets, getWeight, setWeight, setSet, progress, findSession, completeSession,
@@ -241,7 +243,7 @@ export function startApp() {
   }
 
   function renderWatch() {
-    const rows = [...WATCH_SESSIONS].sort((a, b) => (a.date < b.date ? 1 : -1));
+    const rows = (unlock ? [...unlock.watch] : []).sort((a, b) => (a.date < b.date ? 1 : -1));
     $('watchCount').textContent = rows.length;
     $('watchList').innerHTML = rows.map((w) =>
       `<li><span class="w-date">${formatShort(w.date)}</span><span class="w-split">${w.split}</span><span class="w-num">${w.durationMin} min</span><span class="w-num">${w.kcal} kcal</span></li>`).join('');
@@ -609,9 +611,78 @@ export function startApp() {
     navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 
+
+  // ---------- lock screen ----------
+  // The password decrypts the Apple Watch history (PBKDF2-SHA256 + AES-256-GCM, all on-device).
+  // "Keep unlocked" stores the decrypted history in localStorage so the app opens instantly offline.
+  const UNLOCK_KEY = 'ppl.unlock';
+  const VAULT_ID = vaultId(WATCH_VAULT);
+  function readUnlock() {
+    try {
+      const u = JSON.parse(store.getItem(UNLOCK_KEY) || 'null');
+      return u && u.vault === VAULT_ID && Array.isArray(u.watch) ? u : null;
+    } catch { return null; }
+  }
+  let unlock = readUnlock();
+  function applyLock() {
+    document.documentElement.classList.toggle('locked', !unlock);
+    $('lock').hidden = !!unlock;
+    if (!unlock) { $('watchList').innerHTML = ''; $('watchCount').textContent = ''; $('watchDrawer').open = false; }
+  }
+  $('lockForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const pass = $('lockPass'), btn = $('lockSubmit'), err = $('lockError'), form = $('lockForm');
+    if (!pass.value) { pass.focus(); return; }
+    btn.disabled = true;
+    btn.classList.add('busy');
+    btn.querySelector('span').textContent = 'Unlocking…';
+    err.hidden = true;
+    form.classList.remove('shake');
+    try {
+      const watch = await openJSON(pass.value, WATCH_VAULT);
+      unlock = { vault: VAULT_ID, watch, at: nowISO() };
+      if ($('lockKeep').checked) store.setItem(UNLOCK_KEY, JSON.stringify(unlock));
+      else store.removeItem(UNLOCK_KEY);
+      haptic([12, 50, 18]);
+      // Same-document "navigation" after a successful login helps password managers offer to save.
+      try { history.replaceState({ unlocked: true }, '', location.href); } catch {}
+      pass.value = '';
+      pass.blur();
+      applyLock();
+      renderAll();
+      window.scrollTo(0, 0);
+    } catch (ex) {
+      err.textContent = ex && ex.message === 'NO_CRYPTO'
+        ? 'This browser blocks encryption on this page. Open the HTTPS link instead.'
+        : 'Wrong password. Try again.';
+      err.hidden = false;
+      pass.setAttribute('aria-invalid', 'true');
+      retrigger(form, 'shake');
+      haptic([40, 40, 40]);
+      pass.select();
+    } finally {
+      btn.disabled = false;
+      btn.classList.remove('busy');
+      btn.querySelector('span').textContent = 'Unlock';
+    }
+  });
+  $('lockPass').addEventListener('input', () => { $('lockPass').removeAttribute('aria-invalid'); $('lockError').hidden = true; });
+  $('lockBtn').addEventListener('click', () => {
+    store.removeItem(UNLOCK_KEY);
+    unlock = null;
+    closeMenu();
+    stopRest(true);
+    hideCompleteSilently();
+    applyLock();
+    window.scrollTo(0, 0);
+    haptic(10);
+  });
+  function hideCompleteSilently() { $('complete').hidden = true; }
+  applyLock();
+
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);
   renderAll();
 
   // test hook (read-only snapshot)
-  window.__ppl = { get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, emptyState, setCount };
+  window.__ppl = { get locked() { return !unlock; }, get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, emptyState, setCount };
 }
