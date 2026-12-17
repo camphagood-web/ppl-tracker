@@ -19,6 +19,13 @@
 </head>
 <body>
 <div class="app" id="app">
+  <nav class="views" role="tablist" aria-label="View" id="viewNav" data-active="workout">
+    <button class="view-btn press" type="button" role="tab" data-view="workout" aria-controls="list" aria-selected="true">Workout</button>
+    <button class="view-btn press" type="button" role="tab" data-view="volume" aria-controls="volume" aria-selected="false">Volume</button>
+    <span class="views-ink" aria-hidden="true"></span>
+  </nav>
+  <section class="vol" id="volume" aria-label="Volume summary" hidden></section>
+
   <header class="top">
     <div class="top-row">
       <div class="top-text">

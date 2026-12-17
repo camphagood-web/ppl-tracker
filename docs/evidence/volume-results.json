@@ -1,0 +1,288 @@
+{
+  "ranAt": "2026-12-17T22:21:27.076Z",
+  "viewport": {
+    "width": 393,
+    "height": 852
+  },
+  "today": "2026-12-17",
+  "passed": 25,
+  "total": 25,
+  "checks": [
+    {
+      "id": "V-DEFAULT",
+      "name": "App opens on the Workout view; Volume hidden",
+      "pass": true,
+      "detail": {
+        "view": "workout",
+        "volHidden": true
+      }
+    },
+    {
+      "id": "V-NAV",
+      "name": "Workout | Volume switch is visible with 44pt+ targets",
+      "pass": true
+    },
+    {
+      "id": "V-RENDER",
+      "name": "Volume view renders hero stats, 10 muscle bars and both toggles",
+      "pass": true,
+      "detail": {
+        "hero": true,
+        "lbs": true,
+        "sets": true,
+        "sessions": true,
+        "bars": 10,
+        "logged": true,
+        "planned": true,
+        "week": true,
+        "all": true
+      }
+    },
+    {
+      "id": "V-CLEAN",
+      "name": "Workout UI (cards, dock, header, split tabs) is hidden in the Volume view",
+      "pass": true,
+      "detail": {
+        "list": false,
+        "dock": false,
+        "header": false,
+        "tabs": false
+      }
+    },
+    {
+      "id": "V-ZERO",
+      "name": "Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device (Watch history not counted)",
+      "pass": true,
+      "detail": {
+        "lbs": 0,
+        "sets": 0,
+        "sessions": 0,
+        "lbsText": "0"
+      }
+    },
+    {
+      "id": "V-EMPTY",
+      "name": "Recent sessions shows the friendly empty state with a preview of what unlocks",
+      "pass": true
+    },
+    {
+      "id": "V-TARGET",
+      "name": "10-set target line drawn on each bar",
+      "pass": true,
+      "detail": {
+        "left": "180.5px"
+      }
+    },
+    {
+      "id": "V-OVERFLOW",
+      "name": "No horizontal overflow in the Volume view (top)",
+      "pass": true,
+      "detail": {
+        "docW": 393,
+        "bodyW": 393
+      }
+    },
+    {
+      "id": "V-OVERFLOW-B",
+      "name": "No horizontal overflow in the Volume view (scrolled to bottom)",
+      "pass": true,
+      "detail": {
+        "docW": 393,
+        "bodyW": 393
+      }
+    },
+    {
+      "id": "V-PLAN-GYM",
+      "name": "Planned 5-Day Split (Gym PPL): Chest 36 High, Back 24 High, Quads 8 Under 10, every group matches the plan",
+      "pass": true,
+      "detail": {
+        "Chest": "36 High",
+        "Back": "24 High",
+        "Biceps": "18 High",
+        "Quads": "8 Under 10",
+        "Triceps": "6 Under 10",
+        "Rear Delts": "6 Under 10",
+        "Front/Side Delts": "0 Under 10",
+        "Hamstrings": "3 Under 10",
+        "Calves": "3 Under 10",
+        "Forearms": "6 Under 10"
+      }
+    },
+    {
+      "id": "V-PLAN-HOME",
+      "name": "Planned bars follow the selected routine (Home Pilot: Chest 24, Front/Side Delts 12)",
+      "pass": true,
+      "detail": {
+        "chest": 24,
+        "delts": 12
+      }
+    },
+    {
+      "id": "V-ERR1",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "V-LIVE-1",
+      "name": "After 3 bench sets: 3 hard sets, 4,440 lbs, Chest bar 3 (Under 10)",
+      "pass": true,
+      "detail": {
+        "lbs": 4440,
+        "sets": 3,
+        "sessions": 0,
+        "lbsText": "4,440",
+        "chest": {
+          "n": 3,
+          "status": "under",
+          "chip": "Under 10",
+          "hit": false,
+          "justHit": false
+        }
+      }
+    },
+    {
+      "id": "V-LIVE-10",
+      "name": "Chest hits 10 sets: bar turns On target with the hit highlight; tonnage updates",
+      "pass": true,
+      "detail": {
+        "chest": {
+          "n": 10,
+          "status": "on",
+          "chip": "On target",
+          "hit": true,
+          "justHit": true
+        },
+        "lbs": 7960,
+        "sets": 10,
+        "sessions": 0,
+        "lbsText": "7,960",
+        "expectLbs": 7960
+      }
+    },
+    {
+      "id": "V-LIVE-SRC",
+      "name": "Volume numbers match the logged state in localStorage",
+      "pass": true,
+      "detail": {
+        "fromStore": {
+          "sets": 10,
+          "lbs": 7960
+        }
+      }
+    },
+    {
+      "id": "V-ERR2",
+      "name": "No console or page errors while logging and switching views",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "V-SESSION",
+      "name": "Completed Push session: Sessions 1, 21 hard sets (walk excluded), recent list row with sets and lbs",
+      "pass": true,
+      "detail": {
+        "lbs": 13320,
+        "sets": 21,
+        "sessions": 1,
+        "lbsText": "13,320",
+        "rows": [
+          "Thu 12/17\n          PushGym\n          21 sets13,320 lb"
+        ]
+      }
+    },
+    {
+      "id": "V-COUNT",
+      "name": "Session count matches the logged-session store (Apple Watch history stays separate)",
+      "pass": true,
+      "detail": {
+        "stored": 1
+      }
+    },
+    {
+      "id": "V-ERR3",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "V-WEEK",
+      "name": "This Week hero matches Mon–Sun logged sets, tonnage and sessions",
+      "pass": true,
+      "detail": {
+        "lbs": 50745,
+        "sets": 71,
+        "sessions": 3,
+        "lbsText": "50,745",
+        "expect": {
+          "lbs": 50745,
+          "sets": 71
+        }
+      }
+    },
+    {
+      "id": "V-WEEK-BARS",
+      "name": "Logged bars match the week (Chest 27 High, Back 12 On target, Quads 8 Under 10)",
+      "pass": true,
+      "detail": {
+        "chest": {
+          "n": 27,
+          "status": "high",
+          "chip": "High",
+          "hit": true,
+          "justHit": false
+        },
+        "back": {
+          "n": 12,
+          "status": "on",
+          "chip": "On target",
+          "hit": true,
+          "justHit": false
+        },
+        "quads": {
+          "n": 8,
+          "status": "under",
+          "chip": "Under 10",
+          "hit": false,
+          "justHit": false
+        }
+      }
+    },
+    {
+      "id": "V-OVERFLOW-FULL",
+      "name": "No horizontal overflow with a full week of data",
+      "pass": true,
+      "detail": {
+        "docW": 393,
+        "bodyW": 393
+      }
+    },
+    {
+      "id": "V-ALL",
+      "name": "All Time hero includes earlier weeks",
+      "pass": true,
+      "detail": {
+        "lbs": 80490,
+        "sets": 112,
+        "sessions": 5,
+        "lbsText": "80,490",
+        "expect": {
+          "lbs": 80490,
+          "sets": 112
+        }
+      }
+    },
+    {
+      "id": "V-ALL-LABEL",
+      "name": "Range label switches to All time",
+      "pass": true,
+      "detail": "All time · every logged set"
+    },
+    {
+      "id": "V-ERR4",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}
