@@ -44,26 +44,26 @@ const manifest = {
   name: 'PPL Workout Tracker', short_name: 'PPL', start_url: './', scope: './', display: 'standalone',
   orientation: 'portrait', background_color: '#0B1D3A', theme_color: '#0B1D3A',
   icons: [
-    { src: 'icon-192.png', sizes: '192x192', type: 'image/png' },
-    { src: 'icon-512.png', sizes: '512x512', type: 'image/png' },
-    { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml' },
+    { src: './icon-192.png', sizes: '192x192', type: 'image/png' },
+    { src: './icon-512.png', sizes: '512x512', type: 'image/png' },
+    { src: './icon.svg', sizes: 'any', type: 'image/svg+xml' },
   ],
 };
 await writeFile(path.join(root, 'site', 'manifest.webmanifest'), JSON.stringify(manifest, null, 2));
 const siteHead = [
-  '<link rel="manifest" href="manifest.webmanifest">',
-  '<link rel="icon" href="icon.svg" type="image/svg+xml">',
-  '<link rel="apple-touch-icon" href="apple-touch-icon.png">',
-  '<link rel="stylesheet" href="app.css">',
+  '<link rel="manifest" href="./manifest.webmanifest">',
+  '<link rel="icon" href="./icon.svg" type="image/svg+xml">',
+  '<link rel="apple-touch-icon" href="./apple-touch-icon.png">',
+  '<link rel="stylesheet" href="./app.css">',
 ].join('\n');
 const siteHtml = html
   .replace('<!--HTML_ATTRS-->', ' data-sw="1"')
   .replace('<!--HEAD-->', siteHead)
-  .replace('<!--BODY_END-->', '<script src="app.js"></script>');
+  .replace('<!--BODY_END-->', '<script src="./app.js"></script>');
 await writeFile(path.join(root, 'site', 'index.html'), siteHtml);
 
 const version = createHash('sha256').update(js + css + siteHtml).digest('hex').slice(0, 10);
-const precache = ['./', 'index.html', 'app.css', 'app.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const precache = ['./', './index.html', './app.css', './app.js', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 const sw = `// Optional offline cache for the served site/ build. The single-file build never registers this.
 const CACHE = 'ppl-${version}';
 const ASSETS = ${JSON.stringify(precache)};
@@ -78,10 +78,12 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy)); }
     return res;
-  }).catch(() => caches.match('index.html'))));
+  }).catch(() => caches.match('./index.html'))));
 });
 `;
 await writeFile(path.join(root, 'site', 'sw.js'), sw);
+// GitHub Pages: serve files as-is, no Jekyll processing
+await writeFile(path.join(root, 'site', '.nojekyll'), '');
 
 // ---- dist-single/ppl-tracker.html ----
 const b64 = async (p) => (await readFile(src(p))).toString('base64');

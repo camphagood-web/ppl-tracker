@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-17T03:42:18.442Z",
+  "ranAt": "2026-12-17T21:57:51.191Z",
   "viewport": {
     "width": 393,
     "height": 852
@@ -431,12 +431,13 @@
     },
     {
       "id": "SITE",
-      "name": "site/ build: service worker caches the app and it loads offline",
+      "name": "site/ build served under /ppl-tracker/: no 404s, service worker caches it, loads offline",
       "pass": true,
       "detail": {
         "title": "Push",
         "cards": 8,
-        "sw": true
+        "sw": true,
+        "notFound": []
       }
     },
     {

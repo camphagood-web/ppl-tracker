@@ -1036,7 +1036,7 @@ function startApp() {
 
   // optional service worker (served site only; the single-file build never registers one)
   if (document.documentElement.dataset.sw === '1' && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
+    navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(() => {});
   }
 
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);

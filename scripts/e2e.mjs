@@ -398,15 +398,19 @@ async function unfreeze(page) {
 {
   const SITE = path.join(root, 'site');
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
+  const notFound = [];
   const server = createServer(async (req, res) => {
-    const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    // mimic GitHub Pages project site: only /ppl-tracker/ exists; root-relative asset paths would 404
+    const full = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    if (!full.startsWith('/ppl-tracker/')) { notFound.push(full); res.writeHead(404); return res.end(); }
+    const p = full.slice('/ppl-tracker'.length);
     const f = path.join(SITE, p === '/' ? 'index.html' : p);
     if (!f.startsWith(SITE)) { res.writeHead(403); return res.end(); }
     try { const b = await readFile(f); res.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }); res.end(b); }
     catch { res.writeHead(404); res.end(); }
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
-  const base = `http://localhost:${server.address().port}/`;
+  const base = `http://localhost:${server.address().port}/ppl-tracker/`;
   const { ctx, page } = await newPage({ serviceWorkers: 'allow' });
   await page.goto(base + '?date=2026-12-14');
   await page.evaluate(() => navigator.serviceWorker.ready);
@@ -416,7 +420,7 @@ async function unfreeze(page) {
   await settle(page, 500);
   const off = await page.evaluate(() => ({ title: document.getElementById('title').textContent, cards: document.querySelectorAll('.card').length, sw: !!navigator.serviceWorker.controller }));
   await page.screenshot({ path: shot('21-site-build-offline.png') });
-  check('SITE', 'site/ build: service worker caches the app and it loads offline', off.title === 'Push' && off.cards === 8 && off.sw, off);
+  check('SITE', 'site/ build served under /ppl-tracker/: no 404s, service worker caches it, loads offline', off.title === 'Push' && off.cards === 8 && off.sw && notFound.length === 0, { ...off, notFound });
   await ctx.close();
   server.close();
 }
