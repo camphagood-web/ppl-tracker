@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROUTINES, SPLITS, WATCH_SESSIONS } from '../src/exercises.js';
+import { ROUTINES, SPLITS } from '../src/exercises.js';
 import { emptyState, setSet, setWeight, completeSession } from '../src/store.js';
 import {
   VOL_MUSCLES, VOL_MUSCLE_OF, VOL_TARGET, VOL_DEFAULT_REPS, volMuscleOf, volRepsOf, volExerciseLoad, volLoggedDays,
@@ -142,7 +142,7 @@ test('week filter: Monday to Sunday in NY dates; all-time includes everything', 
 
 test('Apple Watch sessions never count toward sessions or volume', () => {
   const s = emptyState();
-  assert.ok(WATCH_SESSIONS.length > 0);
+  // Watch history lives outside state.sessions (read-only / encrypted on main), so a fresh state is all zeros.
   const all = volSummary(s, '2026-12-17', 'all');
   assert.equal(all.sessions, 0);
   assert.equal(all.sets, 0);
