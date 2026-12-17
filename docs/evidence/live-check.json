@@ -1,0 +1,17 @@
+{
+  "url": "https://camphagood-web.github.io/ppl-tracker/",
+  "checkedAt": "2026-12-17T21:59:24.651Z",
+  "online": {
+    "title": "Push",
+    "cards": 8,
+    "scrollW": 393,
+    "manifest": "https://camphagood-web.github.io/ppl-tracker/manifest.webmanifest"
+  },
+  "offline": {
+    "cards": 8,
+    "controlled": true
+  },
+  "errors": [],
+  "httpErrors": [],
+  "pass": true
+}

@@ -26,3 +26,7 @@ Interaction evidence:
 - Screen recording: `flow-recording-393x852.webm`
 
 Not verifiable here: real iPhone behavior (haptics, the share sheet, Files app handling, home-screen install). Headless Chromium stands in for Safari, and the share sheet and mailto were stubbed so their payloads could be checked.
+
+## Live deploy (2026-12-17)
+
+https://camphagood-web.github.io/ppl-tracker/ returns HTTP 200, and so do the manifest, all icons, `app.js`, `app.css`, `sw.js` and `.nojekyll`. The live `index.html` contains no root-relative paths. Headless check at 393×852: renders today's split with no errors, no horizontal scroll and no failed requests, and after going offline it reloads through the service worker. Evidence: `22-live-github-pages-393x852.png`, `live-check.json`.

@@ -9,7 +9,8 @@
     "test": "node --test test/*.test.js",
     "e2e": "node scripts/build.mjs && node scripts/e2e.mjs",
     "icons": "node scripts/make-icons.mjs",
-    "serve": "python3 -m http.server 8080 --directory site"
+    "serve": "python3 -m http.server 8080 --directory site",
+    "deploy": "git subtree push --prefix site origin gh-pages"
   },
   "devDependencies": {
     "playwright": "^1.66.0"

@@ -1,0 +1,25 @@
+// Checks the live GitHub Pages deploy at 393x852: renders, no errors, service worker installs, works offline.
+import { chromium } from 'playwright';
+import { writeFile } from 'node:fs/promises';
+const URL_ = process.argv[2] || 'https://camphagood-web.github.io/ppl-tracker/';
+const b = await chromium.launch();
+const ctx = await b.newContext({ viewport: { width: 393, height: 852 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true, serviceWorkers: 'allow' });
+const p = await ctx.newPage();
+const errors = [], bad = [];
+p.on('pageerror', (e) => errors.push(e.message));
+p.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+p.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url()}`); });
+await p.goto(URL_, { waitUntil: 'networkidle' });
+await p.evaluate(() => navigator.serviceWorker.ready);
+await p.waitForTimeout(800);
+const online = await p.evaluate(() => ({ title: document.getElementById('title').textContent, cards: document.querySelectorAll('.card').length, scrollW: document.documentElement.scrollWidth, manifest: document.querySelector('link[rel=manifest]').href }));
+await p.screenshot({ path: 'docs/evidence/22-live-github-pages-393x852.png' });
+await ctx.setOffline(true);
+await p.reload();
+await p.waitForTimeout(800);
+const offline = await p.evaluate(() => ({ cards: document.querySelectorAll('.card').length, controlled: !!navigator.serviceWorker.controller }));
+const result = { url: URL_, checkedAt: new Date().toISOString(), online, offline, errors, httpErrors: bad, pass: online.cards > 0 && online.scrollW <= 393 && offline.cards > 0 && offline.controlled && !errors.length && !bad.length };
+await writeFile('docs/evidence/live-check.json', JSON.stringify(result, null, 2));
+console.log(JSON.stringify(result, null, 2));
+await b.close();
+process.exit(result.pass ? 0 : 1);

@@ -1,5 +1,7 @@
 # PPL Workout Tracker
 
+**Live:** https://camphagood-web.github.io/ppl-tracker/ (GitHub Pages, served from the `gh-pages` branch)
+
 A private, single-user Push / Pull / Legs tracker for iPhone Safari. It has no server, no accounts and no network calls. Everything is saved on the device in `localStorage`, and it works fully offline.
 
 ## What you get
@@ -51,7 +53,19 @@ In Safari: open the served URL → Share button → **Add to Home Screen** → A
 
 ## Deploy
 
-No server or deploy is needed. To publish, upload the contents of `site/` to any static HTTPS host. To update it, run `npm run build` and upload `site/` again. The service worker picks up the new version on the next load (its cache name changes with every build).
+The app is live on GitHub Pages at https://camphagood-web.github.io/ppl-tracker/. Pages serves the `gh-pages` branch, whose root is the contents of `site/`. All asset paths are relative (`./`), so the `/ppl-tracker/` subpath works, and `.nojekyll` turns off Jekyll processing.
+
+To publish a change:
+
+```bash
+npm run build && npm test && npm run e2e   # rebuild site/ and verify
+git add -A && git commit -m "..."
+git push origin main
+npm run deploy                              # pushes site/ to gh-pages
+node scripts/verify-live.mjs                # live check at 393x852, including offline
+```
+
+The service worker's cache name changes with every build, so phones pick up the new version on the next launch.
 
 ## Development
 

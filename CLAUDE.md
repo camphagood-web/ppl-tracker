@@ -9,7 +9,7 @@ A private single-user Push/Pull/Legs workout tracker for iPhone Safari. It's a p
 
 ## Commands
 - Build: `npm run build`. Test: `npm test`. E2E + evidence: `npm run e2e`. Serve site: `npm run serve`.
-- Deploy: none. Upload `site/` to any static HTTPS host if wanted (Camp's decision).
+- Deploy: GitHub Pages (https://camphagood-web.github.io/ppl-tracker/) serves the `gh-pages` branch, which holds `site/` at its root. After committing on `main`, run `npm run deploy` (git subtree push), then `node scripts/verify-live.mjs`. Keep every asset path relative (`./`) for the `/ppl-tracker/` subpath.
 
 ## Rules
 - Do: keep the single file self-contained and working from `file://` (no module imports, no fetches, no service worker in it).
@@ -17,4 +17,4 @@ A private single-user Push/Pull/Legs workout tracker for iPhone Safari. It's a p
 - Do: keep the design rules: navy #0B1D3A, white, crimson #D92638 only on interactive highlights; 1px lines; no shadows or gradients; tap targets of 44pt or more; no horizontal scroll at 393px; respect prefers-reduced-motion.
 - Don't: add a backend, accounts, analytics or any network call without Camp asking. Cloudflare was explicitly dropped.
 - Don't: give module-level names in `src/*.js` the same name across files (the build concatenates them into one scope).
-- Don't: read or print `.env*` files, keys or tokens. Local git only; never push.
+- Don't: read or print `.env*` files, keys or tokens. Push only when asked (remote: `camphagood-web/ppl-tracker`).
