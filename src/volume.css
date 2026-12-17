@@ -12,7 +12,7 @@
 .views[data-active="volume"] .views-ink { transform: translateX(100%); }
 
 /* the Volume view replaces the whole workout screen; logging UI stays untouched */
-body[data-view="volume"] :is(.top, #sticky, #dayNote, #doneBanner, #list, #watchDrawer, .app > .foot, #dock) { display: none !important; }
+body[data-view="volume"] :is(.top, #sticky, #dayNote, #doneBanner, #list, .app > .foot, #dock) { display: none !important; }
 body[data-view="volume"] .app { padding-bottom: calc(var(--sab) + 28px); }
 
 /* ---------- Volume view ---------- */

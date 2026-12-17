@@ -13,7 +13,6 @@ const SINGLE = path.join(root, 'dist-single/ppl-tracker.html');
 const url = (date) => pathToFileURL(SINGLE).href + (date ? `?date=${date}` : '');
 const shot = (n) => path.join(OUT, n);
 // read into memory only; never printed or written
-const PASSWORD = (await readFile(path.join(root, 'PASSWORD.txt'), 'utf8')).trim();
 
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
@@ -43,11 +42,6 @@ async function newPage(opts = {}) {
 }
 async function go(page, u) {
   await page.goto(u);
-  if (await page.evaluate(() => document.documentElement.classList.contains('locked'))) {
-    await page.fill('#lockPass', PASSWORD);
-    await page.click('#lockSubmit');
-    await page.waitForFunction(() => !document.documentElement.classList.contains('locked'), null, { timeout: 15000 });
-  }
 }
 const wait = (page, ms) => page.waitForTimeout(ms);
 async function seed(page, state) {
@@ -392,7 +386,6 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
 await browser.close();
 const passed = checks.filter((c) => c.pass).length;
 const out = JSON.stringify({ ranAt: new Date().toISOString(), viewport: VIEWPORT, passed, total: checks.length, checks }, null, 2);
-if (out.includes(PASSWORD)) throw new Error('refusing to write evidence containing the password');
 await writeFile(shot('results.json'), out);
 console.log(`\n${passed}/${checks.length} hold/back checks passed`);
 process.exit(passed === checks.length ? 0 : 1);

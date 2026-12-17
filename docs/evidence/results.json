@@ -1,157 +1,12 @@
 {
-  "ranAt": "2026-12-17T23:15:09.104Z",
+  "ranAt": "2026-12-17T23:37:18.729Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
-  "passed": 58,
-  "total": 58,
+  "passed": 41,
+  "total": 41,
   "checks": [
-    {
-      "id": "ENC1",
-      "name": "No plaintext Watch history in site/app.js",
-      "pass": true,
-      "detail": {
-        "markerHits": 0,
-        "markersChecked": 28
-      }
-    },
-    {
-      "id": "ENC1",
-      "name": "No plaintext Watch history in site/index.html",
-      "pass": true,
-      "detail": {
-        "markerHits": 0,
-        "markersChecked": 28
-      }
-    },
-    {
-      "id": "ENC1",
-      "name": "No plaintext Watch history in dist-single/ppl-tracker.html",
-      "pass": true,
-      "detail": {
-        "markerHits": 0,
-        "markersChecked": 28
-      }
-    },
-    {
-      "id": "ENC1",
-      "name": "No plaintext Watch history in src/vault.js",
-      "pass": true,
-      "detail": {
-        "markerHits": 0,
-        "markersChecked": 28
-      }
-    },
-    {
-      "id": "ENC1",
-      "name": "No plaintext Watch history in src/exercises.js",
-      "pass": true,
-      "detail": {
-        "markerHits": 0,
-        "markersChecked": 28
-      }
-    },
-    {
-      "id": "LOCK1",
-      "name": "Fresh load shows the lock screen; app hidden",
-      "pass": true
-    },
-    {
-      "id": "LOCK2",
-      "name": "Semantic form: username (autocomplete=username, value camp, visible) + password (current-password, required) + submit Unlock + keep checked",
-      "pass": true,
-      "detail": {
-        "username": {
-          "type": "text",
-          "autocomplete": "username",
-          "value": "camp",
-          "visible": true
-        },
-        "password": {
-          "type": "password",
-          "autocomplete": "current-password",
-          "required": true
-        },
-        "submit": "Unlock",
-        "keepChecked": true
-      }
-    },
-    {
-      "id": "LOCK3",
-      "name": "Locked page DOM contains no plaintext Watch history",
-      "pass": true,
-      "detail": {
-        "watchRows": 0,
-        "markerHits": 0
-      }
-    },
-    {
-      "id": "LOCK4",
-      "name": "Wrong password shows an inline error and stays locked",
-      "pass": true,
-      "detail": {
-        "locked": true,
-        "error": "Wrong password. Try again.",
-        "invalid": "true"
-      }
-    },
-    {
-      "id": "LOCK5",
-      "name": "Unlock attempt makes zero network requests",
-      "pass": true,
-      "detail": {
-        "newRequests": []
-      }
-    },
-    {
-      "id": "LOCK6",
-      "name": "Correct password (from PASSWORD.txt) unlocks: workouts render and the Watch history decrypts to all 7 sessions",
-      "pass": true,
-      "detail": {
-        "cards": 8,
-        "watchRows": 7,
-        "rowsMatchPrivateData": true,
-        "keptUnlocked": true,
-        "unlockMs": 90
-      }
-    },
-    {
-      "id": "LOCK7",
-      "name": "Unlocked state persists across reload (Keep unlocked)",
-      "pass": true,
-      "detail": {
-        "locked": false,
-        "rows": 7
-      }
-    },
-    {
-      "id": "LOCK8",
-      "name": "Menu → Lock re-locks (clears decrypted history, keeps workouts) and stays locked after reload",
-      "pass": true,
-      "detail": {
-        "locked": true,
-        "rows": 0,
-        "stored": false,
-        "workoutsKept": true,
-        "lockedAfterReload": true
-      }
-    },
-    {
-      "id": "LOCK9",
-      "name": "With \"Keep unlocked\" unchecked, nothing is stored and reload asks again",
-      "pass": true,
-      "detail": {
-        "stored": false,
-        "lockedAfterReload": true
-      }
-    },
-    {
-      "id": "ERR0",
-      "name": "No console or page errors on the lock screen flow",
-      "pass": true,
-      "detail": []
-    },
     {
       "id": "DW1",
       "name": "No horizontal scroll at 393x852",
@@ -164,7 +19,7 @@
     },
     {
       "id": "DW1b",
-      "name": "No horizontal scroll with drawer open, scrolled to bottom",
+      "name": "No horizontal scroll scrolled to bottom",
       "pass": true,
       "detail": {
         "scrollW": 393
@@ -490,19 +345,6 @@
       }
     },
     {
-      "id": "DW4",
-      "name": "Watch drawer collapsed by default with 7 seeded sessions",
-      "pass": true,
-      "detail": {
-        "closed": {
-          "open": false,
-          "count": "7",
-          "rows": 7
-        },
-        "rowsRendered": 7
-      }
-    },
-    {
       "id": "EXP1",
       "name": "Export backup downloads a JSON file with all sessions",
       "pass": true,
@@ -543,16 +385,16 @@
     },
     {
       "id": "DW6a",
-      "name": "All visible tap targets >= 44 x 44 pt (5 UI states incl. lock screen)",
+      "name": "All visible tap targets >= 44 x 44 pt (4 UI states)",
       "pass": true,
       "detail": []
     },
     {
       "id": "DW6b",
-      "name": "Crimson appears only on interactive elements (5 UI states incl. lock screen)",
+      "name": "Crimson appears only on interactive elements (4 UI states)",
       "pass": true,
       "detail": {
-        "totalCrimsonUses": 276,
+        "totalCrimsonUses": 270,
         "nonInteractive": []
       }
     },
@@ -582,15 +424,6 @@
       "name": "Screen recording saved",
       "pass": true,
       "detail": "docs/evidence/flow-recording-393x852.webm"
-    },
-    {
-      "id": "ENC2",
-      "name": "Committed evidence (json/txt + results) contains no plaintext Watch history and no password",
-      "pass": true,
-      "detail": {
-        "filesScanned": 4,
-        "markerHits": 0
-      }
     }
   ]
 }

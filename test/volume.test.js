@@ -140,9 +140,8 @@ test('week filter: Monday to Sunday in NY dates; all-time includes everything', 
   assert.equal(volSummary(s, '2026-12-21', 'week').sets, 0);
 });
 
-test('Apple Watch sessions never count toward sessions or volume', () => {
+test('a fresh state reads zero sessions and volume', () => {
   const s = emptyState();
-  // Watch history lives outside state.sessions (read-only / encrypted on main), so a fresh state is all zeros.
   const all = volSummary(s, '2026-12-17', 'all');
   assert.equal(all.sessions, 0);
   assert.equal(all.sets, 0);

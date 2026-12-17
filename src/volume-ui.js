@@ -54,7 +54,7 @@ const VOL_SKELETON = `
     </div>
     <div id="volRecent"></div>
   </section>
-  <p class="foot">Logged lifting only. Apple Watch sessions stay separate and are never counted here.</p>`;
+  <p class="foot">Logged lifting only.</p>`;
 
 export function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduceMotion }) {
   const root = document.getElementById('volume');

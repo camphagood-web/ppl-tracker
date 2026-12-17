@@ -27,18 +27,8 @@ const url = (date = TODAY) => `${pathToFileURL(SINGLE).href}?date=${date}`;
 const shot = (name) => path.join(EVID, name);
 await mkdir(EVID, { recursive: true });
 
-// The app opens on a lock screen. The password is read into memory only; never logged or written.
-const PASSWORD = (await readFile(path.join(root, 'PASSWORD.txt'), 'utf8')).trim();
-const WATCH = JSON.parse(await readFile(path.join(root, 'private/watch-sessions.json'), 'utf8'));
-const RECORD_MARKERS = WATCH.flatMap((w) => [`${w.kcal} kcal`, `"kcal":${w.kcal}`, `kcal: ${w.kcal}`]);
-async function unlockUI(page) {
-  await page.fill('#lockPass', PASSWORD);
-  await page.click('#lockSubmit');
-  await page.waitForFunction(() => !document.documentElement.classList.contains('locked'), null, { timeout: 15000 });
-}
 async function go(page, u) {
   await page.goto(u);
-  if (await page.evaluate(() => document.documentElement.classList.contains('locked'))) await unlockUI(page);
 }
 
 const checks = [];
@@ -86,14 +76,6 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
 {
   const { ctx, page } = await newPage();
   await page.goto(url());
-  const gate = await page.evaluate(() => ({
-    locked: document.documentElement.classList.contains('locked'),
-    navVisible: !!document.getElementById('viewNav')?.offsetParent,
-    volumeVisible: !!document.getElementById('volume')?.offsetParent,
-    listVisible: !!document.getElementById('list')?.offsetParent,
-  }));
-  check('V-GATE', 'Lock screen gates both the Workout and Volume views before unlock', gate.locked && !gate.navVisible && !gate.volumeVisible && !gate.listVisible, gate);
-  await unlockUI(page);
   await settle(page);
   const start = await page.evaluate(() => ({ view: document.body.dataset.view, volHidden: document.getElementById('volume').hidden }));
   check('V-DEFAULT', 'App opens on the Workout view; Volume hidden', start.view === 'workout' && start.volHidden && await visible(page, '#list .card') && await visible(page, '#cta'), start);
@@ -111,7 +93,7 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   const hidden = { list: await visible(page, '#list'), dock: await visible(page, '#dock'), header: await visible(page, '.top'), tabs: await visible(page, '#splitTabs') };
   check('V-CLEAN', 'Workout UI (cards, dock, header, split tabs) is hidden in the Volume view', Object.values(hidden).every((x) => !x), hidden);
   const h = await hero(page);
-  check('V-ZERO', 'Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device (Watch history not counted)', h.lbs === 0 && h.sets === 0 && h.sessions === 0 && h.lbsText === '0', h);
+  check('V-ZERO', 'Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device ', h.lbs === 0 && h.sets === 0 && h.sessions === 0 && h.lbsText === '0', h);
   check('V-EMPTY', 'Recent sessions shows the friendly empty state with a preview of what unlocks', await visible(page, '.vol-empty') && (await page.locator('.vol-empty-list li').count()) === 3);
   const tgt = await page.evaluate(() => getComputedStyle(document.querySelector('.vbar-target')).left);
   check('V-TARGET', '10-set target line drawn on each bar', (await page.locator('.vbar-target').count()) === 10 && tgt !== 'auto', { left: tgt });
@@ -211,7 +193,7 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   check('V-SESSION', 'Completed Push session: Sessions 1, 21 hard sets (walk excluded), recent list row with sets and lbs',
     h.sessions === 1 && h.sets === 21 && rows.length === 1 && /Push/.test(rows[0]) && /21 sets/.test(rows[0]) && /lb/.test(rows[0]), { ...h, rows });
   const stat = await page.evaluate(() => window.__ppl.state.sessions.length);
-  check('V-COUNT', 'Session count matches the logged-session store (Apple Watch history stays separate)', stat === h.sessions, { stored: stat });
+  check('V-COUNT', 'Session count matches the logged-session store', stat === h.sessions, { stored: stat });
   check('V-ERR3', 'No console or page errors', page.__errors.length === 0, page.__errors);
   await ctx.close();
 }
@@ -262,11 +244,6 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
 }
 
 await browser.close();
-{
-  const text = JSON.stringify(checks);
-  const hits = RECORD_MARKERS.filter((m) => text.includes(m)).length;
-  check('V-NOLEAK', 'Volume evidence contains no plaintext Watch records and no password', hits === 0 && !text.includes(PASSWORD), { markerHits: hits });
-}
 const passed = checks.filter((c) => c.pass).length;
 await writeFile(shot('volume-results.json'), JSON.stringify({ ranAt: new Date().toISOString(), viewport: VIEWPORT, today: TODAY, passed, total: checks.length, checks }, null, 2));
 console.log(`\n${passed}/${checks.length} volume checks passed`);

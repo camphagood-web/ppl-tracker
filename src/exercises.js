@@ -80,9 +80,6 @@ export const ROUTINES = {
   },
 };
 
-// Apple Watch history is not stored here. It lives encrypted in vault.js (see scripts/seal-watch.mjs);
-// the plaintext source is the gitignored private/watch-sessions.json.
-
 export function exerciseList(routineId, split) {
   const r = ROUTINES[routineId];
   return (r && r.splits[split]) || [];

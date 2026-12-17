@@ -125,7 +125,7 @@ export function volWeekRange(date) {
 const volInRange = (date, r) => !r || (date >= r.start && date <= r.end);
 
 // Hero numbers for a range ('week' = the Mon–Sun week of `today`, 'all' = everything).
-// Sessions are logged lifting sessions only: Apple Watch history never counts here.
+// Sessions are logged lifting sessions only.
 export function volSummary(state, today, range = 'week') {
   const r = range === 'week' ? volWeekRange(today) : null;
   const days = volLoggedDays(state).filter((d) => volInRange(d.date, r));

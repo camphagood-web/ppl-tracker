@@ -1,0 +1,123 @@
+{
+  "ranAt": "2026-12-17T23:38:37.340Z",
+  "passed": 14,
+  "total": 14,
+  "checks": [
+    {
+      "id": "A-OPEN",
+      "name": "Opens straight to the workout, no lock screen or Watch history",
+      "pass": true,
+      "detail": {
+        "lockGone": true,
+        "cards": 8,
+        "prog": "7 / 22 sets",
+        "sessions": 18,
+        "scrollW": 393,
+        "ls": 0
+      }
+    },
+    {
+      "id": "A-MID",
+      "name": "Today is mid-workout (some sets done, not all)",
+      "pass": true,
+      "detail": {
+        "prog": "7 / 22 sets"
+      }
+    },
+    {
+      "id": "A-HIST",
+      "name": "Sample history has 15+ logged sessions",
+      "pass": true,
+      "detail": {
+        "sessions": 18
+      }
+    },
+    {
+      "id": "A-WIDTH",
+      "name": "No horizontal scroll at 393px",
+      "pass": true,
+      "detail": {
+        "scrollW": 393
+      }
+    },
+    {
+      "id": "A-HOLD",
+      "name": "Holding the red button logs a set and shows Back",
+      "pass": true,
+      "detail": {
+        "prog": "8 / 22 sets",
+        "back": true,
+        "undo": 1
+      }
+    },
+    {
+      "id": "A-BACK",
+      "name": "Back undoes the last set",
+      "pass": true,
+      "detail": {
+        "prog": "7 / 22 sets"
+      }
+    },
+    {
+      "id": "A-SHARE",
+      "name": "Share session and Email to me copy the summary",
+      "pass": true,
+      "detail": {
+        "copied": 2
+      }
+    },
+    {
+      "id": "A-EXPORT",
+      "name": "Export backup saves through the downloads capability",
+      "pass": true,
+      "detail": {
+        "saved": [
+          "ppl-backup-2026-12-17.json"
+        ]
+      }
+    },
+    {
+      "id": "A-VOLUME",
+      "name": "Volume view shows sample sets and sessions",
+      "pass": true,
+      "detail": {
+        "sets": 66,
+        "sessions": 3,
+        "empty": false
+      }
+    },
+    {
+      "id": "A-DONE",
+      "name": "Finishing every set opens the completion screen",
+      "pass": true
+    },
+    {
+      "id": "A-NOSAVE",
+      "name": "Nothing is written to real storage",
+      "pass": true,
+      "detail": {
+        "localStorageKeys": 0
+      }
+    },
+    {
+      "id": "A-RESET",
+      "name": "Reload starts over from the sample",
+      "pass": true,
+      "detail": {
+        "reloaded": "7 / 22 sets"
+      }
+    },
+    {
+      "id": "A-NET",
+      "name": "No network requests",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "A-ERR",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    }
+  ]
+}

@@ -1,24 +1,13 @@
 {
-  "ranAt": "2026-12-17T23:15:36.065Z",
+  "ranAt": "2026-12-17T23:37:43.373Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
   "today": "2026-12-17",
-  "passed": 27,
-  "total": 27,
+  "passed": 25,
+  "total": 25,
   "checks": [
-    {
-      "id": "V-GATE",
-      "name": "Lock screen gates both the Workout and Volume views before unlock",
-      "pass": true,
-      "detail": {
-        "locked": true,
-        "navVisible": false,
-        "volumeVisible": false,
-        "listVisible": false
-      }
-    },
     {
       "id": "V-DEFAULT",
       "name": "App opens on the Workout view; Volume hidden",
@@ -62,7 +51,7 @@
     },
     {
       "id": "V-ZERO",
-      "name": "Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device (Watch history not counted)",
+      "name": "Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device ",
       "pass": true,
       "detail": {
         "lbs": 0,
@@ -204,7 +193,7 @@
     },
     {
       "id": "V-COUNT",
-      "name": "Session count matches the logged-session store (Apple Watch history stays separate)",
+      "name": "Session count matches the logged-session store",
       "pass": true,
       "detail": {
         "stored": 1
@@ -294,14 +283,6 @@
       "name": "No console or page errors",
       "pass": true,
       "detail": []
-    },
-    {
-      "id": "V-NOLEAK",
-      "name": "Volume evidence contains no plaintext Watch records and no password",
-      "pass": true,
-      "detail": {
-        "markerHits": 0
-      }
     }
   ]
 }
