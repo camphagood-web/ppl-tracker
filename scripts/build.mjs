@@ -14,7 +14,7 @@ const read = (p) => readFile(src(p), 'utf8');
 
 // Concatenate the ES modules into one classic script (works from file://, where module imports don't).
 await sealWatch({ quiet: true }); // refresh src/vault.js if PASSWORD.txt + private data are present
-const MODULES = ['vault.js', 'crypto.js', 'exercises.js', 'schedule.js', 'store.js', 'app.js'];
+const MODULES = ['vault.js', 'crypto.js', 'exercises.js', 'schedule.js', 'store.js', 'volume.js', 'volume-ui.js', 'app.js'];
 let body = '';
 for (const m of MODULES) {
   let code = await read(m);
@@ -24,7 +24,7 @@ for (const m of MODULES) {
   body += `\n// ---- ${m} ----\n${code}`;
 }
 const js = `(function () {\n'use strict';\n${body}\nstartApp();\n})();\n`;
-const css = await read('app.css');
+const css = (await read('app.css')) + '\n' + (await read('volume.css'));
 const html = await read('index.html');
 
 await rm(path.join(root, 'site'), { recursive: true, force: true });

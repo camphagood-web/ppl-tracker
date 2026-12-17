@@ -3,6 +3,12 @@
     "small": [],
     "uses": [
       {
+        "el": "views-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
         "el": "tab-ink",
         "pseudo": "::before",
         "prop": "background-color",
@@ -728,6 +734,12 @@
   "menu": {
     "small": [],
     "uses": [
+      {
+        "el": "views-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
       {
         "el": "tab-ink",
         "pseudo": "::before",
@@ -1485,6 +1497,12 @@
     "small": [],
     "uses": [
       {
+        "el": "views-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
+      {
         "el": "tab-ink",
         "pseudo": "::before",
         "prop": "background-color",
@@ -1532,6 +1550,12 @@
   "doneWithDrawer": {
     "small": [],
     "uses": [
+      {
+        "el": "views-ink",
+        "pseudo": "::before",
+        "prop": "background-color",
+        "interactive": true
+      },
       {
         "el": "tab-ink",
         "pseudo": "::before",

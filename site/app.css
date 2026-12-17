@@ -375,3 +375,93 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
   }
   .pill.is-next::after { animation: none !important; opacity: 0; }
 }
+
+/* ---------- Workout | Volume switch ---------- */
+.views { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 0 0 12px; border-bottom: 1px solid var(--line); }
+.view-btn {
+  min-height: 44px; font: 600 12px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint);
+}
+.view-btn[aria-selected="true"] { color: var(--white); }
+.views-ink {
+  position: absolute; left: 0; bottom: -1px; width: 50%; height: 2px;
+  display: flex; justify-content: center; transition: transform 0.55s var(--spring);
+}
+.views-ink::before { content: ""; width: 44px; height: 2px; border-radius: 2px; background: var(--crimson); }
+.views[data-active="volume"] .views-ink { transform: translateX(100%); }
+
+/* the Volume view replaces the whole workout screen; logging UI stays untouched */
+body[data-view="volume"] :is(.top, #sticky, #dayNote, #doneBanner, #list, #watchDrawer, .app > .foot, #dock) { display: none !important; }
+body[data-view="volume"] .app { padding-bottom: calc(var(--sab) + 28px); }
+
+/* ---------- Volume view ---------- */
+.vol { animation: rise 0.45s var(--spring); }
+.vol-head .title { margin-bottom: 16px; }
+.vol-seg[data-pos="1"] .seg-thumb { transform: translateX(100%); }
+.vol-seg-sm .seg-btn { font-size: 14px; letter-spacing: -0.01em; }
+
+.vol-hero { margin-top: 14px; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--navy-up); overflow: hidden; }
+.vol-hero-k { padding: 16px 16px 0; font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
+.vol-hero-v { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 8px; padding: 6px 16px 16px; }
+.vol-hero-v .vol-num { font: 700 clamp(40px, 14vw, 60px)/1 var(--display); letter-spacing: -0.035em; overflow-wrap: anywhere; }
+.vol-unit { font: 600 16px/1 var(--mono); letter-spacing: 0.06em; color: var(--dim); }
+.vol-hero-row { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--line); }
+.vol-stat { padding: 12px 16px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vol-stat + .vol-stat { border-left: 1px solid var(--line); }
+.vol-stat-v { font: 600 30px/1.05 var(--display); letter-spacing: -0.02em; }
+
+.vol-block { margin-top: 28px; }
+.vol-block-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+.vol-h2 { margin: 0; font: 600 21px/1.2 var(--display); letter-spacing: -0.01em; }
+.vol-target {
+  display: inline-flex; align-items: center; gap: 7px; flex: none; padding: 6px 9px; border: 1px solid var(--line-mid); border-radius: 8px;
+  font: 500 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--dim);
+}
+.vol-target i { width: 2px; height: 12px; border-radius: 1px; background: var(--white); }
+
+.vol-bars { list-style: none; margin: 14px 0 0; padding: 0; }
+.vbar { padding: 11px 0 12px; border-top: 1px solid var(--line); }
+.vbar-top { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
+.vbar-name { flex: 1; min-width: 0; font: 600 15px/1.2 var(--display); color: var(--dim); transition: color 0.3s; }
+.vbar.is-hit .vbar-name { color: var(--white); }
+.vbar-n { font: 600 16px/1 var(--display); min-width: 2ch; text-align: right; }
+.vchip {
+  min-width: 78px; padding: 5px 7px; border: 1px solid var(--line-mid); border-radius: 7px; text-align: center;
+  font: 600 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
+}
+.vchip-on { background: var(--white); border-color: var(--white); color: var(--navy); }
+.vchip-high { border-color: var(--white); color: var(--white); }
+.vbar-track { position: relative; height: 8px; border-radius: 4px; background: var(--line); outline: 1px solid transparent; outline-offset: 0; }
+.vbar-fill {
+  position: absolute; inset: 0; border-radius: 4px; background: rgba(255, 255, 255, 0.42);
+  transform-origin: left center; transform: scaleX(0); transition: transform 0.85s var(--spring-soft), background-color 0.3s;
+}
+.vbar.is-hit .vbar-fill { background: var(--white); }
+/* 10-set target line: white core with navy edges so it reads over a filled bar */
+.vbar-target {
+  position: absolute; top: -4px; bottom: -4px; width: 4px; margin-left: -2px; border-radius: 2px;
+  background: var(--white); border: 1px solid var(--navy); transition: left 0.6s var(--spring-soft);
+}
+.vbar.just-hit .vchip { animation: bump 0.6s var(--spring); }
+.vbar.just-hit .vbar-track { animation: volHit 1.2s var(--out); }
+.vol-note { margin: 4px 0 0; padding-top: 10px; border-top: 1px solid var(--line); font: 500 10px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--faint); }
+
+.vol-list { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--line); }
+.vrow { display: grid; grid-template-columns: 74px 1fr auto auto; gap: 12px; align-items: center; min-height: 50px; border-top: 1px solid var(--line); }
+.vrow-date { font: 500 12px/1 var(--mono); color: var(--dim); }
+.vrow-split { font: 600 15px/1.2 var(--display); min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vrow-split small { margin-left: 6px; font: 500 10px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.vrow-num { font: 500 12px/1 var(--mono); color: var(--dim); text-align: right; white-space: nowrap; }
+.vrow-lbs { color: var(--white); }
+
+.vol-empty { border: 1px dashed var(--line-mid); border-radius: 16px; padding: 16px; }
+.vol-empty-t { margin: 0; font: 600 17px/1.2 var(--display); }
+.vol-empty-s { margin: 6px 0 0; font-size: 14px; line-height: 1.4; color: var(--dim); }
+.vol-empty-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.vol-empty-list li { display: grid; grid-template-columns: 40px 1fr; gap: 10px; align-items: center; font-size: 14px; }
+.vol-empty-list b { height: 28px; display: grid; place-items: center; border: 1px solid var(--line-mid); border-radius: 8px; font: 600 11px/1 var(--mono); color: var(--white); }
+.vol-empty-go { margin-top: 14px; }
+
+@keyframes volHit {
+  0% { outline-color: rgba(255, 255, 255, 0.9); outline-offset: 0; }
+  100% { outline-color: rgba(255, 255, 255, 0); outline-offset: 6px; }
+}

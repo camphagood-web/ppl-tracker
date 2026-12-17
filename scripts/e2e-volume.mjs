@@ -1,0 +1,262 @@
+// Headless checks for the Volume view at 393 x 852 (single-file build).
+// Writes only its own files to docs/evidence/ (never clears the folder).
+import { chromium } from 'playwright';
+import { mkdir, writeFile, readFile } from 'node:fs/promises';
+import { pathToFileURL, fileURLToPath } from 'node:url';
+import path from 'node:path';
+import { ROUTINES } from '../src/exercises.js';
+import { emptyState, setSet, completeSession, STORAGE_KEY } from '../src/store.js';
+import { volPlanned, volSummary } from '../src/volume.js';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const EVID = path.join(root, 'docs/evidence');
+const SINGLE = path.join(root, 'dist-single/ppl-tracker.html');
+const TODAY = '2026-12-17'; // Thursday
+const url = (date = TODAY) => `${pathToFileURL(SINGLE).href}?date=${date}`;
+const shot = (name) => path.join(EVID, name);
+await mkdir(EVID, { recursive: true });
+
+// The app opens on a lock screen. The password is read into memory only; never logged or written.
+const PASSWORD = (await readFile(path.join(root, 'PASSWORD.txt'), 'utf8')).trim();
+const WATCH = JSON.parse(await readFile(path.join(root, 'private/watch-sessions.json'), 'utf8'));
+const RECORD_MARKERS = WATCH.flatMap((w) => [`${w.kcal} kcal`, `"kcal":${w.kcal}`, `kcal: ${w.kcal}`]);
+async function unlockUI(page) {
+  await page.fill('#lockPass', PASSWORD);
+  await page.click('#lockSubmit');
+  await page.waitForFunction(() => !document.documentElement.classList.contains('locked'), null, { timeout: 15000 });
+}
+async function go(page, u) {
+  await page.goto(u);
+  if (await page.evaluate(() => document.documentElement.classList.contains('locked'))) await unlockUI(page);
+}
+
+const checks = [];
+function check(id, name, pass, detail) {
+  checks.push({ id, name, pass: !!pass, detail });
+  console.log(`${pass ? 'PASS' : 'FAIL'}  [${id}] ${name}${detail !== undefined ? '  ' + JSON.stringify(detail) : ''}`);
+}
+
+const VIEWPORT = { width: 393, height: 852 };
+const browser = await chromium.launch();
+async function newPage() {
+  const ctx = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: 3, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  page.__errors = [];
+  page.on('pageerror', (e) => page.__errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') page.__errors.push(m.text()); });
+  return { ctx, page };
+}
+const settle = (page, ms = 900) => page.waitForTimeout(ms);
+const overflow = (page) => page.evaluate(() => ({ docW: document.documentElement.scrollWidth, bodyW: document.body.scrollWidth }));
+const noOverflow = (m) => m.docW <= VIEWPORT.width && m.bodyW <= VIEWPORT.width;
+const visible = (page, sel) => page.locator(sel).first().isVisible();
+const hero = (page) => page.evaluate(() => {
+  const v = (id) => Number(document.getElementById(id).dataset.value);
+  return { lbs: v('volLbs'), sets: v('volSets'), sessions: v('volSessions'), lbsText: document.getElementById('volLbs').textContent };
+});
+const bars = (page) => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#volBars .vbar')].map((r) => [r.dataset.muscle, {
+  n: Number(r.dataset.sets), status: r.dataset.status, chip: r.querySelector('.vchip').textContent, hit: r.classList.contains('is-hit'), justHit: r.classList.contains('just-hit'),
+}])));
+async function seed(page, state) {
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify(state)]);
+  await page.reload();
+  await settle(page, 500);
+}
+function logSplit(state, date, routine, split, { except = 0 } = {}) {
+  const list = ROUTINES[routine].splits[split];
+  for (const ex of list.slice(0, list.length - except)) {
+    const n = ex.type === 'timed' ? 1 : ex.sets;
+    for (let i = 0; i < n; i++) setSet(state, date, routine, split, ex, i, true, `${date}T15:00:00.000Z`);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 1. Fresh device: Workout stays the default; Volume renders hero, bars, toggles, empty state
+{
+  const { ctx, page } = await newPage();
+  await page.goto(url());
+  const gate = await page.evaluate(() => ({
+    locked: document.documentElement.classList.contains('locked'),
+    navVisible: !!document.getElementById('viewNav')?.offsetParent,
+    volumeVisible: !!document.getElementById('volume')?.offsetParent,
+    listVisible: !!document.getElementById('list')?.offsetParent,
+  }));
+  check('V-GATE', 'Lock screen gates both the Workout and Volume views before unlock', gate.locked && !gate.navVisible && !gate.volumeVisible && !gate.listVisible, gate);
+  await unlockUI(page);
+  await settle(page);
+  const start = await page.evaluate(() => ({ view: document.body.dataset.view, volHidden: document.getElementById('volume').hidden }));
+  check('V-DEFAULT', 'App opens on the Workout view; Volume hidden', start.view === 'workout' && start.volHidden && await visible(page, '#list .card') && await visible(page, '#cta'), start);
+  check('V-NAV', 'Workout | Volume switch is visible with 44pt+ targets', await page.evaluate(() => [...document.querySelectorAll('#viewNav [data-view]')].every((b) => b.getBoundingClientRect().height >= 44)) && await visible(page, '#viewNav'));
+
+  await page.click('#viewNav [data-view="volume"]');
+  await settle(page);
+  const shown = {
+    hero: await visible(page, '.vol-hero'), lbs: await visible(page, '#volLbs'), sets: await visible(page, '#volSets'), sessions: await visible(page, '#volSessions'),
+    bars: await page.locator('#volBars .vbar').count(),
+    logged: await visible(page, '#volModeSeg [data-mode="logged"]'), planned: await visible(page, '#volModeSeg [data-mode="planned"]'),
+    week: await visible(page, '#volRangeSeg [data-range="week"]'), all: await visible(page, '#volRangeSeg [data-range="all"]'),
+  };
+  check('V-RENDER', 'Volume view renders hero stats, 10 muscle bars and both toggles', Object.values(shown).every((x) => x === true || x === 10), shown);
+  const hidden = { list: await visible(page, '#list'), dock: await visible(page, '#dock'), header: await visible(page, '.top'), tabs: await visible(page, '#splitTabs') };
+  check('V-CLEAN', 'Workout UI (cards, dock, header, split tabs) is hidden in the Volume view', Object.values(hidden).every((x) => !x), hidden);
+  const h = await hero(page);
+  check('V-ZERO', 'Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device (Watch history not counted)', h.lbs === 0 && h.sets === 0 && h.sessions === 0 && h.lbsText === '0', h);
+  check('V-EMPTY', 'Recent sessions shows the friendly empty state with a preview of what unlocks', await visible(page, '.vol-empty') && (await page.locator('.vol-empty-list li').count()) === 3);
+  const tgt = await page.evaluate(() => getComputedStyle(document.querySelector('.vbar-target')).left);
+  check('V-TARGET', '10-set target line drawn on each bar', (await page.locator('.vbar-target').count()) === 10 && tgt !== 'auto', { left: tgt });
+  let m = await overflow(page);
+  check('V-OVERFLOW', 'No horizontal overflow in the Volume view (top)', noOverflow(m), m);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await settle(page, 300);
+  m = await overflow(page);
+  check('V-OVERFLOW-B', 'No horizontal overflow in the Volume view (scrolled to bottom)', noOverflow(m), m);
+  await page.screenshot({ path: shot('volume-summary-empty-393x852.png') });
+
+  // Planned 5-Day Split toggle: Gym PPL numbers
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.click('#volModeSeg [data-mode="planned"]');
+  await settle(page);
+  let b = await bars(page);
+  const gym = volPlanned('gym');
+  check('V-PLAN-GYM', 'Planned 5-Day Split (Gym PPL): Chest 36 High, Back 24 High, Quads 8 Under 10, every group matches the plan',
+    Object.entries(gym).every(([k, n]) => b[k].n === n) && b.Chest.chip === 'High' && b.Back.chip === 'High' && b.Quads.chip === 'Under 10',
+    Object.fromEntries(Object.entries(b).map(([k, v]) => [k, `${v.n} ${v.chip}`])));
+
+  // Routine switch on the Workout view carries over to the planned bars
+  await page.click('#viewNav [data-view="workout"]');
+  await settle(page, 400);
+  await page.click('#routineSeg [data-routine="home"]');
+  await settle(page, 400);
+  await page.click('#viewNav [data-view="volume"]');
+  await settle(page);
+  b = await bars(page);
+  const home = volPlanned('home');
+  check('V-PLAN-HOME', 'Planned bars follow the selected routine (Home Pilot: Chest 24, Front/Side Delts 12)',
+    Object.entries(home).every(([k, n]) => b[k].n === n) && b.Chest.n === 24 && b['Front/Side Delts'].n === 12,
+    { chest: b.Chest.n, delts: b['Front/Side Delts'].n });
+  check('V-ERR1', 'No console or page errors', page.__errors.length === 0, page.__errors);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------------------
+// 2. Live update: logging sets on the Workout tab updates sets, tonnage and bars
+{
+  const { ctx, page } = await newPage();
+  await go(page, url());
+  await settle(page, 600);
+  const tap = async (id, i) => { await page.locator(`.card[data-ex="${id}"] .pill[data-i="${i}"]`).click(); await page.waitForTimeout(120); };
+  await page.click('#viewNav [data-view="volume"]');
+  await settle(page, 500);
+  await page.click('#viewNav [data-view="workout"]');
+  await settle(page, 400);
+  for (let i = 0; i < 3; i++) await tap('bench-press', i);
+  await page.click('#viewNav [data-view="volume"]');
+  await settle(page);
+  let h = await hero(page);
+  let b = await bars(page);
+  check('V-LIVE-1', 'After 3 bench sets: 3 hard sets, 4,440 lbs, Chest bar 3 (Under 10)',
+    h.sets === 3 && h.lbs === 3 * 8 * 185 && h.lbsText === '4,440' && b.Chest.n === 3 && b.Chest.status === 'under', { ...h, chest: b.Chest });
+
+  // cross the 10-set line for Chest
+  await page.click('#viewNav [data-view="workout"]');
+  await settle(page, 400);
+  for (let i = 0; i < 3; i++) await tap('incline-db-press', i);
+  for (let i = 0; i < 3; i++) await tap('flat-db-press', i);
+  await tap('chest-flies', 0);
+  await page.click('#viewNav [data-view="volume"]');
+  await page.waitForTimeout(250);
+  b = await bars(page);
+  const flashing = b.Chest.justHit;
+  await settle(page);
+  h = await hero(page);
+  const expectLbs = 8 * (3 * 185 + 3 * 65 + 3 * 70 + 35);
+  check('V-LIVE-10', 'Chest hits 10 sets: bar turns On target with the hit highlight; tonnage updates',
+    b.Chest.n === 10 && b.Chest.chip === 'On target' && b.Chest.hit && flashing && h.sets === 10 && h.lbs === expectLbs,
+    { chest: b.Chest, ...h, expectLbs });
+  await page.screenshot({ path: shot('volume-summary-live-chest10-393x852.png') });
+  const stored = await page.evaluate(() => window.__ppl.state);
+  const fromStore = volSummary(stored, '2026-12-17', 'week');
+  check('V-LIVE-SRC', 'Volume numbers match the logged state in localStorage', fromStore.sets === h.sets && fromStore.lbs === h.lbs, { fromStore: { sets: fromStore.sets, lbs: fromStore.lbs } });
+  check('V-ERR2', 'No console or page errors while logging and switching views', page.__errors.length === 0, page.__errors);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------------------
+// 3. Completing a session (through the real UI) bumps Sessions and fills Recent sessions
+{
+  const { ctx, page } = await newPage();
+  await go(page, url());
+  await settle(page, 400);
+  const s = emptyState();
+  logSplit(s, TODAY, 'gym', 'Push', { except: 1 }); // everything but the walk
+  await seed(page, s);
+  await page.click('#cta'); // mark the walk done -> session completes
+  await settle(page, 2600);
+  if (await visible(page, '#complete')) { await page.click('#cDone'); await settle(page, 400); }
+  await page.click('#viewNav [data-view="volume"]');
+  await settle(page);
+  const h = await hero(page);
+  const rows = await page.locator('#volRecent .vrow').allTextContents();
+  check('V-SESSION', 'Completed Push session: Sessions 1, 21 hard sets (walk excluded), recent list row with sets and lbs',
+    h.sessions === 1 && h.sets === 21 && rows.length === 1 && /Push/.test(rows[0]) && /21 sets/.test(rows[0]) && /lb/.test(rows[0]), { ...h, rows });
+  const stat = await page.evaluate(() => window.__ppl.state.sessions.length);
+  check('V-COUNT', 'Session count matches the logged-session store (Apple Watch history stays separate)', stat === h.sessions, { stored: stat });
+  check('V-ERR3', 'No console or page errors', page.__errors.length === 0, page.__errors);
+  await ctx.close();
+}
+
+// ---------------------------------------------------------------------------
+// 4. A realistic week + earlier history: This Week vs All Time, evidence screenshot
+{
+  const { ctx, page } = await newPage();
+  await go(page, url());
+  await settle(page, 400);
+  const s = emptyState();
+  const done = (date, routine, split) => { logSplit(s, date, routine, split); completeSession(s, date, routine, split, `${date}T16:05:00.000Z`); };
+  done('2026-12-08', 'gym', 'Pull');
+  done('2026-12-09', 'gym', 'Legs');
+  done('2026-12-14', 'gym', 'Push');
+  done('2026-12-15', 'gym', 'Pull');
+  done('2026-12-16', 'gym', 'Legs');
+  const thu = ROUTINES.gym.splits.Push; // Thursday Push, in progress: first three lifts
+  for (const ex of thu.slice(0, 3)) for (let i = 0; i < ex.sets; i++) setSet(s, TODAY, 'gym', 'Push', ex, i, true, `${TODAY}T15:00:00.000Z`);
+  await seed(page, s);
+  await page.click('#viewNav [data-view="volume"]');
+  await settle(page, 1400);
+  const week = volSummary(s, TODAY, 'week');
+  const all = volSummary(s, TODAY, 'all');
+  let h = await hero(page);
+  check('V-WEEK', 'This Week hero matches Mon–Sun logged sets, tonnage and sessions', h.lbs === week.lbs && h.sets === week.sets && h.sessions === 3, { ...h, expect: { lbs: week.lbs, sets: week.sets } });
+  const b = await bars(page);
+  check('V-WEEK-BARS', 'Logged bars match the week (Chest 27 High, Back 12 On target, Quads 8 Under 10)',
+    b.Chest.n === 27 && b.Chest.chip === 'High' && b.Back.n === 12 && b.Back.chip === 'On target' && b.Quads.n === 8 && b.Quads.chip === 'Under 10',
+    { chest: b.Chest, back: b.Back, quads: b.Quads });
+  const m = await overflow(page);
+  check('V-OVERFLOW-FULL', 'No horizontal overflow with a full week of data', noOverflow(m), m);
+  await page.screenshot({ path: shot('volume-summary-393x852.png') });
+  await page.screenshot({ path: shot('volume-summary-fullpage-393.png'), fullPage: true });
+
+  await page.click('#volRangeSeg [data-range="all"]');
+  await settle(page, 1200);
+  h = await hero(page);
+  check('V-ALL', 'All Time hero includes earlier weeks', h.lbs === all.lbs && h.sets === all.sets && h.sessions === 5 && h.lbs > week.lbs, { ...h, expect: { lbs: all.lbs, sets: all.sets } });
+  const label = await page.textContent('#volRangeLabel');
+  check('V-ALL-LABEL', 'Range label switches to All time', /All time/i.test(label), label);
+
+  await page.click('#volModeSeg [data-mode="planned"]');
+  await settle(page, 1000);
+  await page.screenshot({ path: shot('volume-summary-planned-393x852.png') });
+  check('V-ERR4', 'No console or page errors', page.__errors.length === 0, page.__errors);
+  await ctx.close();
+}
+
+await browser.close();
+{
+  const text = JSON.stringify(checks);
+  const hits = RECORD_MARKERS.filter((m) => text.includes(m)).length;
+  check('V-NOLEAK', 'Volume evidence contains no plaintext Watch records and no password', hits === 0 && !text.includes(PASSWORD), { markerHits: hits });
+}
+const passed = checks.filter((c) => c.pass).length;
+await writeFile(shot('volume-results.json'), JSON.stringify({ ranAt: new Date().toISOString(), viewport: VIEWPORT, today: TODAY, passed, total: checks.length, checks }, null, 2));
+console.log(`\n${passed}/${checks.length} volume checks passed`);
+process.exit(passed === checks.length ? 0 : 1);

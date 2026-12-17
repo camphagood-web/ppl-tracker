@@ -7,6 +7,7 @@ import {
   loadState, saveState, getSets, getWeight, setWeight, setSet, progress, findSession, completeSession,
   stats, buildSummary, makeBackup, parseBackup, mergeState, getDay, setCount, emptyState,
 } from './store.js';
+import { mountVolume } from './volume-ui.js';
 
 export function startApp() {
   const $ = (id) => document.getElementById(id);
@@ -682,6 +683,7 @@ export function startApp() {
 
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);
   renderAll();
+  mountVolume({ getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic, reduceMotion });
 
   // test hook (read-only snapshot)
   window.__ppl = { get locked() { return !unlock; }, get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, emptyState, setCount };

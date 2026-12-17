@@ -51,6 +51,14 @@ The app opens on a lock screen. The password lives only in `PASSWORD.txt` on the
 - **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email. A "workout complete" banner stays on the page.
 - **Apple Watch history:** the collapsed drawer at the bottom shows the synced Watch sessions once unlocked. It's read-only.
 
+## Volume view
+
+Switch between **Workout** and **Volume** at the very top. The lock screen covers both.
+- **Work done:** total pounds moved, hard sets logged and sessions completed, for **This Week** (Mon–Sun) or **All Time**.
+- **Muscle volume:** a bar per muscle group (chest, back, biceps, quads, triceps, rear delts, front/side delts, hamstrings, calves, forearms) against a 10 sets/week target, marked under, on target or high. Toggle **Logged This Week** or **Planned 5-Day Split** (what the full schedule would give you).
+- **Recent sessions:** the last few logged sessions with sets and pounds.
+- It updates live as you log sets. Only lifting logged in this app counts; Apple Watch history stays separate.
+
 ### Rules worth knowing
 - **Streak** = consecutive scheduled training days (Mon–Fri) with a completed session. Weekends never break it, and weekend sessions don't add to it. Today counts once it's done; an unfinished today doesn't break the streak until the day is over. Apple Watch history doesn't count toward the streak or the session count.
 - **Session count** = sessions logged in this app.
@@ -88,7 +96,8 @@ The service worker's cache name changes with every build, so phones pick up the 
 npm install          # only dev dependency: playwright (for tests and icons)
 npm run build        # src/ -> site/ and dist-single/ppl-tracker.html (re-encrypts the Watch vault if PASSWORD.txt + private/ exist)
 npm test             # unit tests: schedule, streak, store, summary, backup merge
-npm run e2e          # build + headless checks at 393x852, writes docs/evidence/ (needs PASSWORD.txt + private/)
+npm run e2e          # build + headless checks (lock, workout, volume) at 393x852, writes docs/evidence/ (needs PASSWORD.txt + private/)
+npm run e2e:volume   # Volume view checks only
 npm run serve        # serve site/ at http://localhost:8080
 npm run icons        # re-render PNG icons from src/icons/icon.svg
 ```

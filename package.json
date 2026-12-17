@@ -7,7 +7,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "test": "node --test test/*.test.js",
-    "e2e": "node scripts/build.mjs && node scripts/e2e.mjs",
+    "e2e": "node scripts/build.mjs && node scripts/e2e.mjs && node scripts/e2e-volume.mjs",
+    "e2e:volume": "node scripts/build.mjs && node scripts/e2e-volume.mjs",
     "icons": "node scripts/make-icons.mjs",
     "serve": "python3 -m http.server 8080 --directory site",
     "deploy": "git subtree push --prefix site origin gh-pages"
