@@ -483,6 +483,70 @@ function mergeState(local, incoming) {
   return { state: out, added };
 }
 
+// ---- Undo for the hold-to-confirm button ----
+// undoBegin() snapshots what a confirm can touch; undoCommit() records what it changed; undoApply()
+// puts back the earlier values. Each value is restored only if it still equals what the confirm left
+// behind, so a weight edited after the confirm survives Back. Restores: the set, the exercise entry,
+// the day's start/update times, logged weights and any session the confirm completed (which brings
+// back the earlier session count, streak and Volume totals, since those are derived from state).
+const undoClone = (v) => (v === undefined ? undefined : JSON.parse(JSON.stringify(v)));
+const undoSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+function undoBegin(state, date, routine, split, exId, index) {
+  const key = dayKey(date, routine, split);
+  const day = state.days[key];
+  return {
+    key, date, routine, split, exId, index, dayExisted: !!day,
+    before: {
+      ex: undoClone(day ? day.ex[exId] : undefined),
+      startedAt: day ? day.startedAt : null,
+      updatedAt: day ? day.updatedAt : null,
+      weights: undoClone(state.weights),
+      sessionIds: state.sessions.map((s) => s.id),
+    },
+  };
+}
+
+function undoCommit(state, begin) {
+  const day = state.days[begin.key];
+  const bw = begin.before.weights;
+  const weights = [];
+  for (const k of new Set([...Object.keys(state.weights), ...Object.keys(bw)])) {
+    if (!undoSame(state.weights[k], bw[k])) weights.push({ k, before: undoClone(bw[k]), after: undoClone(state.weights[k]) });
+  }
+  return {
+    key: begin.key, date: begin.date, routine: begin.routine, split: begin.split, exId: begin.exId, index: begin.index,
+    dayExisted: begin.dayExisted,
+    before: { ex: begin.before.ex, startedAt: begin.before.startedAt, updatedAt: begin.before.updatedAt },
+    after: { ex: undoClone(day ? day.ex[begin.exId] : undefined), startedAt: day ? day.startedAt : null, updatedAt: day ? day.updatedAt : null },
+    weights,
+    created: state.sessions.filter((s) => !begin.before.sessionIds.includes(s.id)).map((s) => s.id),
+  };
+}
+
+// Returns true if something was undone, false if that set is no longer checked (nothing to undo).
+function undoApply(state, u) {
+  const day = state.days[u.key];
+  const cur = day && day.ex[u.exId];
+  if (!cur || !Array.isArray(cur.sets) || !cur.sets[u.index]) return false;
+  if (undoSame(cur, u.after.ex)) {
+    if (u.before.ex === undefined) delete day.ex[u.exId];
+    else day.ex[u.exId] = undoClone(u.before.ex);
+  } else {
+    cur.sets[u.index] = false;
+  }
+  if (day.startedAt === u.after.startedAt) day.startedAt = u.before.startedAt;
+  if (day.updatedAt === u.after.updatedAt) day.updatedAt = u.before.updatedAt;
+  if (!u.dayExisted && !Object.keys(day.ex).length && !day.startedAt) delete state.days[u.key];
+  for (const w of u.weights) {
+    if (!undoSame(state.weights[w.k], w.after)) continue;
+    if (w.before === undefined) delete state.weights[w.k];
+    else state.weights[w.k] = undoClone(w.before);
+  }
+  if (u.created.length) state.sessions = state.sessions.filter((s) => !u.created.includes(s.id));
+  return true;
+}
+
 // ---- volume.js ----
 // Volume math: muscle-group mapping, tonnage, weekly filtering and the planned 5-day split.
 // Pure functions over the stored state (no DOM). Every module-level name starts with VOL/vol,
@@ -1094,6 +1158,7 @@ function startApp() {
     } else {
       dock.classList.add('is-hidden');
     }
+    renderBack();
   }
 
   function renderWatch() {
@@ -1139,7 +1204,8 @@ function startApp() {
       renderProgress();
       renderCTA();
       renderStats(true);
-      if (isNew) setTimeout(() => showComplete(session), reduceMotion.matches ? 0 : 450);
+      clearTimeout(completeTimer);
+      if (isNew) completeTimer = setTimeout(() => { if (findSession(state, today, view.routine, view.split) === session) showComplete(session); }, reduceMotion.matches ? 0 : 450);
       return;
     }
     if (ex.type !== 'timed') startRest();
@@ -1229,6 +1295,7 @@ function startApp() {
 
   // ---------- completion ----------
   let lastFocus = null;
+  let completeTimer = 0;
   function showComplete(session) {
     const s = stats(state, today);
     $('cTitle').textContent = `${session.split} complete`;
@@ -1313,6 +1380,7 @@ function startApp() {
       if (!window.confirm(`Import this backup (${n} session${n === 1 ? '' : 's'})? It merges with this device; the latest change wins.`)) return;
       const { state: merged, added } = mergeState(state, incoming);
       state = merged;
+      undoStacks.clear();
       persist();
       resetView();
       renderAll();
@@ -1357,6 +1425,7 @@ function startApp() {
     if (!window.confirm(`Clear today's checked sets for ${view.split}? Logged sessions stay.`)) return;
     const day = getDay(state, today, view.routine, view.split);
     if (day) { for (const id of Object.keys(day.ex)) day.ex[id].sets = []; day.startedAt = null; }
+    undoStacks.delete(undoCtx());
     persist();
     closeMenu();
     stopRest(true);
@@ -1393,11 +1462,159 @@ function startApp() {
     renderAll();
   });
 
-  $('cta').addEventListener('click', () => {
+  // ---------- red button: hold to confirm ----------
+  // The button only acts after a ~1 s press-and-hold (touch, mouse, or Space/Enter held down).
+  // A crimson fill sweeps across while held; letting go early springs it back and shows a hint.
+  const HOLD_MS = 1000;
+  const cta = $('cta'), ctaFill = $('ctaFill');
+  const holdCta = { active: false, src: null, pointerId: null, t0: 0, anim: null, timer: 0, done: false, token: 0, hintTimer: 0 };
+  const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  function fillScale() {
+    const m = getComputedStyle(ctaFill).transform;
+    const v = m && m !== 'none' ? m.match(/^matrix\(([^,]+)/) : null;
+    return v ? Math.max(0, Math.min(1, parseFloat(v[1]))) : 0;
+  }
+  function showHint(text = 'Hold to confirm') {
+    const h = $('ctaHint');
+    h.textContent = text;
+    void h.offsetWidth;
+    h.classList.add('show');
+    clearTimeout(holdCta.hintTimer);
+    holdCta.hintTimer = setTimeout(() => { h.classList.remove('show'); setTimeout(() => { if (!h.classList.contains('show')) h.textContent = ''; }, 250); }, 1500);
+  }
+  function hideHint() { clearTimeout(holdCta.hintTimer); $('ctaHint').classList.remove('show'); }
+
+  function holdStart(src, pointerId = null) {
+    if (holdCta.active || $('dock').classList.contains('is-hidden')) return;
+    holdCta.active = true; holdCta.src = src; holdCta.pointerId = pointerId; holdCta.done = false;
+    holdCta.t0 = performance.now();
+    const token = ++holdCta.token;
+    if (holdCta.anim) holdCta.anim.cancel();
+    cta.classList.remove('confirmed');
+    cta.classList.add('holding');
+    hideHint();
+    holdCta.anim = ctaFill.animate([{ transform: 'scaleX(0)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 1 }],
+      { duration: HOLD_MS, easing: 'cubic-bezier(0.35, 0.1, 0.6, 1)', fill: 'forwards' });
+    const fire = () => { if (holdCta.token === token && holdCta.active && !holdCta.done) holdComplete(); };
+    holdCta.anim.finished.then(fire, () => {});
+    holdCta.timer = setTimeout(fire, HOLD_MS + 30); // backup if the animation clock is throttled
+  }
+
+  function holdComplete() {
+    holdCta.done = true;
+    clearTimeout(holdCta.timer);
+    haptic(isIOS ? [10, 60, 10] : 35); // firm: one strong buzz (Android) / a double tick (iOS)
+    retrigger(cta, 'confirmed');
+    ctaConfirm();
+    const token = holdCta.token;
+    setTimeout(() => {
+      if (holdCta.token !== token) return;
+      const fade = ctaFill.animate([{ transform: 'scaleX(1)', opacity: 1 }, { transform: 'scaleX(1)', opacity: 0 }], { duration: reduceMotion.matches ? 1 : 260, easing: 'ease-out', fill: 'forwards' });
+      fade.finished.then(() => {
+        if (holdCta.token !== token) return;
+        if (holdCta.anim) holdCta.anim.cancel();
+        fade.cancel();
+        cta.classList.remove('holding', 'confirmed');
+      }, () => {});
+    }, reduceMotion.matches ? 250 : 520);
+  }
+
+  // Ends a press. Before the fill completes: spring back, no action, show the hint.
+  function holdRelease() {
+    if (!holdCta.active) return;
+    holdCta.active = false;
+    clearTimeout(holdCta.timer);
+    if (holdCta.done) return;
+    holdCta.token++;
+    const from = fillScale();
+    if (holdCta.anim) holdCta.anim.cancel();
+    const token = holdCta.token;
+    holdCta.anim = ctaFill.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(0)' }],
+      { duration: reduceMotion.matches ? 1 : 520, easing: cssVar('--spring-soft') || 'ease-out', fill: 'forwards' });
+    holdCta.anim.finished.then(() => { if (holdCta.token === token) cta.classList.remove('holding'); }, () => {});
+    showHint();
+  }
+
+  function ctaConfirm() {
     const t = nextTarget();
-    if (t) toggleSet(t.ex, t.i, true);
-    else if (findSession(state, today, view.routine, view.split)) showComplete(findSession(state, today, view.routine, view.split));
+    if (t) {
+      const begin = undoBegin(state, today, view.routine, view.split, t.ex.id, t.i);
+      toggleSet(t.ex, t.i, true);
+      pushUndo(undoCommit(state, begin));
+    } else {
+      const s = findSession(state, today, view.routine, view.split);
+      if (s) showComplete(s); // opens the share screen; nothing to undo (Done closes it)
+    }
+  }
+
+  cta.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try { cta.setPointerCapture(e.pointerId); } catch {}
+    holdStart('pointer', e.pointerId);
   });
+  const endPointer = (e) => { if (holdCta.src === 'pointer' && e.pointerId === holdCta.pointerId) holdRelease(); };
+  cta.addEventListener('pointerup', endPointer);
+  cta.addEventListener('pointercancel', endPointer);
+  cta.addEventListener('lostpointercapture', endPointer);
+  cta.addEventListener('pointermove', (e) => {
+    if (!holdCta.active || holdCta.src !== 'pointer' || e.pointerId !== holdCta.pointerId) return;
+    const r = cta.getBoundingClientRect(), slop = 24;
+    if (e.clientX < r.left - slop || e.clientX > r.right + slop || e.clientY < r.top - slop || e.clientY > r.bottom + slop) holdRelease();
+  });
+  cta.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (!e.repeat) holdStart('key');
+  });
+  cta.addEventListener('keyup', (e) => {
+    if (e.key !== ' ' && e.key !== 'Enter') return;
+    e.preventDefault();
+    if (holdCta.src === 'key') holdRelease();
+  });
+  cta.addEventListener('blur', () => { if (holdCta.src === 'key') holdRelease(); });
+  cta.addEventListener('click', (e) => e.preventDefault()); // a plain click never acts
+  cta.addEventListener('contextmenu', (e) => e.preventDefault());
+  window.addEventListener('blur', holdRelease);
+
+  // ---------- Back: undo the last confirm ----------
+  const undoStacks = new Map(); // 'date|routine|split' -> [undo entries], newest last
+  const undoCtx = () => `${today}|${view.routine}|${view.split}`;
+  function pushUndo(u) {
+    const k = undoCtx();
+    const st = undoStacks.get(k) || [];
+    st.push(u);
+    if (st.length > 50) st.shift();
+    undoStacks.set(k, st);
+    renderBack();
+  }
+  function renderBack() {
+    const st = undoStacks.get(undoCtx());
+    const b = $('backBtn');
+    const show = !!(st && st.length);
+    if (b.hidden === show) b.hidden = !show;
+  }
+  function goBack() {
+    const st = undoStacks.get(undoCtx());
+    const u = st && st.pop();
+    if (!u) { renderBack(); return; }
+    clearTimeout(completeTimer);
+    const ok = undoApply(state, u);
+    persist();
+    stopRest(true);
+    if (!$('complete').hidden) hideCompleteSilently();
+    const ex = exById(u.exId);
+    syncCards();
+    renderProgress();
+    renderStats(true);
+    renderElapsed();
+    if (vol) vol.refresh();
+    haptic(10);
+    if (!ok || !ex) { toast('Nothing to undo there'); return; }
+    toast(ex.type === 'timed' ? `Back: ${ex.name} not done` : `Back: set ${u.index + 1} of ${setCount(ex)} · ${ex.name}`);
+    const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
+    if (card) setTimeout(() => scrollCardIntoView(card), reduceMotion.matches ? 0 : 120);
+  }
+  $('backBtn').addEventListener('click', goBack);
   $('doneBanner').addEventListener('click', () => {
     const s = findSession(state, today, view.routine, view.split);
     if (s) showComplete(s);
@@ -1455,7 +1672,8 @@ function startApp() {
   setInterval(renderElapsed, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (!dateOverride && nyToday() !== today) { today = nyToday(); resetView(); stopRest(true); renderAll(); return; }
+    if (!dateOverride && nyToday() !== today) { today = nyToday(); undoStacks.clear(); resetView(); stopRest(true); renderAll(); return; }
+    if (document.visibilityState !== 'visible') holdRelease();
     tickRest();
     renderElapsed();
   });
@@ -1535,11 +1753,12 @@ function startApp() {
   applyLock();
 
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);
+  let vol = null;
   renderAll();
-  mountVolume({ getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic, reduceMotion });
+  vol = mountVolume({ getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic, reduceMotion });
 
   // test hook (read-only snapshot)
-  window.__ppl = { get locked() { return !unlock; }, get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, emptyState, setCount };
+  window.__ppl = { get locked() { return !unlock; }, get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, get undoDepth() { const st = undoStacks.get(undoCtx()); return st ? st.length : 0; }, HOLD_MS, emptyState, setCount };
 }
 
 startApp();
