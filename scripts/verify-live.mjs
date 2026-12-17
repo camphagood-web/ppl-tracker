@@ -41,9 +41,9 @@ p.on('response', (r) => { if (r.status() >= 400) bad.push(`${r.status()} ${r.url
 await p.goto(BASE, { waitUntil: 'networkidle' });
 await p.waitForTimeout(500);
 await p.screenshot({ path: `${OUT}/live-lock-screen-393x852.png` });
-const locked = await p.evaluate(() => ({ locked: document.documentElement.classList.contains('locked'), user: document.querySelector('input[name=username]')?.getAttribute('autocomplete'), pass: document.querySelector('input[name=password]')?.getAttribute('autocomplete'), rows: document.querySelectorAll('#watchList li').length, html: document.documentElement.outerHTML }));
+const locked = await p.evaluate(() => ({ navHidden: !document.getElementById('viewNav')?.offsetParent, volHidden: !document.getElementById('volume')?.offsetParent, listHidden: !document.getElementById('list')?.offsetParent, locked: document.documentElement.classList.contains('locked'), user: document.querySelector('input[name=username]')?.getAttribute('autocomplete'), pass: document.querySelector('input[name=password]')?.getAttribute('autocomplete'), rows: document.querySelectorAll('#watchList li').length, html: document.documentElement.outerHTML }));
 check('L-LOCK', 'Fresh load shows the lock screen (username + current-password autocomplete), no Watch rows in DOM',
-  locked.locked && locked.user === 'username' && locked.pass === 'current-password' && locked.rows === 0 && MARKERS.every((m) => !locked.html.includes(m)), { locked: locked.locked, user: locked.user, pass: locked.pass, rows: locked.rows });
+  locked.locked && locked.navHidden && locked.volHidden && locked.listHidden && locked.user === 'username' && locked.pass === 'current-password' && locked.rows === 0 && MARKERS.every((m) => !locked.html.includes(m)), { locked: locked.locked, workoutAndVolumeHidden: locked.navHidden && locked.volHidden && locked.listHidden, user: locked.user, pass: locked.pass, rows: locked.rows });
 
 await p.fill('#lockPass', 'wrong-password-123');
 await p.click('#lockSubmit');
@@ -61,6 +61,30 @@ check('L-UNLOCK', 'Correct password unlocks: workouts and 7 Watch sessions rende
 await p.evaluate(() => { document.getElementById('watchDrawer').open = true; window.scrollTo(0, document.body.scrollHeight); });
 await p.waitForTimeout(300);
 await p.screenshot({ path: 'docs/evidence/private/live-watch-history.png' });
+
+// Volume tab: hero stats, muscle bars, Logged/Planned toggle, and live update after logging a set
+await p.evaluate(() => window.scrollTo(0, 0));
+await p.click('#viewNav [data-view="volume"]');
+await p.waitForTimeout(900);
+const vis = (sel) => p.locator(sel).first().isVisible();
+const volHero = () => p.evaluate(() => ({ sets: Number(document.getElementById('volSets').dataset.value), lbs: Number(document.getElementById('volLbs').dataset.value) }));
+const v0 = { hero: await vis('.vol-hero'), bars: await p.locator('#volBars .vbar').count(), logged: await vis('#volModeSeg [data-mode="logged"]'), planned: await vis('#volModeSeg [data-mode="planned"]'), ...(await volHero()) };
+await p.click('#volModeSeg [data-mode="planned"]');
+await p.waitForTimeout(500);
+const plannedOn = await p.locator('#volModeSeg [data-mode="planned"]').getAttribute('aria-selected');
+await p.click('#volModeSeg [data-mode="logged"]');
+await p.screenshot({ path: `${OUT}/live-volume-393x852.png` });
+check('L-VOLUME', 'Volume tab renders hero stats, muscle-group bars and the Logged/Planned toggle', v0.hero && v0.bars >= 10 && v0.logged && v0.planned && plannedOn === 'true', { ...v0, plannedSelectable: plannedOn === 'true' });
+await p.click('#viewNav [data-view="workout"]');
+await p.waitForTimeout(500);
+await p.click('#cta');
+await p.waitForTimeout(300);
+await p.click('#viewNav [data-view="volume"]');
+await p.waitForTimeout(900);
+const v1 = await volHero();
+check('L-VOLLIVE', 'Logging a set updates Volume live (sets +1, pounds up)', v1.sets === v0.sets + 1 && v1.lbs > v0.lbs, { before: { sets: v0.sets, lbs: v0.lbs }, after: v1 });
+await p.click('#viewNav [data-view="workout"]');
+await p.waitForTimeout(300);
 
 await p.reload();
 await p.waitForTimeout(600);
