@@ -1,8 +1,8 @@
 {
   "url": "https://camphagood-web.github.io/ppl-tracker/",
-  "checkedAt": "2026-12-17T22:20:54.573Z",
-  "passed": 9,
-  "total": 9,
+  "checkedAt": "2026-12-17T22:31:12.350Z",
+  "passed": 11,
+  "total": 11,
   "checks": [
     {
       "id": "L-HTTP",
@@ -43,6 +43,7 @@
       "pass": true,
       "detail": {
         "locked": true,
+        "workoutAndVolumeHidden": true,
         "user": "username",
         "pass": "current-password",
         "rows": 0
@@ -62,6 +63,35 @@
         "cards": 8,
         "rows": 7,
         "scrollW": 393
+      }
+    },
+    {
+      "id": "L-VOLUME",
+      "name": "Volume tab renders hero stats, muscle-group bars and the Logged/Planned toggle",
+      "pass": true,
+      "detail": {
+        "hero": true,
+        "bars": 10,
+        "logged": true,
+        "planned": true,
+        "sets": 0,
+        "lbs": 0,
+        "plannedSelectable": true
+      }
+    },
+    {
+      "id": "L-VOLLIVE",
+      "name": "Logging a set updates Volume live (sets +1, pounds up)",
+      "pass": true,
+      "detail": {
+        "before": {
+          "sets": 0,
+          "lbs": 0
+        },
+        "after": {
+          "sets": 1,
+          "lbs": 1480
+        }
       }
     },
     {
