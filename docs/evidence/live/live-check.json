@@ -1,0 +1,93 @@
+{
+  "url": "https://camphagood-web.github.io/ppl-tracker/",
+  "checkedAt": "2026-12-17T22:20:54.573Z",
+  "passed": 9,
+  "total": 9,
+  "checks": [
+    {
+      "id": "L-HTTP",
+      "name": "All live assets return HTTP 200",
+      "pass": true,
+      "detail": {
+        "/": 200,
+        "index.html": 200,
+        "app.js": 200,
+        "app.css": 200,
+        "sw.js": 200,
+        "manifest.webmanifest": 200,
+        "icon.svg": 200,
+        "apple-touch-icon.png": 200,
+        "icon-192.png": 200,
+        "icon-512.png": 200,
+        ".nojekyll": 200
+      }
+    },
+    {
+      "id": "L-ENC",
+      "name": "No plaintext Watch history in live HTML/JS/CSS/manifest",
+      "pass": true,
+      "detail": {
+        "markerHits": 0,
+        "markersChecked": 28
+      }
+    },
+    {
+      "id": "L-PATH",
+      "name": "Live index.html has no root-relative asset paths",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "L-LOCK",
+      "name": "Fresh load shows the lock screen (username + current-password autocomplete), no Watch rows in DOM",
+      "pass": true,
+      "detail": {
+        "locked": true,
+        "user": "username",
+        "pass": "current-password",
+        "rows": 0
+      }
+    },
+    {
+      "id": "L-WRONG",
+      "name": "Wrong password shows an error and stays locked",
+      "pass": true
+    },
+    {
+      "id": "L-UNLOCK",
+      "name": "Correct password unlocks: workouts and 7 Watch sessions render, no horizontal scroll",
+      "pass": true,
+      "detail": {
+        "title": "Push",
+        "cards": 8,
+        "rows": 7,
+        "scrollW": 393
+      }
+    },
+    {
+      "id": "L-PERSIST",
+      "name": "Unlocked state persists across reload",
+      "pass": true
+    },
+    {
+      "id": "L-OFFLINE",
+      "name": "Offline reload works (service worker), still unlocked",
+      "pass": true,
+      "detail": {
+        "unlocked": true,
+        "cards": 8,
+        "rows": 7,
+        "controlled": true
+      }
+    },
+    {
+      "id": "L-ERR",
+      "name": "No console errors or failed requests (besides none expected)",
+      "pass": true,
+      "detail": {
+        "errors": [],
+        "httpErrors": []
+      }
+    }
+  ]
+}
