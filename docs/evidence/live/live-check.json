@@ -1,8 +1,8 @@
 {
   "url": "https://camphagood-web.github.io/ppl-tracker/",
-  "checkedAt": "2026-12-17T22:31:12.350Z",
-  "passed": 11,
-  "total": 11,
+  "checkedAt": "2026-12-17T23:40:53.577Z",
+  "passed": 8,
+  "total": 8,
   "checks": [
     {
       "id": "L-HTTP",
@@ -23,45 +23,19 @@
       }
     },
     {
-      "id": "L-ENC",
-      "name": "No plaintext Watch history in live HTML/JS/CSS/manifest",
-      "pass": true,
-      "detail": {
-        "markerHits": 0,
-        "markersChecked": 28
-      }
-    },
-    {
       "id": "L-PATH",
       "name": "Live index.html has no root-relative asset paths",
       "pass": true,
       "detail": []
     },
     {
-      "id": "L-LOCK",
-      "name": "Fresh load shows the lock screen (username + current-password autocomplete), no Watch rows in DOM",
-      "pass": true,
-      "detail": {
-        "locked": true,
-        "workoutAndVolumeHidden": true,
-        "user": "username",
-        "pass": "current-password",
-        "rows": 0
-      }
-    },
-    {
-      "id": "L-WRONG",
-      "name": "Wrong password shows an error and stays locked",
-      "pass": true
-    },
-    {
-      "id": "L-UNLOCK",
-      "name": "Correct password unlocks: workouts and 7 Watch sessions render, no horizontal scroll",
+      "id": "L-OPEN",
+      "name": "Opens straight to the workout (no lock screen, no Watch history), no horizontal scroll",
       "pass": true,
       "detail": {
         "title": "Push",
         "cards": 8,
-        "rows": 7,
+        "lockGone": true,
         "scrollW": 393
       }
     },
@@ -96,17 +70,15 @@
     },
     {
       "id": "L-PERSIST",
-      "name": "Unlocked state persists across reload",
+      "name": "Logged set persists across reload",
       "pass": true
     },
     {
       "id": "L-OFFLINE",
-      "name": "Offline reload works (service worker), still unlocked",
+      "name": "Offline reload works (service worker)",
       "pass": true,
       "detail": {
-        "unlocked": true,
         "cards": 8,
-        "rows": 7,
         "controlled": true
       }
     },
