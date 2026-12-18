@@ -1,88 +1,475 @@
 (function () {
 'use strict';
 
+// ---- plan.js ----
+// GENERATED from workouts.md by scripts/plan.mjs (run by npm run build). Do not edit: change workouts.md.
+const PLAN = {
+  "settings": {
+    "trainingDays": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "target": 10,
+    "high": 16,
+    "defaultReps": 8
+  },
+  "rotation": [
+    "Push",
+    "Pull",
+    "Legs"
+  ],
+  "muscles": [
+    "Chest",
+    "Back",
+    "Biceps",
+    "Quads",
+    "Triceps",
+    "Rear Delts",
+    "Front/Side Delts",
+    "Hamstrings",
+    "Calves",
+    "Forearms"
+  ],
+  "routines": [
+    {
+      "id": "gym",
+      "name": "Gym PPL",
+      "short": "Gym",
+      "dates": null,
+      "splits": {
+        "Push": [
+          {
+            "id": "bench-press",
+            "name": "Bench Press",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 185,
+            "muscle": "Chest"
+          },
+          {
+            "id": "incline-db-press",
+            "name": "Incline DB Press",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 65,
+            "muscle": "Chest"
+          },
+          {
+            "id": "flat-db-press",
+            "name": "Flat DB Press",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 70,
+            "muscle": "Chest"
+          },
+          {
+            "id": "chest-flies",
+            "name": "Chest Flies",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 35,
+            "muscle": "Chest"
+          },
+          {
+            "id": "incline-chest-flies",
+            "name": "Incline Chest Flies",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 30,
+            "muscle": "Chest"
+          },
+          {
+            "id": "pec-deck",
+            "name": "Pec Deck Machine",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 115,
+            "muscle": "Chest"
+          },
+          {
+            "id": "cable-tricep-ext",
+            "name": "Cable Tricep Extensions",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 55,
+            "muscle": "Triceps"
+          },
+          {
+            "id": "incline-walk",
+            "name": "Incline Walk",
+            "type": "timed",
+            "sets": 1,
+            "reps": null,
+            "weight": null,
+            "muscle": null,
+            "detail": "20 min · 3.3 mph · 12.5%"
+          }
+        ],
+        "Pull": [
+          {
+            "id": "pull-up-warmup",
+            "name": "Pull-Up Warm-Up",
+            "type": "bw",
+            "sets": 3,
+            "reps": "10 goal / 6–8",
+            "weight": null,
+            "muscle": "Back"
+          },
+          {
+            "id": "barbell-rows",
+            "name": "Heavy Barbell Rows",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 155,
+            "muscle": "Back"
+          },
+          {
+            "id": "lat-pulldown",
+            "name": "Seated Lat Pulldown",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 130,
+            "muscle": "Back"
+          },
+          {
+            "id": "cable-rows",
+            "name": "Seated Cable Rows",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 120,
+            "muscle": "Back"
+          },
+          {
+            "id": "rear-delt-flies",
+            "name": "Rear Delt Flies on Pec Deck",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 85,
+            "muscle": "Rear Delts"
+          },
+          {
+            "id": "wide-bicep-curls",
+            "name": "Wide Bicep Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 25,
+            "muscle": "Biceps"
+          },
+          {
+            "id": "forearm-curls",
+            "name": "Forearm Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 20,
+            "muscle": "Forearms"
+          },
+          {
+            "id": "preacher-curls",
+            "name": "Preacher Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 55,
+            "muscle": "Biceps"
+          },
+          {
+            "id": "hammer-curls",
+            "name": "Hammer Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 30,
+            "muscle": "Biceps"
+          },
+          {
+            "id": "incline-walk",
+            "name": "Incline Walk",
+            "type": "timed",
+            "sets": 1,
+            "reps": null,
+            "weight": null,
+            "muscle": null,
+            "detail": "20 min · 3.3 mph · 12.5%"
+          }
+        ],
+        "Legs": [
+          {
+            "id": "back-squats",
+            "name": "Back Squats",
+            "type": "weight",
+            "sets": 5,
+            "reps": "5",
+            "weight": 225,
+            "muscle": "Quads"
+          },
+          {
+            "id": "quad-extensions",
+            "name": "Quad Extensions",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 130,
+            "muscle": "Quads"
+          },
+          {
+            "id": "hamstring-curls",
+            "name": "Hamstring Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 115,
+            "muscle": "Hamstrings"
+          },
+          {
+            "id": "calf-raises",
+            "name": "Calf Raises",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 140,
+            "muscle": "Calves"
+          },
+          {
+            "id": "incline-walk",
+            "name": "Incline Walk",
+            "type": "timed",
+            "sets": 1,
+            "reps": null,
+            "weight": null,
+            "muscle": null,
+            "detail": "20 min · 3.3 mph · 12.5%"
+          }
+        ]
+      }
+    },
+    {
+      "id": "home",
+      "name": "Home Pilot",
+      "short": "Home",
+      "dates": {
+        "start": "2026-12-21",
+        "end": "2027-01-03"
+      },
+      "splits": {
+        "Push": [
+          {
+            "id": "bench-press",
+            "name": "Barbell Bench Press",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 185,
+            "muscle": "Chest"
+          },
+          {
+            "id": "flat-db-press",
+            "name": "Flat DB Press",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 70,
+            "muscle": "Chest"
+          },
+          {
+            "id": "ohp-wedged-incline",
+            "name": "Barbell OHP / Wedged Incline",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 105,
+            "muscle": "Front/Side Delts"
+          },
+          {
+            "id": "ceiling-cable-fly",
+            "name": "Ceiling-Cable Fly",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 30,
+            "muscle": "Chest"
+          },
+          {
+            "id": "floor-cable-fly",
+            "name": "Floor-Cable Low-to-High Fly",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 25,
+            "muscle": "Chest"
+          },
+          {
+            "id": "db-lateral-raises",
+            "name": "DB Lateral Raises",
+            "type": "weight",
+            "sets": 3,
+            "reps": "12",
+            "weight": 20,
+            "muscle": "Front/Side Delts"
+          },
+          {
+            "id": "ceiling-cable-tricep-ext",
+            "name": "Ceiling-Cable Tricep Ext.",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 55,
+            "muscle": "Triceps"
+          }
+        ],
+        "Pull": [
+          {
+            "id": "pull-up-warmup",
+            "name": "Pull-Up Warm-Up",
+            "type": "bw",
+            "sets": 3,
+            "reps": "10 / 6–8",
+            "weight": null,
+            "muscle": "Back"
+          },
+          {
+            "id": "barbell-rows",
+            "name": "Heavy Barbell Rows",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 155,
+            "muscle": "Back"
+          },
+          {
+            "id": "lat-pulldown",
+            "name": "Seated Lat Pulldown",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 130,
+            "muscle": "Back"
+          },
+          {
+            "id": "cable-rows",
+            "name": "Seated Cable Rows",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 120,
+            "muscle": "Back"
+          },
+          {
+            "id": "ceiling-cable-rear-delt",
+            "name": "Ceiling-Cable Rear Delt Pulls",
+            "type": "weight",
+            "sets": 3,
+            "reps": "12",
+            "weight": 40,
+            "muscle": "Rear Delts"
+          },
+          {
+            "id": "wide-db-bicep-curls",
+            "name": "Wide DB Bicep Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 25,
+            "muscle": "Biceps"
+          },
+          {
+            "id": "db-forearm-curls",
+            "name": "DB Forearm Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 20,
+            "muscle": "Forearms"
+          },
+          {
+            "id": "db-hammer-curls",
+            "name": "DB / Floor-Cable Hammer Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 30,
+            "muscle": "Biceps"
+          }
+        ],
+        "Legs": [
+          {
+            "id": "back-squats",
+            "name": "Back Squats",
+            "type": "weight",
+            "sets": 5,
+            "reps": "5",
+            "weight": 225,
+            "muscle": "Quads"
+          },
+          {
+            "id": "rdls",
+            "name": "Barbell or DB RDLs",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 185,
+            "muscle": "Hamstrings"
+          },
+          {
+            "id": "bulgarian-split-squats",
+            "name": "DB Bulgarian Split Squats",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 45,
+            "muscle": "Quads"
+          },
+          {
+            "id": "standing-calf-raises",
+            "name": "Standing Calf Raises",
+            "type": "weight",
+            "sets": 3,
+            "reps": "12–15",
+            "weight": 135,
+            "muscle": "Calves"
+          }
+        ]
+      }
+    }
+  ]
+};
+
 // ---- exercises.js ----
-// Routine data: exercises, sets x reps and starting weights, exactly as listed in the spec.
+// Routine data, built from workouts.md (via the generated src/plan.js). Edit workouts.md, not this file.
 // type: 'weight' (has a -5/+5 weight control), 'bw' (bodyweight, no weight control),
 //       'timed' (single done check, no weight control).
 
+
 const SPLITS = ['Push', 'Pull', 'Legs'];
 
-const W = (id, name, sets, reps, weight) => ({ id, name, sets, reps, weight, type: 'weight' });
-const BW = (id, name, sets, reps) => ({ id, name, sets, reps, weight: null, type: 'bw' });
-const WALK = { id: 'incline-walk', name: 'Incline Walk', sets: 1, reps: null, weight: null, type: 'timed', detail: '20 min · 3.3 mph · 12.5%' };
+// Default routine first (the left side of the routine switch), then the dated one.
+const ROUTINE_IDS = PLAN.routines.map((r) => r.id);
+const DEFAULT_ROUTINE = PLAN.routines.find((r) => !r.dates).id;
 
-const ROUTINES = {
-  gym: {
-    id: 'gym',
-    name: 'Gym PPL',
-    short: 'Gym',
-    splits: {
-      Push: [
-        W('bench-press', 'Bench Press', 3, '8', 185),
-        W('incline-db-press', 'Incline DB Press', 3, '8', 65),
-        W('flat-db-press', 'Flat DB Press', 3, '8', 70),
-        W('chest-flies', 'Chest Flies', 3, '8', 35),
-        W('incline-chest-flies', 'Incline Chest Flies', 3, '8', 30),
-        W('pec-deck', 'Pec Deck Machine', 3, '8', 115),
-        W('cable-tricep-ext', 'Cable Tricep Extensions', 3, '8', 55),
-        WALK,
-      ],
-      Pull: [
-        BW('pull-up-warmup', 'Pull-Up Warm-Up', 3, '10 goal / 6–8'),
-        W('barbell-rows', 'Heavy Barbell Rows', 3, '8', 155),
-        W('lat-pulldown', 'Seated Lat Pulldown', 3, '8', 130),
-        W('cable-rows', 'Seated Cable Rows', 3, '8', 120),
-        W('rear-delt-flies', 'Rear Delt Flies on Pec Deck', 3, '8', 85),
-        W('wide-bicep-curls', 'Wide Bicep Curls', 3, null, 25),
-        W('forearm-curls', 'Forearm Curls', 3, null, 20),
-        W('preacher-curls', 'Preacher Curls', 3, null, 55),
-        W('hammer-curls', 'Hammer Curls', 3, null, 30),
-        WALK,
-      ],
-      Legs: [
-        W('back-squats', 'Back Squats', 5, '5', 225),
-        W('quad-extensions', 'Quad Extensions', 3, null, 130),
-        W('hamstring-curls', 'Hamstring Curls', 3, null, 115),
-        W('calf-raises', 'Calf Raises', 3, null, 140),
-        WALK,
-      ],
-    },
-  },
-  home: {
-    id: 'home',
-    name: 'Home Pilot',
-    short: 'Home',
-    window: 'Dec 21 – Jan 3',
-    splits: {
-      Push: [
-        W('bench-press', 'Barbell Bench Press', 3, '8', 185),
-        W('flat-db-press', 'Flat DB Press', 3, '8', 70),
-        W('ohp-wedged-incline', 'Barbell OHP / Wedged Incline', 3, '8', 105),
-        W('ceiling-cable-fly', 'Ceiling-Cable Fly', 3, '8', 30),
-        W('floor-cable-fly', 'Floor-Cable Low-to-High Fly', 3, '8', 25),
-        W('db-lateral-raises', 'DB Lateral Raises', 3, '12', 20),
-        W('ceiling-cable-tricep-ext', 'Ceiling-Cable Tricep Ext.', 3, '8', 55),
-      ],
-      Pull: [
-        BW('pull-up-warmup', 'Pull-Up Warm-Up', 3, '10 / 6–8'),
-        W('barbell-rows', 'Heavy Barbell Rows', 3, '8', 155),
-        W('lat-pulldown', 'Seated Lat Pulldown', 3, '8', 130),
-        W('cable-rows', 'Seated Cable Rows', 3, '8', 120),
-        W('ceiling-cable-rear-delt', 'Ceiling-Cable Rear Delt Pulls', 3, '12', 40),
-        W('wide-db-bicep-curls', 'Wide DB Bicep Curls', 3, null, 25),
-        W('db-forearm-curls', 'DB Forearm Curls', 3, null, 20),
-        W('db-hammer-curls', 'DB / Floor-Cable Hammer Curls', 3, null, 30),
-      ],
-      Legs: [
-        W('back-squats', 'Back Squats', 5, '5', 225),
-        W('rdls', 'Barbell or DB RDLs', 3, '8', 185),
-        W('bulgarian-split-squats', 'DB Bulgarian Split Squats', 3, '8', 45),
-        W('standing-calf-raises', 'Standing Calf Raises', 3, '12–15', 135),
-      ],
-    },
-  },
-};
+const ROUTINES = Object.fromEntries(PLAN.routines.map((r) => [r.id, {
+  id: r.id,
+  name: r.name,
+  short: r.short,
+  dates: r.dates,
+  splits: Object.fromEntries(SPLITS.map((s) => [s, r.splits[s].map((e) => ({
+    id: e.id, name: e.name, sets: e.sets, reps: e.reps, weight: e.weight, type: e.type, ...(e.detail ? { detail: e.detail } : {}),
+  }))])),
+}]));
 
 function exerciseList(routineId, split) {
   const r = ROUTINES[routineId];
@@ -96,13 +483,14 @@ function repsLabel(ex) {
 
 // ---- schedule.js ----
 // Date + schedule logic. All dates are 'YYYY-MM-DD' strings in America/New_York.
+// Training days, the rotation and each routine's dates come from workouts.md (src/plan.js).
+
 
 const TZ = 'America/New_York';
-const HOME_PILOT_START = '2026-12-21';
-const HOME_PILOT_END = '2027-01-03';
-
-// Mon Push, Tue Pull, Wed Legs, Thu Push, Fri Pull. Sat/Sun show the next Monday's split (Push).
-const DOW_SPLIT = ['Push', 'Push', 'Pull', 'Legs', 'Push', 'Pull', 'Push']; // index = getUTCDay(), 0 = Sunday
+const ROTATION = PLAN.rotation;                  // e.g. ['Push', 'Pull', 'Legs']
+const SCHED_TRAINING_DAYS = new Set(PLAN.settings.trainingDays); // getUTCDay() numbers, 0 = Sunday
+const SCHED_DEFAULT_ROUTINE = PLAN.routines.find((r) => !r.dates).id;
+const SCHED_DATED = PLAN.routines.filter((r) => r.dates);
 
 function nyToday(now = new Date()) {
   // en-CA formats as YYYY-MM-DD
@@ -128,9 +516,9 @@ function dayOfWeek(date) {
   return parseDate(date).getUTCDay();
 }
 
-function isWeekday(date) {
-  const d = dayOfWeek(date);
-  return d >= 1 && d <= 5;
+// A training day per workouts.md (Mon–Fri today). Other days are rest days.
+function isTrainingDay(date) {
+  return SCHED_TRAINING_DAYS.has(dayOfWeek(date));
 }
 
 function addDays(date, n) {
@@ -139,24 +527,35 @@ function addDays(date, n) {
   return toISO(d);
 }
 
-function splitForDate(date) {
-  return DOW_SPLIT[dayOfWeek(date)];
+// The split after `split` in the rotation (the first one when there is no previous workout).
+function nextInRotation(split) {
+  const i = ROTATION.indexOf(split);
+  return ROTATION[i < 0 ? 0 : (i + 1) % ROTATION.length];
 }
 
+// The next training day on or after `date`.
+function nextTrainingDay(date) {
+  let d = date;
+  for (let i = 0; i < 7 && !isTrainingDay(d); i++) d = addDays(d, 1);
+  return d;
+}
+
+// The routine whose dates cover `date`, else the default routine.
 function defaultRoutine(date) {
-  return date >= HOME_PILOT_START && date <= HOME_PILOT_END ? 'home' : 'gym';
+  const r = SCHED_DATED.find((x) => date >= x.dates.start && date <= x.dates.end);
+  return r ? r.id : SCHED_DEFAULT_ROUTINE;
 }
 
-// Streak = consecutive scheduled training days (Mon–Fri) with a completed session.
-// Weekends never break the streak (and weekend sessions don't add to it).
-// Today counts if done; if today is a weekday and not done yet, it doesn't break the streak.
+// Streak = consecutive training days with a completed session.
+// Rest days never break the streak (and rest-day sessions don't add to it).
+// Today counts if done; if today is a training day and not done yet, it doesn't break the streak.
 function computeStreak(sessionDates, today) {
   const done = new Set(sessionDates);
   let d = today;
-  if (isWeekday(d) && !done.has(d)) d = addDays(d, -1);
+  if (isTrainingDay(d) && !done.has(d)) d = addDays(d, -1);
   let streak = 0;
   for (let i = 0; i < 4000; i++) {
-    if (!isWeekday(d)) { d = addDays(d, -1); continue; }
+    if (!isTrainingDay(d)) { d = addDays(d, -1); continue; }
     if (!done.has(d)) break;
     streak++;
     d = addDays(d, -1);
@@ -197,7 +596,7 @@ function emptyState() {
     weights: {},   // 'routine:exerciseId' -> { w, at }   last logged weight
     days: {},      // 'date|routine|split' -> { startedAt, updatedAt, ex: { id: { sets: [bool], weight } } }
     sessions: [],  // completed sessions, see completeSession()
-    settings: { restSec: 90 },
+    settings: {},
   };
 }
 
@@ -282,6 +681,13 @@ function setWeight(state, date, routine, split, ex, w, now) {
   return clean;
 }
 
+// Starts the workout clock (the "Start workout" hold) without logging a set. Idempotent.
+function startDay(state, date, routine, split, now) {
+  const day = touch(state, date, routine, split, now);
+  if (!day.startedAt) day.startedAt = now;
+  return day.startedAt;
+}
+
 function setSet(state, date, routine, split, ex, index, value, now) {
   const sets = getSets(state, date, routine, split, ex);
   sets[index] = !!value;
@@ -342,6 +748,39 @@ function completeSession(state, date, routine, split, now) {
   state.sessions.push(session);
   state.sessions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return { session, isNew: true };
+}
+
+// ---------- rotation ----------
+// Finished sessions on or before `date`, oldest first (same-day order by finish time).
+function sessionsUpTo(state, date) {
+  return state.sessions.filter((x) => x.date <= date)
+    .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : String(a.completedAt || '').localeCompare(String(b.completedAt || ''))));
+}
+
+// Today's split: the last split finished today if there is one, else the one after the last finished workout.
+// It only suggests: any split can still be opened and done, and the next suggestion follows whatever was finished.
+function suggestedSplit(state, today) {
+  const done = sessionsUpTo(state, today);
+  const last = done[done.length - 1];
+  if (!last) return ROTATION[0];
+  return last.date === today ? last.split : nextInRotation(last.split);
+}
+
+// Upcoming training days after today with the split each would be, if every one is trained in order.
+function projectRotation(state, today, count) {
+  const out = [];
+  let split = suggestedSplit(state, today);
+  const todayDone = state.sessions.some((x) => x.date === today);
+  // The suggestion belongs to today when today is a training day or already has a workout; otherwise to the next training day.
+  if (isTrainingDay(today) || todayDone) split = nextInRotation(split);
+  let d = today;
+  for (let guard = 0; out.length < count && guard < count * 7; guard++) {
+    d = addDays(d, 1);
+    if (!isTrainingDay(d)) continue;
+    out.push({ date: d, split, routine: defaultRoutine(d) });
+    split = nextInRotation(split);
+  }
+  return out;
 }
 
 function stats(state, today) {
@@ -484,61 +923,23 @@ function undoApply(state, u) {
 }
 
 // ---- volume.js ----
-// Volume math: muscle-group mapping, tonnage, weekly filtering and the planned 5-day split.
+// Volume math: muscle-group mapping, tonnage, weekly filtering and the planned week.
 // Pure functions over the stored state (no DOM). Every module-level name starts with VOL/vol,
-// because the build concatenates all modules into one scope.
+// because the build concatenates all modules into one scope. Targets, muscle groups and each
+// exercise's muscle come from workouts.md (src/plan.js).
 
 
 
-const VOL_TARGET = 10;   // weekly hard sets per muscle group
-const VOL_HIGH = 16;     // above this the chip reads "High"
-const VOL_DEFAULT_REPS = 8; // used for tonnage when an exercise has no rep target (e.g. "3 sets")
-const VOL_WEEK_PLAN = { Push: 2, Pull: 2, Legs: 1 }; // 5-day week: Mon Push, Tue Pull, Wed Legs, Thu Push, Fri Pull
 
-const VOL_MUSCLES = [
-  'Chest', 'Back', 'Biceps', 'Quads', 'Triceps', 'Rear Delts', 'Front/Side Delts', 'Hamstrings', 'Calves', 'Forearms',
-];
 
-// Primary muscle group per exercise id, for both routines. null = cardio, never counted.
-const VOL_MUSCLE_OF = {
-  // Gym PPL · Push
-  'bench-press': 'Chest',
-  'incline-db-press': 'Chest',
-  'flat-db-press': 'Chest',
-  'chest-flies': 'Chest',
-  'incline-chest-flies': 'Chest',
-  'pec-deck': 'Chest',
-  'cable-tricep-ext': 'Triceps',
-  'incline-walk': null,
-  // Gym PPL · Pull
-  'pull-up-warmup': 'Back',
-  'barbell-rows': 'Back',
-  'lat-pulldown': 'Back',
-  'cable-rows': 'Back',
-  'rear-delt-flies': 'Rear Delts',
-  'wide-bicep-curls': 'Biceps',
-  'forearm-curls': 'Forearms',
-  'preacher-curls': 'Biceps',
-  'hammer-curls': 'Biceps',
-  // Gym PPL · Legs
-  'back-squats': 'Quads',
-  'quad-extensions': 'Quads',
-  'hamstring-curls': 'Hamstrings',
-  'calf-raises': 'Calves',
-  // Home Pilot (shared ids above keep the same muscle)
-  'ohp-wedged-incline': 'Front/Side Delts',
-  'ceiling-cable-fly': 'Chest',
-  'floor-cable-fly': 'Chest',
-  'db-lateral-raises': 'Front/Side Delts',
-  'ceiling-cable-tricep-ext': 'Triceps',
-  'ceiling-cable-rear-delt': 'Rear Delts',
-  'wide-db-bicep-curls': 'Biceps',
-  'db-forearm-curls': 'Forearms',
-  'db-hammer-curls': 'Biceps',
-  'rdls': 'Hamstrings',
-  'bulgarian-split-squats': 'Quads',
-  'standing-calf-raises': 'Calves',
-};
+const VOL_TARGET = PLAN.settings.target;            // weekly hard sets per muscle group
+const VOL_HIGH = PLAN.settings.high;                // above this the chip reads "High"
+const VOL_DEFAULT_REPS = PLAN.settings.defaultReps; // used for tonnage when an exercise has no rep target
+const VOL_MUSCLES = PLAN.muscles;
+
+// Primary muscle group per exercise id, across both routines. null = cardio, never counted.
+const VOL_MUSCLE_OF = {};
+for (const r of PLAN.routines) for (const s of SPLITS) for (const e of r.splits[s]) VOL_MUSCLE_OF[e.id] = e.muscle;
 
 function volMuscleOf(exId) {
   return Object.prototype.hasOwnProperty.call(VOL_MUSCLE_OF, exId) ? VOL_MUSCLE_OF[exId] : null;
@@ -626,17 +1027,44 @@ function volSummary(state, today, range = 'week') {
   return { range, start: r ? r.start : null, end: r ? r.end : null, lbs: Math.round(lbs), sets, sessions, muscles };
 }
 
-// Weekly sets per muscle group if the plan is run as written: 2 Push, 2 Pull, 1 Legs.
-function volPlanned(routineId) {
+// One planned split at the weights you use now (last logged per exercise, else the starting weight).
+// Every set counts at its rep target, so the plan is the full workout as written.
+function volPlanSplit(state, routine, split) {
   const muscles = volEmptyMuscles();
-  for (const split of SPLITS) {
-    const times = VOL_WEEK_PLAN[split] || 0;
-    for (const ex of exerciseList(routineId, split)) {
-      const m = volMuscleOf(ex.id);
-      if (m && ex.type !== 'timed') muscles[m] += ex.sets * times;
-    }
+  let lbs = 0, sets = 0;
+  for (const ex of exerciseList(routine, split)) {
+    const m = volMuscleOf(ex.id);
+    if (!m || ex.type === 'timed') continue;
+    muscles[m] += ex.sets;
+    sets += ex.sets;
+    if (ex.type !== 'weight') continue;
+    const last = state.weights && state.weights[`${routine}:${ex.id}`];
+    const w = last && typeof last.w === 'number' ? last.w : ex.weight || 0;
+    lbs += ex.sets * volRepsOf(ex) * w;
   }
-  return muscles;
+  return { lbs, sets, muscles };
+}
+
+// This Monday–Sunday as planned: workouts already finished this week, plus the rotation over the
+// remaining training days (today included when it has no workout yet). The weekly volume goal.
+function volPlannedWeek(state, today, todayRoutine) {
+  const { start, end } = volWeekRange(today);
+  const days = (state.sessions || []).filter((x) => x.date >= start && x.date <= today)
+    .map((x) => ({ date: x.date, split: x.split, routine: x.routine, done: true }));
+  if (isTrainingDay(today) && !days.some((d) => d.date === today)) {
+    days.push({ date: today, split: suggestedSplit(state, today), routine: todayRoutine, done: false });
+  }
+  for (const p of projectRotation(state, today, 7)) if (p.date <= end) days.push({ ...p, done: false });
+  days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const muscles = volEmptyMuscles();
+  let lbs = 0, sets = 0;
+  for (const d of days) {
+    if (!ROUTINES[d.routine]) continue;
+    const p = volPlanSplit(state, d.routine, d.split);
+    lbs += p.lbs; sets += p.sets;
+    for (const m of VOL_MUSCLES) muscles[m] += p.muscles[m];
+  }
+  return { start, end, days, lbs: Math.round(lbs), sets, muscles };
 }
 
 function volStatus(sets) {
@@ -645,27 +1073,14 @@ function volStatus(sets) {
   return { key: 'under', label: `Under ${VOL_TARGET}` };
 }
 
-// Completed logged sessions, newest first, with their sets and pounds.
-function volRecentSessions(state, limit = 10) {
-  const byKey = new Map(volLoggedDays(state).map((d) => [d.key, d]));
-  return [...(state.sessions || [])]
-    .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : String(b.completedAt || '').localeCompare(String(a.completedAt || ''))))
-    .slice(0, limit)
-    .map((s) => {
-      const d = byKey.get(s.id);
-      return { id: s.id, date: s.date, routine: s.routine, split: s.split, sets: d ? d.sets : 0, lbs: d ? Math.round(d.lbs) : 0, durationMin: s.durationMin ?? null };
-    });
-}
-
 function volFormatLbs(n) {
   return Math.round(n).toLocaleString('en-US');
 }
 
 // ---- volume-ui.js ----
-// Volume view: Workout | Volume switch, hero "work done" card, muscle-group bars, recent sessions.
-// Builds its own markup inside #volume so index.html and app.js only need a mount point and one call.
+// Volume view: hero "work done" card with the weekly goal, and muscle-group bars.
+// Builds its own markup inside #volume; app.js switches views and calls render() / refresh().
 // Module-level names start with vol/VOL (the build concatenates every module into one scope).
-
 
 
 
@@ -686,6 +1101,11 @@ const VOL_SKELETON = `
   <section class="vol-hero" aria-label="Totals">
     <div class="vol-hero-k">Total moved</div>
     <div class="vol-hero-v"><span class="vol-num" id="volLbs" data-value="0">0</span><span class="vol-unit">lbs</span></div>
+    <div class="vol-goal" id="volGoal">
+      <div class="vol-goal-text"><span class="stat-k">Weekly goal · planned week</span><span class="vol-goal-n" id="volGoalText">–</span></div>
+      <div class="vol-goal-track" aria-hidden="true"><div class="vol-goal-fill" id="volGoalFill"></div></div>
+      <p class="vol-goal-plan" id="volGoalPlan"></p>
+    </div>
     <div class="vol-hero-row">
       <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSets" data-value="0">0</span><span class="stat-k">Hard sets logged</span></div>
       <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessions" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
@@ -699,7 +1119,7 @@ const VOL_SKELETON = `
     <div class="seg vol-seg vol-seg-sm" role="tablist" aria-label="Muscle volume source" id="volModeSeg" data-pos="0">
       <span class="seg-thumb" aria-hidden="true"></span>
       <button class="seg-btn press" type="button" role="tab" data-mode="logged">Logged This Week</button>
-      <button class="seg-btn press" type="button" role="tab" data-mode="planned">Planned 5-Day Split</button>
+      <button class="seg-btn press" type="button" role="tab" data-mode="planned">Planned This Week</button>
     </div>
     <ul class="vol-bars" id="volBars">${VOL_MUSCLES.map((m) => `
       <li class="vbar" data-muscle="${volEsc(m)}">
@@ -709,22 +1129,14 @@ const VOL_SKELETON = `
     </ul>
     <p class="vol-note" id="volBarsNote"></p>
   </section>
-  <section class="vol-block" aria-labelledby="volRecentTitle">
-    <div class="vol-block-head">
-      <h2 class="vol-h2" id="volRecentTitle">Recent sessions</h2>
-      <span class="drawer-count" id="volRecentCount">0</span>
-    </div>
-    <div id="volRecent"></div>
-  </section>
   <p class="foot">Logged lifting only.</p>`;
 
 function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduceMotion }) {
   const root = document.getElementById('volume');
-  const nav = document.getElementById('viewNav');
-  if (!root || !nav) return null;
+  if (!root) return null;
   root.innerHTML = VOL_SKELETON;
   const q = (sel) => root.querySelector(sel);
-  const ui = { view: 'workout', range: 'week', mode: 'logged' };
+  const ui = { range: 'week', mode: 'logged', shown: false };
   const still = () => !!(reduceMotion && reduceMotion.matches);
 
   // Baseline for the "just hit 10" highlight: logged sets per muscle as of the last render (or mount).
@@ -751,6 +1163,8 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
     seg.dataset.pos = String(Math.max(0, btns.findIndex((b) => b.getAttribute(attr) === value)));
   }
 
+  const routineNow = () => (ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0]);
+
   function renderHero(state, today) {
     const s = volSummary(state, today, ui.range);
     q('#volRangeLabel').textContent = ui.range === 'week' ? `This week · ${volMonDay(s.start)} – ${volMonDay(s.end)}` : 'All time · every logged set';
@@ -758,12 +1172,31 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
     countTo(q('#volSets'), s.sets);
     countTo(q('#volSessions'), s.sessions);
     setSeg(q('#volRangeSeg'), 'data-range', ui.range);
+    renderGoal(state, today);
+  }
+
+  // Weekly goal: the pounds this week's plan adds up to (workouts done plus the rotation over the
+  // remaining training days, every set at its rep target and today's weights). Nothing to set.
+  function renderGoal(state, today) {
+    const box = q('#volGoal');
+    box.hidden = ui.range !== 'week';
+    if (box.hidden) return;
+    const plan = volPlannedWeek(state, today, routineNow());
+    const lbs = volSummary(state, today, 'week').lbs;
+    const goal = plan.lbs;
+    const hit = goal > 0 && lbs >= goal;
+    q('#volGoalText').textContent = !goal ? 'No lifting planned this week'
+      : hit ? `Goal hit · ${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs`
+      : `${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs · ${Math.round((lbs / goal) * 100)}%`;
+    q('#volGoalFill').style.transform = `scaleX(${goal ? Math.min(1, lbs / goal) : 0})`;
+    box.classList.toggle('is-hit', hit);
+    q('#volGoalPlan').textContent = plan.days.length ? plan.days.map((d) => d.split).join(' · ') : '';
   }
 
   function renderBars(state, today) {
-    const routine = ROUTINES[getRoutine()] ? getRoutine() : 'gym';
     const logged = volSummary(state, today, 'week').muscles;
-    const values = ui.mode === 'planned' ? volPlanned(routine) : logged;
+    const plan = ui.mode === 'planned' ? volPlannedWeek(state, today, routineNow()) : null;
+    const values = plan ? plan.muscles : logged;
     const scale = Math.max(VOL_HIGH + 4, ...VOL_MUSCLES.map((m) => values[m]));
     const targetPct = `${(VOL_TARGET / scale) * 100}%`;
     q('#volBars').dataset.mode = ui.mode;
@@ -788,73 +1221,183 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
     });
     if (ui.mode === 'logged') lastLogged = logged;
     const hit = VOL_MUSCLES.filter((m) => values[m] >= VOL_TARGET).length;
-    q('#volBarsNote').textContent = ui.mode === 'planned'
-      ? `${ROUTINES[routine].name} as written: ${VOL_WEEK_PLAN.Push} Push · ${VOL_WEEK_PLAN.Pull} Pull · ${VOL_WEEK_PLAN.Legs} Legs. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+. Walks excluded.`
+    q('#volBarsNote').textContent = plan
+      ? `This week as planned: ${plan.days.map((d) => d.split).join(' · ') || 'nothing'}. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+. Walks excluded.`
       : `Checked sets, Mon – Sun. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+ so far.`;
     setSeg(q('#volModeSeg'), 'data-mode', ui.mode);
-  }
-
-  function renderRecent(state, today) {
-    const rows = volRecentSessions(state, 8);
-    const box = q('#volRecent');
-    q('#volRecentCount').textContent = state.sessions.length;
-    if (rows.length) {
-      box.innerHTML = `<ul class="vol-list">${rows.map((r) => `
-        <li class="vrow"><span class="vrow-date">${volEsc(formatShort(r.date))}</span>
-          <span class="vrow-split">${volEsc(r.split)}<small>${volEsc(ROUTINES[r.routine] ? ROUTINES[r.routine].short : r.routine)}</small></span>
-          <span class="vrow-num">${r.sets} sets</span><span class="vrow-num vrow-lbs">${volFormatLbs(r.lbs)} lb</span></li>`).join('')}</ul>`;
-      return;
-    }
-    const anyLogged = volSummary(state, today, 'all').sets > 0;
-    box.innerHTML = `<div class="vol-empty">
-      <p class="vol-empty-t">${anyLogged ? 'No finished sessions yet' : 'Nothing logged yet'}</p>
-      <p class="vol-empty-s">${anyLogged ? 'Check off every set of a split and it lands here with its sets and pounds.' : 'Check off your first set on the Workout tab and this fills in:'}</p>
-      ${anyLogged ? '' : `<ul class="vol-empty-list">
-        <li><b>lbs</b>Pounds moved, set by set</li>
-        <li><b>${VOL_TARGET}</b>Each muscle group's march to ${VOL_TARGET} sets</li>
-        <li><b>✓</b>Every finished session, with its tonnage</li></ul>`}
-      <button class="chip press vol-empty-go" type="button" data-view="workout">Go to Workout</button>
-    </div>`;
   }
 
   function render() {
     const state = getState(), today = getToday();
     renderHero(state, today);
     renderBars(state, today);
-    renderRecent(state, today);
   }
 
-  function setView(v, fromUser = true) {
-    if (v !== 'workout' && v !== 'volume') return;
-    const changed = v !== ui.view;
-    ui.view = v;
-    document.body.dataset.view = v;
-    root.hidden = v !== 'volume';
-    nav.dataset.active = v;
-    nav.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
-    if (v === 'volume') render();
-    if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
-  }
-
-  nav.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-view]');
-    if (b) setView(b.dataset.view);
-  });
   root.addEventListener('click', (e) => {
     const r = e.target.closest('[data-range]');
     const m = e.target.closest('[data-mode]');
-    const v = e.target.closest('[data-view]');
     if (r && r.dataset.range !== ui.range) { ui.range = r.dataset.range; haptic(8); renderHero(getState(), getToday()); }
     else if (m && m.dataset.mode !== ui.mode) { ui.mode = m.dataset.mode; haptic(8); renderBars(getState(), getToday()); }
-    else if (v) setView(v.dataset.view);
   });
 
-  setView('workout', false);
-  return { setView, refresh: () => { if (ui.view === 'volume') render(); } };
+  return {
+    show(on) { ui.shown = on; if (on) render(); },
+    refresh() { if (ui.shown) render(); },
+  };
+}
+
+// ---- calendar-ui.js ----
+// Calendar view: a month grid marking each finished workout by split, today with the split the
+// rotation suggests, an optional projection of upcoming training days, and a details panel for the
+// tapped day (it replaces the old "Recent sessions" list). Builds its own markup inside #calendar.
+// Module-level names start with cal/CAL (the build concatenates every module into one scope).
+
+
+
+
+
+const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const CAL_DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const calEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const calPad = (n) => String(n).padStart(2, '0');
+
+const CAL_SKELETON = `
+  <div class="cal-head">
+    <div class="eyebrow" id="calToday">&nbsp;</div>
+    <h1 class="title">Calendar</h1>
+  </div>
+  <div class="cal-bar">
+    <button class="icon-btn press" type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button>
+    <h2 class="cal-month" id="calMonth" aria-live="polite">&nbsp;</h2>
+    <button class="icon-btn press" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+  </div>
+  <div class="cal-dow" aria-hidden="true">${CAL_DOW.map((d) => `<span>${d}</span>`).join('')}</div>
+  <div class="cal-grid" id="calGrid" role="grid" aria-label="Workouts by day"></div>
+  <button class="cal-toggle press" type="button" id="calProject" aria-pressed="false">
+    <span class="cal-toggle-box" aria-hidden="true"></span><span>Show upcoming</span><small>Where the rotation lands if you train every training day</small>
+  </button>
+  <section class="cal-detail" id="calDetail" aria-live="polite"></section>
+  <p class="foot">Tap a day for its workout.</p>`;
+
+function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, openWorkout = () => {} }) {
+  const root = document.getElementById('calendar');
+  if (!root) return null;
+  root.innerHTML = CAL_SKELETON;
+  const q = (sel) => root.querySelector(sel);
+  const ui = { shown: false, month: null, selected: null, project: false };
+
+  function sessionsByDate(state) {
+    const m = new Map();
+    for (const s of state.sessions) { if (!m.has(s.date)) m.set(s.date, []); m.get(s.date).push(s); }
+    for (const list of m.values()) list.sort((a, b) => String(a.completedAt || '').localeCompare(String(b.completedAt || '')));
+    return m;
+  }
+
+  function render() {
+    const state = getState(), today = getToday();
+    if (!ui.month) ui.month = today.slice(0, 7);
+    if (!ui.selected) ui.selected = today;
+    const byDate = sessionsByDate(state);
+    const projected = new Map(ui.project ? projectRotation(state, today, 70).map((p) => [p.date, p]) : []);
+    const next = suggestedSplit(state, today);
+    const doneToday = byDate.has(today);
+
+    q('#calToday').textContent = doneToday ? `Today · ${byDate.get(today).map((s) => s.split).join(' + ')} done`
+      : isTrainingDay(today) ? `Today · ${next} is next` : `Rest day · ${next} is next`;
+
+    const [y, mo] = ui.month.split('-').map(Number);
+    q('#calMonth').textContent = `${CAL_MONTHS[mo - 1]} ${y}`;
+    const first = `${ui.month}-01`;
+    const lead = (dayOfWeek(first) + 6) % 7; // Monday-first grid
+    const daysIn = new Date(Date.UTC(y, mo, 0)).getUTCDate();
+    let html = '';
+    for (let i = 0; i < lead; i++) html += '<span class="cal-day is-blank" aria-hidden="true"></span>';
+    for (let d = 1; d <= daysIn; d++) {
+      const date = `${ui.month}-${calPad(d)}`;
+      const done = byDate.get(date) || [];
+      const isToday = date === today;
+      const p = projected.get(date);
+      let label = '', cls = 'cal-day press';
+      if (done.length) { label = done[0].split + (done.length > 1 ? ` +${done.length - 1}` : ''); cls += ' is-done'; }
+      else if (isToday && isTrainingDay(today)) { label = next; cls += ' is-next'; }
+      else if (p) { label = p.split; cls += ' is-planned'; }
+      if (!isTrainingDay(date)) cls += ' is-rest';
+      if (isToday) cls += ' is-today';
+      if (date === ui.selected) cls += ' is-selected';
+      const aria = `${formatFull(date)}${done.length ? `, ${done.map((s) => s.split).join(' and ')} done` : isToday && isTrainingDay(today) ? `, ${next} next` : p ? `, ${p.split} planned` : ''}`;
+      html += `<button class="${cls}" type="button" data-date="${date}" aria-label="${calEsc(aria)}" aria-pressed="${date === ui.selected}">
+        <span class="cal-n">${d}</span><span class="cal-split">${calEsc(label)}</span></button>`;
+    }
+    q('#calGrid').innerHTML = html;
+    q('#calProject').setAttribute('aria-pressed', String(ui.project));
+    renderDetail(state, today, byDate, projected, next);
+  }
+
+  function exLine(r) {
+    if (r.type === 'timed') return r.setsDone ? 'Done' : 'Skipped';
+    const sets = `${r.setsDone}/${r.setsTotal} sets`;
+    return r.weight === null || r.weight === undefined ? sets : `${sets} · ${r.weight} lb`;
+  }
+
+  function renderDetail(state, today, byDate, projected, next) {
+    const date = ui.selected;
+    const done = byDate.get(date) || [];
+    const head = `<div class="cal-d-date">${calEsc(formatFull(date))}${date === today ? ' · Today' : ''}</div>`;
+    let body = '';
+    if (done.length) {
+      const loads = new Map(volLoggedDays(state).map((d) => [d.key, d]));
+      body = done.map((s) => {
+        const load = loads.get(s.id) || { sets: 0, lbs: 0 };
+        const routine = ROUTINES[s.routine] ? ROUTINES[s.routine].name : s.routine;
+        const rows = (s.exercises || []).map((r) => `<li><span class="cal-ex">${calEsc(r.name)}</span><span class="cal-ex-v">${calEsc(exLine(r))}</span></li>`).join('');
+        return `<article class="cal-session">
+          <h3 class="cal-d-title">${calEsc(s.split)} <small>${calEsc(routine)}</small></h3>
+          <div class="cal-stats">
+            <div><span class="cal-stat-v">${s.durationMin ?? '–'}${s.durationMin != null ? 'm' : ''}</span><span class="stat-k">Duration</span></div>
+            <div><span class="cal-stat-v">${load.sets}</span><span class="stat-k">Sets</span></div>
+            <div><span class="cal-stat-v">${volFormatLbs(load.lbs)}</span><span class="stat-k">Lbs moved</span></div>
+          </div>
+          <ul class="cal-exlist">${rows}</ul></article>`;
+      }).join('');
+    } else if (date === today) {
+      const routineId = ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0];
+      const started = getDay(state, today, routineId, next);
+      const pr = started && started.startedAt ? progress(state, today, routineId, next) : null;
+      body = `<h3 class="cal-d-title">${calEsc(next)} <small>${isTrainingDay(today) ? 'next in the rotation' : 'next, on your next training day'}</small></h3>
+        <p class="cal-d-note">${pr ? `In progress · ${pr.done} of ${pr.total} sets.` : `${exerciseList(routineId, next).length} exercises. Any split can still be opened.`}</p>
+        <button class="chip press cal-go" type="button" data-go="${calEsc(next)}">Open ${calEsc(next)}</button>`;
+    } else if (projected.has(date)) {
+      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)} <small>planned</small></h3><p class="cal-d-note">If every training day before it is trained in order.</p>`;
+    } else if (date > today) {
+      body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day. Turn on Show upcoming to see its split.' : 'Rest day.'}</p>`;
+    } else {
+      body = `<p class="cal-d-note">${isTrainingDay(date) ? 'No workout logged.' : 'Rest day.'}</p>`;
+    }
+    q('#calDetail').innerHTML = head + body;
+  }
+
+  root.addEventListener('click', (e) => {
+    const day = e.target.closest('[data-date]');
+    const go = e.target.closest('[data-go]');
+    if (day) { ui.selected = day.dataset.date; haptic(6); render(); }
+    else if (go) { haptic(8); openWorkout(go.dataset.go); }
+    else if (e.target.closest('#calPrev') || e.target.closest('#calNext')) {
+      const [y, m] = ui.month.split('-').map(Number);
+      const d = new Date(Date.UTC(y, m - 1 + (e.target.closest('#calPrev') ? -1 : 1), 1));
+      ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
+      haptic(6); render();
+    } else if (e.target.closest('#calProject')) { ui.project = !ui.project; haptic(8); render(); }
+  });
+
+  return {
+    show(on) { ui.shown = on; if (on) { ui.month = getToday().slice(0, 7); ui.selected = getToday(); render(); } },
+    refresh() { if (ui.shown) render(); },
+  };
 }
 
 // ---- app.js ----
 // PPL Tracker UI. Local-first: everything lives in localStorage; no network calls.
+
 
 
 
@@ -878,7 +1421,7 @@ function startApp() {
   const params = new URLSearchParams(location.search);
   const dateOverride = isISODate(params.get('date')) ? params.get('date') : null;
   let today = dateOverride || nyToday();
-  const view = { routine: 'gym', split: 'Push', open: new Map() }; // open: exId -> bool (manual expand/collapse)
+  const view = { routine: DEFAULT_ROUTINE, split: 'Push', open: new Map() }; // open: exId -> bool (manual expand/collapse)
 
   function routineFor(date) {
     const o = state.settings.routineOverride;
@@ -886,7 +1429,7 @@ function startApp() {
   }
   function resetView() {
     view.routine = routineFor(today);
-    view.split = splitForDate(today);
+    view.split = suggestedSplit(state, today); // next in the rotation; any split can still be opened
     view.open = new Map();
   }
   resetView();
@@ -923,7 +1466,6 @@ function startApp() {
   const list = () => exerciseList(view.routine, view.split);
   const exById = (id) => list().find((e) => e.id === id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`;
   const scrollBehavior = () => (reduceMotion.matches ? 'auto' : 'smooth');
   function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
@@ -950,26 +1492,32 @@ function startApp() {
 
   // ---------- rendering ----------
   function renderHeader() {
-    const sched = splitForDate(today);
-    const weekend = !isWeekday(today);
+    const sched = suggestedSplit(state, today);
+    const weekend = !isTrainingDay(today);
     $('dateLabel').textContent = formatLong(today) + (dateOverride ? ' · test date' : '');
     $('title').textContent = view.split;
-    $('titleSub').textContent = ROUTINES[view.routine].name;
     const note = $('dayNote');
-    if (weekend) { note.hidden = false; note.textContent = `Rest day. Next up: ${sched} on Monday. Any split can be opened.`; }
+    if (weekend) { note.hidden = false; note.textContent = `Rest day. Next up: ${sched}. Any split can be opened.`; }
     else note.hidden = true;
 
     const seg = $('routineSeg');
-    seg.dataset.active = view.routine;
+    seg.dataset.pos = String(Math.max(0, ROUTINE_IDS.indexOf(view.routine)));
     seg.querySelectorAll('[data-routine]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.routine === view.routine)));
 
+    renderTabs();
+    renderStats(false);
+  }
+
+  // Split tabs: the selected one, and the Today (or Next, on a rest day) tag on the rotation's suggestion.
+  function renderTabs() {
+    const sched = suggestedSplit(state, today);
+    const weekend = !isTrainingDay(today);
     const tabs = $('splitTabs');
     tabs.querySelectorAll('[data-split]').forEach((b) => {
       b.setAttribute('aria-selected', String(b.dataset.split === view.split));
       b.querySelector('.tab-tag').textContent = b.dataset.split === sched ? (weekend ? 'Next' : 'Today') : '';
     });
     tabs.querySelector('.tab-ink').style.transform = `translateX(${SPLITS.indexOf(view.split) * 100}%)`;
-    renderStats(false);
   }
 
   let lastStats = { count: -1, streak: -1 };
@@ -984,6 +1532,7 @@ function startApp() {
     renderElapsed();
   }
 
+  const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`;
   function renderElapsed() {
     const session = findSession(state, today, view.routine, view.split);
     const day = getDay(state, today, view.routine, view.split);
@@ -1069,13 +1618,22 @@ function startApp() {
     }
   }
 
+  // Before the first hold of the day, the red button starts the workout clock instead of logging a set.
+  function notStarted() {
+    const day = getDay(state, today, view.routine, view.split);
+    return !(day && day.startedAt) && !findSession(state, today, view.routine, view.split);
+  }
+
   function renderCTA(target = nextTarget()) {
     const dock = $('dock'), cta = $('cta');
     const session = findSession(state, today, view.routine, view.split);
     if (target) {
       cta.classList.remove('alt');
       const w = getWeight(state, today, view.routine, view.split, target.ex);
-      if (target.ex.type === 'timed') {
+      if (notStarted()) {
+        $('ctaK').textContent = 'Start workout';
+        $('ctaV').textContent = `${view.split} · first up ${target.ex.name}`;
+      } else if (target.ex.type === 'timed') {
         $('ctaK').textContent = 'Mark done';
         $('ctaV').textContent = `${target.ex.name} · ${target.ex.detail}`;
       } else {
@@ -1125,17 +1683,16 @@ function startApp() {
     if (!value) return;
     const { done, total } = progress(state, today, view.routine, view.split);
     if (done === total) {
-      stopRest(true);
       const { session, isNew } = completeSession(state, today, view.routine, view.split, nowISO());
       persist();
       renderProgress();
       renderCTA();
       renderStats(true);
+      renderTabs();
       clearTimeout(completeTimer);
       if (isNew) completeTimer = setTimeout(() => { if (findSession(state, today, view.routine, view.split) === session) showComplete(session); }, reduceMotion.matches ? 0 : 450);
       return;
     }
-    if (ex.type !== 'timed') startRest();
     // Move focus to the next set; when an exercise finishes, glide to the next one.
     const target = nextTarget();
     if (!target) return;
@@ -1168,57 +1725,6 @@ function startApp() {
     renderCTA();
     return w;
   }
-
-  // ---------- rest timer ----------
-  const rest = { endsAt: 0, total: 0, timer: 0, hideTimer: 0 };
-  function startRest(seconds = state.settings.restSec || 90) {
-    clearTimeout(rest.hideTimer);
-    rest.total = seconds * 1000;
-    rest.endsAt = Date.now() + rest.total;
-    const el = $('rest');
-    el.hidden = false;
-    el.classList.remove('is-go');
-    retrigger(el, 'rest');
-    clearInterval(rest.timer);
-    rest.timer = setInterval(tickRest, 200);
-    tickRest();
-  }
-  function tickRest() {
-    if (!rest.endsAt) return;
-    const left = rest.endsAt - Date.now();
-    const target = nextTarget();
-    const nextTxt = !target ? '' : target.ex.type === 'timed' ? `Next · ${target.ex.name}` : target.i > 0 ? `Next · set ${target.i + 1} of ${target.total}` : `Next · ${target.ex.name}`;
-    if (left <= 0) {
-      clearInterval(rest.timer);
-      rest.endsAt = 0;
-      $('restTime').textContent = '0:00';
-      $('restLabel').textContent = target ? `Go · ${target.ex.type === 'timed' ? target.ex.name : `set ${target.i + 1}, ${target.ex.name}`}` : 'Go';
-      $('restFill').style.transform = 'scaleX(0)';
-      const el = $('rest');
-      el.classList.add('is-go');
-      haptic([90, 70, 90]);
-      rest.hideTimer = setTimeout(() => { el.hidden = true; el.classList.remove('is-go'); }, 5000);
-      return;
-    }
-    $('restTime').textContent = fmtClock(Math.ceil(left / 1000));
-    $('restLabel').textContent = nextTxt || 'Rest';
-    $('restFill').style.transform = `scaleX(${Math.max(0, left / rest.total)})`;
-  }
-  function stopRest(silent) {
-    clearInterval(rest.timer);
-    clearTimeout(rest.hideTimer);
-    rest.endsAt = 0;
-    $('rest').hidden = true;
-    if (!silent) haptic(6);
-  }
-  $('restSkip').addEventListener('click', () => stopRest(false));
-  $('restAdd').addEventListener('click', () => {
-    haptic(8);
-    if (!rest.endsAt) { startRest(30); return; }
-    rest.endsAt += 30000;
-    rest.total += 30000;
-    tickRest();
-  });
 
   // ---------- completion ----------
   let lastFocus = null;
@@ -1322,7 +1828,6 @@ function startApp() {
     const m = $('menu');
     m.classList.remove('closing');
     m.hidden = false;
-    m.querySelectorAll('[data-rest]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.rest) === state.settings.restSec)));
     haptic(8);
   }
   function closeMenu() {
@@ -1337,14 +1842,6 @@ function startApp() {
     if (e.target.closest('[data-close]')) closeMenu();
     else if (e.target.closest('[data-share]')) setTimeout(closeMenu, 50);
   });
-  $('restOpts').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-rest]');
-    if (!b) return;
-    state.settings.restSec = Number(b.dataset.rest);
-    persist();
-    haptic(8);
-    $('restOpts').querySelectorAll('[data-rest]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  });
   $('exportBtn').addEventListener('click', () => { closeMenu(); exportBackup(); });
   $('importBtn').addEventListener('click', () => { $('importFile').value = ''; $('importFile').click(); });
   $('importFile').addEventListener('change', (e) => { closeMenu(); const f = e.target.files && e.target.files[0]; if (f) importBackup(f); });
@@ -1355,7 +1852,6 @@ function startApp() {
     undoStacks.delete(undoCtx());
     persist();
     closeMenu();
-    stopRest(true);
     view.open = new Map();
     renderList();
     renderElapsed();
@@ -1375,7 +1871,6 @@ function startApp() {
     state.settings.routineOverride = { date: today, routine: view.routine };
     persist();
     view.open = new Map();
-    stopRest(true);
     renderAll();
   });
 
@@ -1385,14 +1880,13 @@ function startApp() {
     haptic(8);
     view.split = b.dataset.split;
     view.open = new Map();
-    stopRest(true);
     renderAll();
   });
 
   // ---------- red button: hold to confirm ----------
-  // The button only acts after a ~1 s press-and-hold (touch, mouse, or Space/Enter held down).
+  // The button only acts after a 0.7 s press-and-hold (touch, mouse, or Space/Enter held down).
   // A crimson fill sweeps across while held; letting go early springs it back and shows a hint.
-  const HOLD_MS = 1000;
+  const HOLD_MS = 700;
   const cta = $('cta'), ctaFill = $('ctaFill');
   const holdCta = { active: false, src: null, pointerId: null, t0: 0, anim: null, timer: 0, done: false, token: 0, hintTimer: 0 };
   const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -1459,11 +1953,18 @@ function startApp() {
     holdCta.anim = ctaFill.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(0)' }],
       { duration: reduceMotion.matches ? 1 : 520, easing: cssVar('--spring-soft') || 'ease-out', fill: 'forwards' });
     holdCta.anim.finished.then(() => { if (holdCta.token === token) cta.classList.remove('holding'); }, () => {});
-    showHint();
+    showHint(notStarted() ? 'Hold to start' : undefined);
   }
 
   function ctaConfirm() {
     const t = nextTarget();
+    if (t && notStarted()) {
+      startDay(state, today, view.routine, view.split, nowISO());
+      persist();
+      renderElapsed();
+      renderCTA();
+      return;
+    }
     if (t) {
       const begin = undoBegin(state, today, view.routine, view.split, t.ex.id, t.i);
       toggleSet(t.ex, t.i, true);
@@ -1527,12 +2028,12 @@ function startApp() {
     clearTimeout(completeTimer);
     const ok = undoApply(state, u);
     persist();
-    stopRest(true);
     if (!$('complete').hidden) hideCompleteSilently();
     const ex = exById(u.exId);
     syncCards();
     renderProgress();
     renderStats(true);
+    renderTabs();
     renderElapsed();
     if (vol) vol.refresh();
     haptic(10);
@@ -1595,13 +2096,11 @@ function startApp() {
     e.target.value = getWeight(state, today, view.routine, view.split, ex);
   });
 
-  // keep the elapsed clock and rest timer honest after the phone sleeps; roll over at midnight
+  // keep the elapsed clock honest after the phone sleeps; roll over at midnight
   setInterval(renderElapsed, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (!dateOverride && nyToday() !== today) { today = nyToday(); undoStacks.clear(); resetView(); stopRest(true); renderAll(); return; }
-    if (document.visibilityState !== 'visible') holdRelease();
-    tickRest();
+    if (!dateOverride && nyToday() !== today) { today = nyToday(); undoStacks.clear(); resetView(); renderAll(); return; }
     renderElapsed();
   });
 
@@ -1612,9 +2111,40 @@ function startApp() {
 
 
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);
-  let vol = null;
+  // Routine switch labels come from workouts.md (default routine on the left).
+  $('routineSeg').querySelectorAll('[data-routine]').forEach((b, i) => {
+    const r = ROUTINES[ROUTINE_IDS[i]];
+    if (r) { b.dataset.routine = r.id; b.textContent = r.name; }
+  });
+
+  let vol = null, cal = null;
   renderAll();
   vol = mountVolume({ getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic, reduceMotion });
+  cal = mountCalendar({
+    getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic,
+    openWorkout: (split) => { view.split = split; view.open = new Map(); setView('workout'); renderAll(); },
+  });
+
+  // ---------- views: Workout | Volume | Calendar ----------
+  const VIEWS = ['workout', 'volume', 'calendar'];
+  let currentView = 'workout';
+  function setView(v, fromUser = true) {
+    if (!VIEWS.includes(v)) return;
+    const changed = v !== currentView;
+    currentView = v;
+    document.body.dataset.view = v;
+    const nav = $('viewNav');
+    nav.dataset.active = v;
+    nav.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('volume').hidden = v !== 'volume';
+    $('calendar').hidden = v !== 'calendar';
+    if (vol) vol.show(v === 'volume');
+    if (cal) cal.show(v === 'calendar');
+    if (v === 'workout' && changed) renderAll();
+    if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
+  }
+  $('viewNav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+  setView('workout', false);
 
   // test hook (read-only snapshot)
   window.__ppl = { get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, get undoDepth() { const st = undoStacks.get(undoCtx()); return st ? st.length : 0; }, HOLD_MS, emptyState, setCount };
