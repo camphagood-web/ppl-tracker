@@ -4,31 +4,36 @@
 // Module-level names start with cal/CAL (the build concatenates every module into one scope).
 import { ROUTINES, exerciseList } from './exercises.js';
 import { isTrainingDay, addDays, dayOfWeek, formatFull } from './schedule.js';
-import { suggestedSplit, projectRotation, getDay, progress } from './store.js';
+import { suggestedSplit, projectRotation, getDay, progress, weightsLabel } from './store.js';
 import { volLoggedDays, volFormatLbs } from './volume.js';
 
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const CAL_DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const CAL_DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const calEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calPad = (n) => String(n).padStart(2, '0');
 
 const CAL_SKELETON = `
-  <div class="cal-head">
-    <div class="eyebrow" id="calToday">&nbsp;</div>
-    <h1 class="title">Calendar</h1>
+  <div class="cal-head top top-row">
+    <div class="top-text">
+      <div class="eyebrow" id="calToday">&nbsp;</div>
+      <h1 class="title">Calendar</h1>
+    </div>
+    <button class="icon-btn press" type="button" data-menu aria-label="Menu: share, export, import, sync" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
   </div>
   <div class="cal-bar">
     <button class="icon-btn press" type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button>
     <h2 class="cal-month" id="calMonth" aria-live="polite">&nbsp;</h2>
-    <button class="icon-btn press" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+    <div class="cal-bar-end">
+      <button class="icon-btn press cal-go-today" type="button" id="calGoToday" aria-label="Back to today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><text x="12" y="17.6" text-anchor="middle" id="calGoTodayN">1</text></svg></button>
+      <button class="icon-btn press" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+    </div>
   </div>
   <div class="cal-dow" aria-hidden="true">${CAL_DOW.map((d) => `<span>${d}</span>`).join('')}</div>
   <div class="cal-grid" id="calGrid" role="grid" aria-label="Workouts by day"></div>
-  <button class="cal-toggle press" type="button" id="calProject" aria-pressed="false">
-    <span class="cal-toggle-box" aria-hidden="true"></span><span>Show upcoming</span><small>Where the rotation lands if you train every training day</small>
+  <button class="cal-toggle" type="button" id="calProject" aria-pressed="false">
+    <span>Show upcoming</span><span class="cal-switch" aria-hidden="true"><i></i></span>
   </button>
-  <section class="cal-detail" id="calDetail" aria-live="polite"></section>
-  <p class="foot">Tap a day for its workout.</p>`;
+  <section class="cal-detail" id="calDetail" aria-live="polite"></section>`;
 
 export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, openWorkout = () => {} }) {
   const root = document.getElementById('calendar');
@@ -59,7 +64,7 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
     const [y, mo] = ui.month.split('-').map(Number);
     q('#calMonth').textContent = `${CAL_MONTHS[mo - 1]} ${y}`;
     const first = `${ui.month}-01`;
-    const lead = (dayOfWeek(first) + 6) % 7; // Monday-first grid
+    const lead = dayOfWeek(first); // Sunday-first grid
     const daysIn = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     let html = '';
     for (let i = 0; i < lead; i++) html += '<span class="cal-day is-blank" aria-hidden="true"></span>';
@@ -81,13 +86,16 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
     }
     q('#calGrid').innerHTML = html;
     q('#calProject').setAttribute('aria-pressed', String(ui.project));
+    // Back to today: shows today's date; faded when the calendar is already on today
+    q('#calGoTodayN').textContent = String(Number(today.slice(8)));
+    q('#calGoToday').classList.toggle('is-here', ui.month === today.slice(0, 7) && ui.selected === today);
     renderDetail(state, today, byDate, projected, next);
   }
 
   function exLine(r) {
     if (r.type === 'timed') return r.setsDone ? 'Done' : 'Skipped';
     const sets = `${r.setsDone}/${r.setsTotal} sets`;
-    return r.weight === null || r.weight === undefined ? sets : `${sets} · ${r.weight} lb`;
+    return r.weight === null || r.weight === undefined ? sets : `${sets} · ${weightsLabel(r.setWeights, r.weight)}`;
   }
 
   function renderDetail(state, today, byDate, projected, next) {
@@ -99,10 +107,9 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
       const loads = new Map(volLoggedDays(state).map((d) => [d.key, d]));
       body = done.map((s) => {
         const load = loads.get(s.id) || { sets: 0, lbs: 0 };
-        const routine = ROUTINES[s.routine] ? ROUTINES[s.routine].name : s.routine;
         const rows = (s.exercises || []).map((r) => `<li><span class="cal-ex">${calEsc(r.name)}</span><span class="cal-ex-v">${calEsc(exLine(r))}</span></li>`).join('');
         return `<article class="cal-session">
-          <h3 class="cal-d-title">${calEsc(s.split)} <small>${calEsc(routine)}</small></h3>
+          <h3 class="cal-d-title">${calEsc(s.split)}</h3>
           <div class="cal-stats">
             <div><span class="cal-stat-v">${s.durationMin ?? '–'}${s.durationMin != null ? 'm' : ''}</span><span class="stat-k">Duration</span></div>
             <div><span class="cal-stat-v">${load.sets}</span><span class="stat-k">Sets</span></div>
@@ -114,11 +121,10 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
       const routineId = ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0];
       const started = getDay(state, today, routineId, next);
       const pr = started && started.startedAt ? progress(state, today, routineId, next) : null;
-      body = `<h3 class="cal-d-title">${calEsc(next)} <small>${isTrainingDay(today) ? 'next in the rotation' : 'next, on your next training day'}</small></h3>
-        <p class="cal-d-note">${pr ? `In progress · ${pr.done} of ${pr.total} sets.` : `${exerciseList(routineId, next).length} exercises. Any split can still be opened.`}</p>
-        <button class="chip press cal-go" type="button" data-go="${calEsc(next)}">Open ${calEsc(next)}</button>`;
+      body = `<h3 class="cal-d-title">${calEsc(next)}</h3>
+        <button class="cta press cal-go" type="button" data-go="${calEsc(next)}"><span class="cta-k">Open ${calEsc(next)}</span><span class="cta-v">${pr ? 'Continue workout' : `first up ${calEsc((exerciseList(routineId, next)[0] || {}).name || next)}`}</span></button>`;
     } else if (projected.has(date)) {
-      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)} <small>planned</small></h3><p class="cal-d-note">If every training day before it is trained in order.</p>`;
+      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)}</h3>`;
     } else if (date > today) {
       body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day. Turn on Show upcoming to see its split.' : 'Rest day.'}</p>`;
     } else {
@@ -137,6 +143,8 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
       const d = new Date(Date.UTC(y, m - 1 + (e.target.closest('#calPrev') ? -1 : 1), 1));
       ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
       haptic(6); render();
+    } else if (e.target.closest('#calGoToday')) {
+      const t = getToday(); ui.month = t.slice(0, 7); ui.selected = t; haptic(8); render();
     } else if (e.target.closest('#calProject')) { ui.project = !ui.project; haptic(8); render(); }
   });
 

@@ -1,6 +1,6 @@
 # PPL Tracker: instructions for agents
 
-A private single-user Push/Pull/Legs workout tracker for iPhone Safari. It's a pure client-side static app, local-first (`localStorage` key `ppl.v1`), and works offline. No server, accounts or network calls. Live at https://camphagood-web.github.io/ppl-tracker/.
+A private single-user Push/Pull/Legs workout tracker for iPhone Safari. It's a client-side static app, local-first (`localStorage` key `ppl.v1`), and works offline. The hosted site can also sync to Camp's Cloud Firestore (see "Cloud sync and reading history"). Live at https://camphagood-web.github.io/ppl-tracker/.
 
 ## Changing the workout: edit `workouts.md` only
 
@@ -33,13 +33,20 @@ If `npm test` fails on "the committed src/plan.js matches it", you forgot `npm r
 ## How the app reads the plan
 - **Rotation:** today's split is the one after the last workout finished (Push → Pull → Legs → Push…). Skipped days don't advance it. Any split can still be opened and done, including the same one twice; the next suggestion follows what was actually finished.
 - **Training days** (Mon–Fri) drive the streak, the calendar projection and the weekly goal. Rest days never break the streak.
-- **Weekly volume goal** (Volume tab, This Week): this Mon–Sun as planned. That's the workouts finished so far plus the rotation over the remaining training days, every set at its rep target, at the current weight of each exercise. Bodyweight and timed work count 0 lbs. It is not editable.
+- **Weekly volume goal** (Volume tab, This Week): this Sunday–Saturday week as planned (the same week the Calendar rows show). That's the workouts finished so far plus the rotation over the remaining training days, every set at its rep target, at the current weight of each exercise. Bodyweight and timed work count 0 lbs. It is not editable.
 - **Calendar tab:** finished workouts by split, today's suggested split, tap a day for its details, and an optional "Show upcoming" projection (off by default).
+
+## Cloud sync and reading history
+- Firebase project `ppl-tracker-b44ba`, free Spark plan. Camp signs in with Google from Menu → Sync. Everything is saved on the phone first; `src/sync.js` copies it to Firestore and merges changes from other devices (latest change wins, same as Import backup). Logging offline works and syncs later.
+- Firestore layout under `users/{uid}`: `days/{date|routine|split}`, `sessions/{date|routine|split}`, `meta/weights`, `meta/settings`. Same shapes as the app's state and backups (`src/store.js`). Sessions hold each exercise's `setWeights` (the weight of each checked set).
+- Security rules are in `firestore.rules`, locked to Camp's uid. Changing them means pasting the file into Firebase console → Databases & Storage → Firestore → Rules → Publish.
+- **To read Camp's history** (to suggest weights, review volume, etc.): `node scripts/history.mjs --key <path to the grokbot-reader JSON key> --out history.json`. The key is read-only (Cloud Datastore Viewer). Never commit, print or paste the key, and don't commit `history.json`. Agents cannot write to Firestore; workout changes still go through `workouts.md`.
+- Firebase is bundled from `scripts/firebase-entry.js` by esbuild into `site/firebase.js`, loaded only by the hosted site. The single file and the artifact prototype have no Firebase and no sync. Never add Analytics.
 
 ## Layout
 - `workouts.md`: the workout (source of truth). `test/fixtures/workouts.md`: a frozen copy that tests and e2e build from. Leave it alone when changing the workout.
 - `scripts/plan.mjs`: parses and checks `workouts.md`, writes `src/plan.js`.
-- `src/`: `plan.js` (generated), `exercises.js` (routines from the plan), `schedule.js` (NY dates, training days, rotation helpers, Home Pilot window, streak), `store.js` (state, persistence, rotation suggestion, summary, backup merge), `volume.js` (muscle map, tonnage, planned week), `volume-ui.js` + `volume.css` (Volume view), `calendar-ui.js` + `calendar.css` (Calendar view), `app.js` (UI, view switching), `app.css`, `index.html`, `icons/`.
+- `src/`: `plan.js` (generated), `exercises.js` (routines from the plan), `schedule.js` (NY dates, training days, rotation helpers, Home Pilot window, streak), `store.js` (state, persistence, rotation suggestion, summary, backup merge), `volume.js` (muscle map, tonnage, planned week), `volume-ui.js` + `volume.css` (Volume view), `calendar-ui.js` + `calendar.css` (Calendar view), `sync.js` (Firestore sync), `app.js` (UI, view switching), `app.css`, `index.html`, `icons/`.
 - `scripts/build.mjs` concatenates the modules into one classic script and writes `site/` and `dist-single/ppl-tracker.html` (both committed). `--plan FILE --out DIR` builds another plan into another folder (used for `.e2e/`, gitignored).
 - `scripts/build-artifact.mjs` makes `dist-artifact/index.html`, a clickable prototype with sample data (committed).
 - `test/` unit tests (node:test). `scripts/e2e.mjs`, `e2e-volume.mjs` (Volume + Calendar), `e2e-hold.mjs`, `e2e-artifact.mjs` are Playwright checks that write `docs/evidence/`.
@@ -48,6 +55,6 @@ If `npm test` fails on "the committed src/plan.js matches it", you forgot `npm r
 - Do: keep the single file self-contained and working from `file://` (no module imports, no fetches, no service worker in it).
 - Do: run `npm test` and `npm run e2e` once before committing or deploying, and rebuild before committing so `src/plan.js`, `site/`, `dist-single/` and `dist-artifact/` match the sources.
 - Do: keep the design rules: navy #0B1D3A, white, crimson #D92638 only on interactive highlights; 1px lines; no shadows or gradients; tap targets of 44pt or more; no horizontal scroll at 393px; respect prefers-reduced-motion.
-- Don't: add a backend, accounts, analytics or any network call without Camp asking.
+- Don't: add analytics, new services or network calls beyond Firebase Auth and Firestore sync without Camp asking.
 - Don't: give module-level names in `src/*.js` the same name across files (the build concatenates them into one scope).
 - Don't: read or print `.env*` files, keys or tokens. Remote: `camphagood-web/ppl-tracker`. Agents may push `main` and deploy for workout changes; for anything else, push only when asked.

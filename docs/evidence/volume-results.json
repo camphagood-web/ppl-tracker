@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-18T00:31:00.757Z",
+  "ranAt": "2026-12-18T16:50:08.619Z",
   "viewport": {
     "width": 393,
     "height": 852
@@ -24,7 +24,7 @@
     },
     {
       "id": "V-RENDER",
-      "name": "Volume view renders hero stats, 10 muscle bars and both toggles",
+      "name": "Volume view renders two swipeable cards (This Week with 7 day circles, All Time), 10 muscle bars, no toggles",
       "pass": true,
       "detail": {
         "hero": true,
@@ -32,10 +32,11 @@
         "sets": true,
         "sessions": true,
         "bars": 10,
-        "logged": true,
-        "planned": true,
-        "week": true,
-        "all": true
+        "noModeToggle": true,
+        "cards": true,
+        "noRangeToggle": true,
+        "dots": true,
+        "weekCircles": true
       }
     },
     {
@@ -65,8 +66,9 @@
       "name": "Weekly goal comes from the planned week (Thu: Push today, Pull Friday), nothing to edit, Recent sessions gone",
       "pass": true,
       "detail": {
-        "text": "0 of 28,200 lbs · 0%",
-        "plan": "Push · Pull",
+        "text": "0 of 28,200 lbs",
+        "pct": "0%",
+        "planLine": 0,
         "recent": 0,
         "edit": 0
       }
@@ -98,29 +100,11 @@
       }
     },
     {
-      "id": "V-PLAN-GYM",
-      "name": "Planned This Week (Gym PPL, Push + Pull left): Chest 18 High, Back 12 On target, Quads 0, every group matches",
+      "id": "V-COUNT-OF",
+      "name": "Bars show the count against the weekly target (\"0 / 10\")",
       "pass": true,
       "detail": {
-        "Chest": "18 High",
-        "Back": "12 On target",
-        "Biceps": "9 Under 10",
-        "Quads": "0 Under 10",
-        "Triceps": "3 Under 10",
-        "Rear Delts": "3 Under 10",
-        "Front/Side Delts": "0 Under 10",
-        "Hamstrings": "0 Under 10",
-        "Calves": "0 Under 10",
-        "Forearms": "3 Under 10"
-      }
-    },
-    {
-      "id": "V-PLAN-HOME",
-      "name": "Planned bars follow the selected routine (Home Pilot: Chest 12, Front/Side Delts 6)",
-      "pass": true,
-      "detail": {
-        "chest": 12,
-        "delts": 6
+        "label": "0 / 10"
       }
     },
     {
@@ -201,9 +185,9 @@
       "detail": {
         "done": true,
         "label": "Push",
-        "title": "Push Gym PPL",
+        "title": "Push",
         "stats": [
-          "571m",
+          "1550m",
           "21",
           "13,320"
         ],
@@ -227,7 +211,7 @@
     },
     {
       "id": "V-WEEK",
-      "name": "This Week hero matches Mon–Sun logged sets, tonnage and sessions",
+      "name": "This Week card matches the Sun–Sat logged sets, tonnage and sessions",
       "pass": true,
       "detail": {
         "lbs": 50745,
@@ -278,14 +262,27 @@
       }
     },
     {
+      "id": "V-WEEK-CIRCLES",
+      "name": "Week circles Sun–Sat: Sun gray, Mon–Wed checked, Thu today (crimson ring), Fri–Sat ahead",
+      "pass": true,
+      "detail": [
+        "is-missed",
+        "is-done",
+        "is-done",
+        "is-done",
+        "is-ahead is-today",
+        "is-ahead",
+        "is-ahead"
+      ]
+    },
+    {
       "id": "V-ALL",
-      "name": "All Time hero includes earlier weeks",
+      "name": "All Time card includes earlier weeks",
       "pass": true,
       "detail": {
         "lbs": 80490,
         "sets": 112,
         "sessions": 5,
-        "lbsText": "80,490",
         "expect": {
           "lbs": 80490,
           "sets": 112
@@ -294,17 +291,21 @@
     },
     {
       "id": "V-ALL-LABEL",
-      "name": "Range label switches to All time",
+      "name": "Swiping to All Time switches the label and the dots",
       "pass": true,
-      "detail": "All time · every logged set"
+      "detail": {
+        "label": "All time · every logged set",
+        "dot": "true"
+      }
     },
     {
       "id": "V-GOAL",
-      "name": "Goal: Mon–Wed as done plus Push today and Pull Friday, at current weights",
+      "name": "Goal: Mon–Wed as done plus Push today and Pull Friday, at current weights; percent on the right",
       "pass": true,
       "detail": {
-        "text": "50,745 of 71,265 lbs · 71%",
-        "plan": "Push · Pull · Legs · Push · Pull",
+        "text": "50,745 of 71,265 lbs",
+        "pct": "71%",
+        "days": "Push · Pull · Legs · Push · Pull",
         "expect": 71265
       }
     },
@@ -344,7 +345,7 @@
       "name": "Tapping a past day shows that workout and its exercises",
       "pass": true,
       "detail": {
-        "title": "Legs Gym PPL",
+        "title": "Legs",
         "rows": 5
       }
     },

@@ -109,10 +109,48 @@ export function setSet(state, date, routine, split, ex, index, value, now) {
   const day = touch(state, date, routine, split, now);
   if (value && !day.startedAt) day.startedAt = now;
   const weight = getWeight(state, date, routine, split, ex);
-  day.ex[ex.id] = { ...(day.ex[ex.id] || {}), sets, weight };
+  const prev = day.ex[ex.id] || {};
+  // Each checked set keeps the weight it was done at (setW[i]); unchecking clears it.
+  const setW = Array.from({ length: sets.length }, (_, k) => (Array.isArray(prev.setW) && typeof prev.setW[k] === 'number' ? prev.setW[k] : null));
+  if (weight !== null) setW[index] = value ? weight : null;
+  day.ex[ex.id] = { ...prev, sets, weight, ...(weight !== null ? { setW } : {}) };
   // Checking a set logs the weight it was done at.
   if (value && weight !== null) state.weights[weightKey(routine, ex.id)] = { w: weight, at: now };
   return sets;
+}
+
+// Weights of the checked sets, in set order. A set saved before per-set weights existed uses the day's weight.
+export function loggedSetWeights(state, date, routine, split, ex) {
+  if (ex.type !== 'weight') return [];
+  const sets = getSets(state, date, routine, split, ex);
+  const day = getDay(state, date, routine, split);
+  const saved = day && day.ex[ex.id];
+  const fallback = getWeight(state, date, routine, split, ex);
+  return sets.flatMap((on, i) => (on ? [saved && Array.isArray(saved.setW) && typeof saved.setW[i] === 'number' ? saved.setW[i] : fallback] : []));
+}
+
+// The weight of each set the last time this split was done (same routine, any earlier date with this
+// exercise logged). null for a set that wasn't checked then; null overall when there is no earlier workout.
+export function previousSetWeights(state, date, routine, split, ex) {
+  if (ex.type !== 'weight') return null;
+  const keys = Object.keys(state.days)
+    .filter((k) => { const [d, r, s] = k.split('|'); return d < date && r === routine && s === split; })
+    .sort().reverse();
+  for (const k of keys) {
+    const e = state.days[k].ex && state.days[k].ex[ex.id];
+    if (!e || !Array.isArray(e.sets) || !e.sets.some(Boolean)) continue;
+    return e.sets.map((on, i) => (!on ? null
+      : Array.isArray(e.setW) && typeof e.setW[i] === 'number' ? e.setW[i]
+      : typeof e.weight === 'number' ? e.weight : null));
+  }
+  return null;
+}
+
+// "145 lb" when every set used one weight, "135 · 145 · 155 lb" when it changed. fallback: shown when nothing is logged.
+export function weightsLabel(weights, fallback) {
+  const ws = (weights || []).filter((w) => typeof w === 'number');
+  if (!ws.length) return typeof fallback === 'number' ? `${fallback} lb` : '';
+  return ws.every((w) => w === ws[0]) ? `${ws[0]} lb` : `${ws.join(' · ')} lb`;
 }
 
 export function progress(state, date, routine, split) {
@@ -136,6 +174,7 @@ export function exerciseRows(state, date, routine, split) {
       id: ex.id, name: ex.name, type: ex.type, plan: repsLabel(ex),
       setsDone: sets.filter(Boolean).length, setsTotal: sets.length,
       weight: getWeight(state, date, routine, split, ex),
+      setWeights: loggedSetWeights(state, date, routine, split, ex),
     };
   });
 }
@@ -225,7 +264,7 @@ export function buildSummary(state, date, routine, split, now) {
     if (r.type === 'timed') {
       lines.push(`${r.setsDone ? '✓' : '○'} ${r.name}: ${r.setsDone ? 'done' : 'not done'} (${r.plan})`);
     } else {
-      const w = r.weight !== null ? ` @ ${r.weight} lb` : ' @ BW';
+      const w = r.weight !== null ? ` @ ${weightsLabel(r.setWeights, r.weight)}` : ' @ BW';
       const mark = r.setsDone === r.setsTotal ? '✓' : r.setsDone ? '◐' : '○';
       lines.push(`${mark} ${r.name}: ${r.setsDone}/${r.setsTotal} sets${w} (${r.plan})`);
     }

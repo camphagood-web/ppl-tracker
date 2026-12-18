@@ -13,3 +13,9 @@ PASSWORD.txt
 private/
 docs/evidence/private/
 .e2e/
+
+# never commit service-account keys or exported history
+*-key.json
+grokbot-reader*.json
+history.json
+firebase-debug.log

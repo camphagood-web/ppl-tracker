@@ -29,6 +29,7 @@ const SEED = String.raw`
   const state = emptyState();
   const iso = (date, min) => new Date(Date.parse(date + 'T11:15:00.000Z') + min * 60000).toISOString();
   let n = 0;
+  const RAMP = { 'bench-press': 10, 'barbell-rows': 10, 'back-squats': 10, 'lat-pulldown': 5 }; // lb added each set
   // a couple of missed training days so it looks lived-in (the 7th and 13th most recent), which caps the streak at 6
   const weekdays = [];
   for (let back = 1; back <= 28; back++) if (isTrainingDay(addDays(today, -back))) weekdays.push(addDays(today, -back));
@@ -45,6 +46,9 @@ const SEED = String.raw`
       for (let i = 0; i < sets; i++) {
         const missed = (n + xi) % 9 === 0 && i === sets - 1 && sets > 1; // the odd last set left undone
         t += ex.type === 'timed' ? 12 : 3;
+        // a few lifts ramp up a set at a time, to show per-set weights
+        const ramp = RAMP[ex.id];
+        if (ramp && i > 0) setWeight(state, d, routine, split, ex, Math.max(5, ex.weight - 15 + progressLb) + i * ramp, iso(d, t));
         if (!missed) setSet(state, d, routine, split, ex, i, true, iso(d, t));
       }
     });
@@ -57,7 +61,11 @@ const SEED = String.raw`
   let t = 0;
   exerciseList(routine, split).slice(0, 3).forEach((ex, xi) => {
     const sets = xi < 2 ? setCount(ex) : 1;
-    for (let i = 0; i < sets; i++) { setSet(state, today, routine, split, ex, i, true, new Date(start + t * 60000).toISOString()); t += 3; }
+    for (let i = 0; i < sets; i++) {
+      const at = new Date(start + t * 60000).toISOString();
+      if (RAMP[ex.id] && ex.type === 'weight') setWeight(state, today, routine, split, ex, ex.weight - 10 + i * RAMP[ex.id], at);
+      setSet(state, today, routine, split, ex, i, true, at); t += 3;
+    }
   });
   const mem = new Map([[STORAGE_KEY, JSON.stringify(state)]]);
   window.__pplProto = {
@@ -79,8 +87,11 @@ patch('export', "    const coarse = window.matchMedia('(pointer: coarse)').match
       return;
     }
 `);
-patch('search meta', '<title>PPL Tracker</title>', '<title>PPL Tracker</title>\n<meta name="claude:search" content="A clickable prototype of a dark navy Push/Pull/Legs workout tracker for iPhone. Tap through today\'s exercise cards, hold the red button to log sets, run the rest timer and switch to the Volume view of weekly sets per muscle group. Filled with sample workouts; nothing is saved.">');
-patch('foot', 'Saved on this device only. Use Menu → Export backup to move data.', 'Prototype with sample data. Nothing is saved; reload to start over.');
+patch('search meta', '<title>PPL Tracker</title>', '<title>PPL Tracker</title>\n<meta name="claude:search" content="A clickable prototype of a dark navy Push/Pull/Legs workout tracker for iPhone. Tap through today\'s exercise cards, hold the red button to start and log sets, and switch to the Volume and Calendar views. Filled with sample workouts; nothing is saved.">');
+
+// The menu as it looks signed in on the live site (the prototype has no Firebase; Sign out is left out).
+patch('sync-shown', "box.hidden = st.status === 'unavailable' || st.status === 'off';", "st = { status: 'synced', email: 'Sample: sync runs on the live site' }; box.hidden = false;");
+patch('sync-signout', "$('signOutBtn').hidden = st.status === 'signed-out';", "$('signOutBtn').hidden = true;");
 
 await mkdir(path.join(root, 'dist-artifact'), { recursive: true });
 await writeFile(path.join(root, 'dist-artifact/index.html'), html);

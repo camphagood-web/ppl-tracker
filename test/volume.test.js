@@ -138,11 +138,12 @@ test('a full Gym Push session: 18 chest + 3 triceps sets, tonnage from starting 
   assert.equal(sum.lbs, expected);
 });
 
-test('week filter: Monday to Sunday in NY dates; all-time includes everything', () => {
-  assert.deepEqual(volWeekRange('2026-12-17'), { start: '2026-12-14', end: '2026-12-20' });
-  assert.deepEqual(volWeekRange('2026-12-14'), { start: '2026-12-14', end: '2026-12-20' });
-  assert.deepEqual(volWeekRange('2026-12-20'), { start: '2026-12-14', end: '2026-12-20' }); // Sunday stays in its week
-  assert.deepEqual(volWeekRange('2027-01-01'), { start: '2026-12-28', end: '2027-01-03' });
+test('week filter: Sunday to Saturday in NY dates; all-time includes everything', () => {
+  assert.deepEqual(volWeekRange('2026-12-17'), { start: '2026-12-13', end: '2026-12-19' });
+  assert.deepEqual(volWeekRange('2026-12-13'), { start: '2026-12-13', end: '2026-12-19' }); // Sunday starts its week
+  assert.deepEqual(volWeekRange('2026-12-19'), { start: '2026-12-13', end: '2026-12-19' }); // Saturday ends it
+  assert.deepEqual(volWeekRange('2026-12-20'), { start: '2026-12-20', end: '2026-12-26' });
+  assert.deepEqual(volWeekRange('2027-01-01'), { start: '2026-12-27', end: '2027-01-02' });
 
   const s = emptyState();
   logAll(s, '2026-12-11', 'gym', 'Pull');  // previous Friday

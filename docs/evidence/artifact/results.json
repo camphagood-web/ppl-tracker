@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-18T00:33:21.532Z",
+  "ranAt": "2026-12-18T16:52:27.419Z",
   "passed": 14,
   "total": 14,
   "checks": [
@@ -59,11 +59,19 @@
       }
     },
     {
-      "id": "A-SHARE",
-      "name": "Share session and Email to me copy the summary",
+      "id": "A-MENU",
+      "name": "Menu is Sync, Export backup and Clear sets (no share rows, no Import when synced)",
       "pass": true,
       "detail": {
-        "copied": 2
+        "share": 0,
+        "sync": "Synced",
+        "syncShown": true,
+        "importShown": false,
+        "rows": [
+          "Synced",
+          "Export backup",
+          "Clear this workout's sets"
+        ]
       }
     },
     {
@@ -72,7 +80,7 @@
       "pass": true,
       "detail": {
         "saved": [
-          "ppl-backup-2026-12-17.json"
+          "ppl-backup-2026-12-18.json"
         ]
       }
     },
@@ -81,8 +89,8 @@
       "name": "Volume view shows sample sets and sessions",
       "pass": true,
       "detail": {
-        "sets": 66,
-        "sessions": 3,
+        "sets": 80,
+        "sessions": 4,
         "empty": false
       }
     },

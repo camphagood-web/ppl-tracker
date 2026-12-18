@@ -82,3 +82,53 @@ test('backup round trip and merge (last write wins, sessions unioned)', () => {
   assert.throws(() => parseBackup('{"nope":1}'), /not a PPL Tracker backup/);
   assert.throws(() => parseBackup('not json'), /not valid JSON/);
 });
+
+// ---- per-set weights ----
+import { loggedSetWeights, weightsLabel, exerciseRows as rowsForSets, setWeight as setW8 } from '../.e2e/src/store.js';
+import { volLoggedDays as loggedDays } from '../.e2e/src/volume.js';
+
+test('each set keeps the weight it was logged at', () => {
+  const s = emptyState();
+  const bench = ROUTINES.gym.splits.Push.find((e) => e.id === 'bench-press');
+  const d = '2026-12-14', t = '2026-12-14T15:00:00.000Z';
+  setW8(s, d, 'gym', 'Push', bench, 135, t); setSet(s, d, 'gym', 'Push', bench, 0, true, t);
+  setW8(s, d, 'gym', 'Push', bench, 145, t); setSet(s, d, 'gym', 'Push', bench, 1, true, t);
+  setW8(s, d, 'gym', 'Push', bench, 155, t); setSet(s, d, 'gym', 'Push', bench, 2, true, t);
+  assert.deepEqual(loggedSetWeights(s, d, 'gym', 'Push', bench), [135, 145, 155]);
+  assert.equal(weightsLabel([135, 145, 155]), '135 · 145 · 155 lb');
+  assert.equal(weightsLabel([145, 145]), '145 lb');
+  assert.equal(weightsLabel([], 185), '185 lb');
+  const row = rowsForSets(s, d, 'gym', 'Push').find((r) => r.id === 'bench-press');
+  assert.deepEqual(row.setWeights, [135, 145, 155]);
+  // tonnage uses each set's weight: 8 reps × (135 + 145 + 155)
+  assert.equal(loggedDays(s)[0].lbs, 8 * (135 + 145 + 155));
+  // unchecking a set drops its weight
+  setSet(s, d, 'gym', 'Push', bench, 1, false, t);
+  assert.deepEqual(loggedSetWeights(s, d, 'gym', 'Push', bench), [135, 155]);
+});
+
+test('sets saved before per-set weights use the day weight', () => {
+  const s = emptyState();
+  const bench = ROUTINES.gym.splits.Push.find((e) => e.id === 'bench-press');
+  s.days['2026-12-14|gym|Push'] = { startedAt: null, updatedAt: null, ex: { 'bench-press': { sets: [true, true, false], weight: 190 } } };
+  assert.deepEqual(loggedSetWeights(s, '2026-12-14', 'gym', 'Push', bench), [190, 190]);
+});
+
+test('previous set weights come from the last time this split was done', async () => {
+  const { previousSetWeights } = await import('../.e2e/src/store.js');
+  const s = emptyState();
+  const bench = ROUTINES.gym.splits.Push.find((e) => e.id === 'bench-press');
+  assert.equal(previousSetWeights(s, '2026-12-18', 'gym', 'Push', bench), null);
+  // older Push: 165 flat; last Push: ramp with set 3 skipped; a Pull in between doesn't count
+  let d = '2026-12-07', t = '2026-12-07T15:00:00.000Z';
+  setW8(s, d, 'gym', 'Push', bench, 165, t); for (const i of [0, 1, 2]) setSet(s, d, 'gym', 'Push', bench, i, true, t);
+  d = '2026-12-14'; t = '2026-12-14T15:00:00.000Z';
+  setW8(s, d, 'gym', 'Push', bench, 175, t); setSet(s, d, 'gym', 'Push', bench, 0, true, t);
+  setW8(s, d, 'gym', 'Push', bench, 185, t); setSet(s, d, 'gym', 'Push', bench, 1, true, t);
+  assert.deepEqual(previousSetWeights(s, '2026-12-18', 'gym', 'Push', bench), [175, 185, null]);
+  // today's own sets never count as "previous"
+  setW8(s, '2026-12-18', 'gym', 'Push', bench, 195, t); setSet(s, '2026-12-18', 'gym', 'Push', bench, 0, true, t);
+  assert.deepEqual(previousSetWeights(s, '2026-12-18', 'gym', 'Push', bench), [175, 185, null]);
+  // another routine's Push is separate
+  assert.equal(previousSetWeights(s, '2026-12-18', 'home', 'Push', bench), null);
+});

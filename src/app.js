@@ -4,10 +4,11 @@ import { nyToday, isISODate, defaultRoutine, isTrainingDay, formatLong, formatSh
 import {
   loadState, saveState, getSets, getWeight, setWeight, setSet, progress, findSession, completeSession,
   stats, buildSummary, makeBackup, parseBackup, mergeState, getDay, setCount, emptyState,
-  undoBegin, undoCommit, undoApply, startDay, suggestedSplit,
+  undoBegin, undoCommit, undoApply, startDay, suggestedSplit, loggedSetWeights, weightsLabel, previousSetWeights,
 } from './store.js';
 import { mountVolume } from './volume-ui.js';
 import { mountCalendar } from './calendar-ui.js';
+import { mountSync } from './sync.js';
 
 export function startApp() {
   const $ = (id) => document.getElementById(id);
@@ -20,7 +21,8 @@ export function startApp() {
   const mem = new Map();
   const store = storage || { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
   let state = loadState(store);
-  const persist = () => { if (!saveState(store, state)) toast('Could not save on this device'); };
+  let sync = null;
+  const persist = () => { if (!saveState(store, state)) toast('Could not save on this device'); if (sync) sync.changed(); };
   if (navigator.storage && navigator.storage.persist && /^https?:$/.test(location.protocol)) navigator.storage.persist().catch(() => {});
 
   // ---------- view state ----------
@@ -151,10 +153,23 @@ export function startApp() {
   const CHECK_SVG = '<svg class="pill-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   const BADGE_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle class="ring-c" cx="13" cy="13" r="12"/><path class="tick" d="M7.5 13.5l3.6 3.6 7.4-7.6"/></svg>';
 
-  function cardHTML(ex, idx) {
+  // Card subtitle: reps and weight; once sets are logged at different weights, each set's weight.
+  function weightMeta(ex, w) {
+    return `${repsLabel(ex)} · ${weightsLabel(loggedSetWeights(state, today, view.routine, view.split, ex), w)}`;
+  }
+
+  // Bottom-left of a weight card: each set's weight from the last time this split was done.
+  function prevHTML(ex) {
+    const prev = previousSetWeights(state, today, view.routine, view.split, ex);
+    if (!prev || !prev.some((w) => w !== null)) return '';
+    const txt = prev.map((w) => (w === null ? '–' : w)).join(' · ');
+    return `<div class="sets-prev" aria-label="Last time: ${esc(prev.map((w, i) => `set ${i + 1} ${w === null ? 'skipped' : `${w} pounds`}`).join(', '))}">${esc(txt)}</div>`;
+  }
+
+  function cardHTML(ex) {
     const sets = getSets(state, today, view.routine, view.split, ex);
     const w = getWeight(state, today, view.routine, view.split, ex);
-    const meta = ex.type === 'weight' ? `${repsLabel(ex)} · ${w} lb` : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
+    const meta = ex.type === 'weight' ? weightMeta(ex, w) : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
     let controls = '';
     if (ex.type === 'weight') {
       controls = `<div class="stepper">
@@ -168,12 +183,11 @@ export function startApp() {
       : sets.map((on, i) => `<button class="pill press" type="button" data-act="set" data-i="${i}" aria-pressed="${on}" aria-label="${esc(ex.name)} set ${i + 1} of ${sets.length}"><span class="pill-n">${i + 1}</span>${CHECK_SVG}</button>`).join('');
     return `<article class="card" data-ex="${ex.id}">
       <button class="card-head" type="button" data-act="toggle" aria-expanded="true">
-        <span class="card-idx">${String(idx + 1).padStart(2, '0')}</span>
         <span class="card-title"><span class="card-name">${esc(ex.name)}</span><span class="card-meta">${esc(meta)}</span></span>
         <span class="card-now">NOW</span>
         <span class="card-badge">${BADGE_SVG}</span>
       </button>
-      <div class="card-body"><div class="card-inner"><div class="card-content">${controls}<div class="sets">${pills}</div></div></div></div>
+      <div class="card-body"><div class="card-inner"><div class="card-content">${controls}<div class="sets-row">${prevHTML(ex)}<div class="sets">${pills}</div></div></div></div></div>
     </article>`;
   }
 
@@ -265,7 +279,7 @@ export function startApp() {
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     if (!card) return;
     const w = getWeight(state, today, view.routine, view.split, ex);
-    card.querySelector('.card-meta').textContent = `${repsLabel(ex)} · ${w} lb`;
+    card.querySelector('.card-meta').textContent = weightMeta(ex, w);
     const input = card.querySelector('input[data-act="weight"]');
     if (input && document.activeElement !== input) input.value = w;
   }
@@ -277,6 +291,7 @@ export function startApp() {
     const prevTarget = nextTarget();
     setSet(state, today, view.routine, view.split, ex, i, value, nowISO());
     persist();
+    if (ex.type === 'weight') updateCardMeta(ex);
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     const pill = card && card.querySelector(`.pill[data-i="${i}"]`);
     if (value && pill) retrigger(pill, 'pop');
@@ -444,6 +459,8 @@ export function startApp() {
     setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 240);
   }
   $('menuBtn').addEventListener('click', openMenu);
+  // the same menu from the Volume and Calendar headers
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-menu]')) openMenu(); });
   $('menu').addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) closeMenu();
     else if (e.target.closest('[data-share]')) setTimeout(closeMenu, 50);
@@ -454,7 +471,7 @@ export function startApp() {
   $('resetBtn').addEventListener('click', () => {
     if (!window.confirm(`Clear today's checked sets for ${view.split}? Logged sessions stay.`)) return;
     const day = getDay(state, today, view.routine, view.split);
-    if (day) { for (const id of Object.keys(day.ex)) day.ex[id].sets = []; day.startedAt = null; }
+    if (day) { for (const id of Object.keys(day.ex)) { day.ex[id].sets = []; delete day.ex[id].setW; } day.startedAt = null; day.updatedAt = nowISO(); }
     undoStacks.delete(undoCtx());
     persist();
     closeMenu();
@@ -633,9 +650,11 @@ export function startApp() {
     if (!u) { renderBack(); return; }
     clearTimeout(completeTimer);
     const ok = undoApply(state, u);
+    if (state.days[u.key]) state.days[u.key].updatedAt = nowISO(); // so other devices take the undo too
     persist();
     if (!$('complete').hidden) hideCompleteSilently();
     const ex = exById(u.exId);
+    if (ex && ex.type === 'weight') updateCardMeta(ex);
     syncCards();
     renderProgress();
     renderStats(true);
@@ -731,6 +750,38 @@ export function startApp() {
     openWorkout: (split) => { view.split = split; view.open = new Map(); setView('workout'); renderAll(); },
   });
 
+  // ---------- cloud sync (hosted site only; see src/sync.js) ----------
+  function renderSync(st) {
+    const box = $('syncGroup');
+    if (!box) return;
+    box.hidden = st.status === 'unavailable' || st.status === 'off';
+    $('importBtn').hidden = !box.hidden; // with sync, the database is the backup
+    const label = {
+      'signed-out': ['Sign in with Google', 'Sync this phone and your other devices'],
+      syncing: ['Syncing…', st.email],
+      synced: ['Synced', st.email],
+      offline: ['Offline', 'Saved here. Syncs when back online'],
+      error: ['Sync problem', st.error],
+    }[st.status] || ['Sync', ''];
+    $('syncBtn').querySelector('span').textContent = label[0];
+    $('syncBtn').querySelector('small').textContent = label[1];
+    $('syncBtn').dataset.state = st.status;
+    $('signOutBtn').hidden = st.status === 'signed-out';
+  }
+  sync = mountSync({
+    getState: () => state,
+    setState: (s) => { state = s; saveState(store, state); renderAll(); if (vol) vol.refresh(); if (cal) cal.refresh(); },
+    storage: store, toast, onStatus: renderSync,
+  });
+  renderSync(sync.status);
+  $('syncBtn').addEventListener('click', () => { if (sync.status.status === 'signed-out') { closeMenu(); sync.signIn(); } });
+  $('signOutBtn').addEventListener('click', async () => {
+    if (!window.confirm('Sign out of sync? Everything stays saved on this phone.')) return;
+    closeMenu();
+    await sync.signOut();
+    toast('Signed out. Data stays on this phone.');
+  });
+
   // ---------- views: Workout | Volume | Calendar ----------
   const VIEWS = ['workout', 'volume', 'calendar'];
   let currentView = 'workout';
@@ -747,6 +798,8 @@ export function startApp() {
     if (vol) vol.show(v === 'volume');
     if (cal) cal.show(v === 'calendar');
     if (v === 'workout' && changed) renderAll();
+    // the same rise-in that Volume and Calendar get, when coming back to the workout
+    document.body.classList.toggle('view-in', v === 'workout' && changed && fromUser);
     if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
   }
   $('viewNav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });

@@ -86,18 +86,19 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   const shown = {
     hero: await visible(page, '.vol-hero'), lbs: await visible(page, '#volLbs'), sets: await visible(page, '#volSets'), sessions: await visible(page, '#volSessions'),
     bars: await page.locator('#volBars .vbar').count(),
-    logged: await visible(page, '#volModeSeg [data-mode="logged"]'), planned: await visible(page, '#volModeSeg [data-mode="planned"]'),
-    week: await visible(page, '#volRangeSeg [data-range="week"]'), all: await visible(page, '#volRangeSeg [data-range="all"]'),
+    noModeToggle: (await page.locator('#volModeSeg, [data-mode]').count()) === 0,
+    cards: await page.locator('#volCards .vol-card').count() === 2, noRangeToggle: (await page.locator('#volRangeSeg').count()) === 0,
+    dots: await page.locator('#volDots [data-card]').count() === 2, weekCircles: await page.locator('#volWeek .vol-wd').count() === 7,
   };
-  check('V-RENDER', 'Volume view renders hero stats, 10 muscle bars and both toggles', Object.values(shown).every((x) => x === true || x === 10), shown);
-  const hidden = { list: await visible(page, '#list'), dock: await visible(page, '#dock'), header: await visible(page, '.top'), tabs: await visible(page, '#splitTabs') };
+  check('V-RENDER', 'Volume view renders two swipeable cards (This Week with 7 day circles, All Time), 10 muscle bars, no toggles', Object.values(shown).every((x) => x === true || x === 10), shown);
+  const hidden = { list: await visible(page, '#list'), dock: await visible(page, '#dock'), header: await visible(page, '.app > .top'), tabs: await visible(page, '#splitTabs') };
   check('V-CLEAN', 'Workout UI (cards, dock, header, split tabs) is hidden in the Volume view', Object.values(hidden).every((x) => !x), hidden);
   const h = await hero(page);
   check('V-ZERO', 'Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device ', h.lbs === 0 && h.sets === 0 && h.sessions === 0 && h.lbsText === '0', h);
   const freshPlan = volPlannedWeek(emptyState(), TODAY, 'gym');
-  const goal = { text: await page.textContent('#volGoalText'), plan: await page.textContent('#volGoalPlan'), recent: await page.locator('#volRecent').count(), edit: await page.locator('#volGoalEdit, #volGoalInput').count() };
+  const goal = { text: await page.textContent('#volGoalText'), pct: await page.textContent('#volGoalPct'), planLine: await page.locator('#volGoalPlan').count(), recent: await page.locator('#volRecent').count(), edit: await page.locator('#volGoalEdit, #volGoalInput').count() };
   check('V-GOAL-FRESH', 'Weekly goal comes from the planned week (Thu: Push today, Pull Friday), nothing to edit, Recent sessions gone',
-    goal.text === `0 of ${volFormatLbs(freshPlan.lbs)} lbs · 0%` && goal.plan === 'Push · Pull' && goal.recent === 0 && goal.edit === 0, goal);
+    goal.text === `0 of ${volFormatLbs(freshPlan.lbs)} lbs` && goal.pct === '0%' && goal.planLine === 0 && goal.recent === 0 && goal.edit === 0, goal);
   const tgt = await page.evaluate(() => getComputedStyle(document.querySelector('.vbar-target')).left);
   check('V-TARGET', '10-set target line drawn on each bar', (await page.locator('.vbar-target').count()) === 10 && tgt !== 'auto', { left: tgt });
   let m = await overflow(page);
@@ -108,28 +109,9 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   check('V-OVERFLOW-B', 'No horizontal overflow in the Volume view (scrolled to bottom)', noOverflow(m), m);
   await page.screenshot({ path: shot('volume-summary-empty-393x852.png') });
 
-  // Planned This Week toggle: the same week the goal uses
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.click('#volModeSeg [data-mode="planned"]');
-  await settle(page);
-  let b = await bars(page);
-  const gym = volPlannedWeek(emptyState(), TODAY, 'gym').muscles;
-  check('V-PLAN-GYM', 'Planned This Week (Gym PPL, Push + Pull left): Chest 18 High, Back 12 On target, Quads 0, every group matches',
-    Object.entries(gym).every(([k, n]) => b[k].n === n) && b.Chest.n === 18 && b.Chest.chip === 'High' && b.Back.n === 12 && b.Quads.n === 0,
-    Object.fromEntries(Object.entries(b).map(([k, v]) => [k, `${v.n} ${v.chip}`])));
-
-  // Routine switch on the Workout view carries over to the planned bars
-  await page.click('#viewNav [data-view="workout"]');
-  await settle(page, 400);
-  await page.click('#routineSeg [data-routine="home"]');
-  await settle(page, 400);
-  await page.click('#viewNav [data-view="volume"]');
-  await settle(page);
-  b = await bars(page);
-  const home = volPlannedWeek(emptyState(), TODAY, 'home').muscles;
-  check('V-PLAN-HOME', 'Planned bars follow the selected routine (Home Pilot: Chest 12, Front/Side Delts 6)',
-    Object.entries(home).every(([k, n]) => b[k].n === n) && b.Chest.n === 12 && b['Front/Side Delts'].n === 6,
-    { chest: b.Chest.n, delts: b['Front/Side Delts'].n });
+  // Each bar reads "count / target"
+  const label = await page.evaluate(() => document.querySelector('#volBars .vbar .vbar-n').textContent.replace(/\s+/g, ' ').trim());
+  check('V-COUNT-OF', 'Bars show the count against the weekly target ("0 / 10")', label === '0 / 10', { label });
   check('V-ERR1', 'No console or page errors', page.__errors.length === 0, page.__errors);
   await ctx.close();
 }
@@ -230,7 +212,7 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   const week = volSummary(s, TODAY, 'week');
   const all = volSummary(s, TODAY, 'all');
   let h = await hero(page);
-  check('V-WEEK', 'This Week hero matches Mon–Sun logged sets, tonnage and sessions', h.lbs === week.lbs && h.sets === week.sets && h.sessions === 3, { ...h, expect: { lbs: week.lbs, sets: week.sets } });
+  check('V-WEEK', 'This Week card matches the Sun–Sat logged sets, tonnage and sessions', h.lbs === week.lbs && h.sets === week.sets && h.sessions === 3, { ...h, expect: { lbs: week.lbs, sets: week.sets } });
   const b = await bars(page);
   check('V-WEEK-BARS', 'Logged bars match the week (Chest 27 High, Back 12 On target, Quads 8 Under 10)',
     b.Chest.n === 27 && b.Chest.chip === 'High' && b.Back.n === 12 && b.Back.chip === 'On target' && b.Quads.n === 8 && b.Quads.chip === 'Under 10',
@@ -240,22 +222,28 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   await page.screenshot({ path: shot('volume-summary-393x852.png') });
   await page.screenshot({ path: shot('volume-summary-fullpage-393.png'), fullPage: true });
 
-  await page.click('#volRangeSeg [data-range="all"]');
-  await settle(page, 1200);
-  h = await hero(page);
-  check('V-ALL', 'All Time hero includes earlier weeks', h.lbs === all.lbs && h.sets === all.sets && h.sessions === 5 && h.lbs > week.lbs, { ...h, expect: { lbs: all.lbs, sets: all.sets } });
-  const label = await page.textContent('#volRangeLabel');
-  check('V-ALL-LABEL', 'Range label switches to All time', /All time/i.test(label), label);
+  const circles = await page.$$eval('#volWeek .vol-wd', (els) => els.map((e) => [...e.classList].filter((c) => c !== 'vol-wd').join(' ')));
+  check('V-WEEK-CIRCLES', 'Week circles Sun–Sat: Sun gray, Mon–Wed checked, Thu today (crimson ring), Fri–Sat ahead',
+    circles.join('|') === 'is-missed|is-done|is-done|is-done|is-ahead is-today|is-ahead|is-ahead'
+      && (await page.$$eval('#volWeek .vol-wd-l', (els) => els.map((e) => e.textContent).join(''))) === 'SMTWTFS'
+      && (await page.locator('#volWeek .is-done svg').count()) === 3, circles);
 
-  await page.click('#volRangeSeg [data-range="week"]');
+  // swipe to All Time
+  await page.evaluate(() => { const c = document.getElementById('volCards'); c.scrollTo({ left: c.clientWidth }); });
+  await settle(page, 1200);
+  h = await page.evaluate(() => { const v = (id) => Number(document.getElementById(id).dataset.value); return { lbs: v('volLbsAll'), sets: v('volSetsAll'), sessions: v('volSessionsAll') }; });
+  check('V-ALL', 'All Time card includes earlier weeks', h.lbs === all.lbs && h.sets === all.sets && h.sessions === 5 && h.lbs > week.lbs, { ...h, expect: { lbs: all.lbs, sets: all.sets } });
+  const label = await page.textContent('#volRangeLabel');
+  const dot = await page.getAttribute('#volDots [data-card="1"]', 'aria-current');
+  check('V-ALL-LABEL', 'Swiping to All Time switches the label and the dots', /All time/i.test(label) && dot === 'true', { label, dot });
+  await page.screenshot({ path: shot('volume-all-time-393x852.png') });
+
+  await page.click('#volDots [data-card="0"]');
   await settle(page, 900);
   const wk = volPlannedWeek(s, TODAY, 'gym');
-  const g = { text: await page.textContent('#volGoalText'), plan: await page.textContent('#volGoalPlan') };
-  check('V-GOAL', 'Goal: Mon–Wed as done plus Push today and Pull Friday, at current weights',
-    g.plan === 'Push · Pull · Legs · Push · Pull' && g.text === `${volFormatLbs(week.lbs)} of ${volFormatLbs(wk.lbs)} lbs · ${Math.round((week.lbs / wk.lbs) * 100)}%`, { ...g, expect: wk.lbs });
-  await page.click('#volModeSeg [data-mode="planned"]');
-  await settle(page, 1000);
-  await page.screenshot({ path: shot('volume-summary-planned-393x852.png') });
+  const g = { text: await page.textContent('#volGoalText'), pct: await page.textContent('#volGoalPct'), days: wk.days.map((d) => d.split).join(' · ') };
+  check('V-GOAL', 'Goal: Mon–Wed as done plus Push today and Pull Friday, at current weights; percent on the right',
+    g.days === 'Push · Pull · Legs · Push · Pull' && g.text === `${volFormatLbs(week.lbs)} of ${volFormatLbs(wk.lbs)} lbs` && g.pct === `${Math.round((week.lbs / wk.lbs) * 100)}%`, { ...g, expect: wk.lbs });
 
   // Calendar with that history
   await page.click('#viewNav [data-view="calendar"]');

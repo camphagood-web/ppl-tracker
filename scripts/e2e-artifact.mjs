@@ -68,10 +68,14 @@ await page.click('#menuBtn'); await wait(500);
 await page.screenshot({ path: shot('03-menu.png') });
 // each menu action closes the sheet, so reopen it between taps
 const menuTap = async (sel) => { if (!(await page.locator('#menu').isVisible())) { await page.click('#menuBtn'); await wait(500); } await page.click(sel); await wait(300); };
-await menuTap('#menu [data-share="share"]');
-await menuTap('#menu [data-share="email"]');
-const copied = await page.evaluate(() => window.__copied.length);
-check('A-SHARE', 'Share session and Email to me copy the summary', copied === 2, { copied });
+const menu = await page.evaluate(() => ({
+  share: document.querySelectorAll('#menu [data-share]').length,
+  sync: document.querySelector('#syncBtn span').textContent, syncShown: !document.getElementById('syncGroup').hidden,
+  importShown: !document.getElementById('importBtn').hidden,
+  rows: [...document.querySelectorAll('#menu .row')].filter((b) => b.offsetParent).map((b) => b.querySelector('span').textContent),
+}));
+check('A-MENU', 'Menu is Sync, Export backup and Clear sets (no share rows, no Import when synced)',
+  menu.share === 0 && menu.syncShown && menu.sync === 'Synced' && !menu.importShown && menu.rows.join('|') === "Synced|Export backup|Clear this workout's sets", menu);
 await menuTap('#exportBtn');
 const saved = await page.evaluate(() => window.__saved);
 check('A-EXPORT', 'Export backup saves through the downloads capability', saved.length === 1 && /^ppl-backup-.*\.json$/.test(saved[0]), { saved });

@@ -27,7 +27,7 @@ const src = (p) => path.join(root, 'src', p);
 const read = (p) => readFile(src(p), 'utf8');
 
 // Concatenate the ES modules into one classic script (works from file://, where module imports don't).
-const MODULES = ['plan.js', 'exercises.js', 'schedule.js', 'store.js', 'volume.js', 'volume-ui.js', 'calendar-ui.js', 'app.js'];
+const MODULES = ['plan.js', 'exercises.js', 'schedule.js', 'store.js', 'volume.js', 'volume-ui.js', 'calendar-ui.js', 'sync.js', 'app.js'];
 let body = '';
 for (const m of MODULES) {
   let code = await read(m);
@@ -52,6 +52,12 @@ execFileSync(process.execPath, ['--check', tmpJs]);
 
 // ---- site/ ----
 await writeFile(path.join(root, 'site', 'app.css'), css);
+// Firebase (cloud sync), bundled into one classic script. Only the hosted site loads it, after the app.
+const esbuild = await import('esbuild');
+await esbuild.build({
+  entryPoints: [path.join(repo, 'scripts/firebase-entry.js')], bundle: true, minify: true, format: 'iife',
+  target: ['es2020', 'safari15'], legalComments: 'none', outfile: path.join(root, 'site', 'firebase.js'), logLevel: 'error',
+});
 for (const f of ['icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png']) {
   await copyFile(src(`icons/${f}`), path.join(root, 'site', f));
 }
@@ -74,11 +80,12 @@ const siteHead = [
 const siteHtml = html
   .replace('<!--HTML_ATTRS-->', ' data-sw="1"')
   .replace('<!--HEAD-->', siteHead)
-  .replace('<!--BODY_END-->', '<script src="./app.js"></script>');
+  .replace('<!--BODY_END-->', '<script src="./firebase.js" data-firebase async></script>\n<script src="./app.js"></script>');
 await writeFile(path.join(root, 'site', 'index.html'), siteHtml);
 
-const version = createHash('sha256').update(js + css + siteHtml).digest('hex').slice(0, 10);
-const precache = ['./', './index.html', './app.css', './app.js', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
+const fbJs = await readFile(path.join(root, 'site', 'firebase.js'), 'utf8');
+const version = createHash('sha256').update(js + css + siteHtml + fbJs).digest('hex').slice(0, 10);
+const precache = ['./', './index.html', './app.css', './app.js', './firebase.js', './manifest.webmanifest', './icon.svg', './apple-touch-icon.png', './icon-192.png', './icon-512.png'];
 const sw = `// Optional offline cache for the served site/ build. The single-file build never registers this.
 const CACHE = 'ppl-${version}';
 const ASSETS = ${JSON.stringify(precache)};

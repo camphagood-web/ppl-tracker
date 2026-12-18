@@ -54,7 +54,13 @@ async function seed(page, state) {
   await page.reload();
   await wait(page, 500);
 }
-const snap = (page) => page.evaluate(() => window.__ppl.state);
+// Stored state for exact comparisons. Back stamps the day's updatedAt (so other synced devices take the
+// undo too), so that one field is left out; everything else must match exactly.
+const snap = (page) => page.evaluate(() => {
+  const s = window.__ppl.state;
+  for (const d of Object.values(s.days)) delete d.updatedAt;
+  return s;
+});
 const doneSets = (page) => page.evaluate(() => {
   const s = window.__ppl.state;
   return Object.values(s.days).reduce((a, d) => a + Object.values(d.ex).reduce((b, e) => b + (e.sets || []).filter(Boolean).length, 0), 0);

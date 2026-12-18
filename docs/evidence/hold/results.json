@@ -1,5 +1,5 @@
 {
-  "ranAt": "2026-12-18T00:32:49.950Z",
+  "ranAt": "2026-12-18T16:51:57.671Z",
   "viewport": {
     "width": 393,
     "height": 852
@@ -28,7 +28,7 @@
       "pass": true,
       "detail": {
         "sets": 0,
-        "fillAt600": 0.948,
+        "fillAt600": 0.947,
         "fillJustAfterRelease": 0.788,
         "fillAfterSpring": 0,
         "holding": false

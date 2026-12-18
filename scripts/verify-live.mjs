@@ -9,7 +9,7 @@ const checks = [];
 const check = (id, name, pass, detail) => { checks.push({ id, name, pass: !!pass, detail }); console.log(`${pass ? 'PASS' : 'FAIL'}  [${id}] ${name}  ${JSON.stringify(detail ?? '')}`); };
 
 // 1. assets of what the server actually ships
-const assets = ['', 'index.html', 'app.js', 'app.css', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', '.nojekyll'];
+const assets = ['', 'index.html', 'app.js', 'firebase.js', 'app.css', 'sw.js', 'manifest.webmanifest', 'icon.svg', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', '.nojekyll'];
 const status = {};
 let rootRel = [];
 for (const a of assets) {
@@ -45,13 +45,9 @@ await p.click('#viewNav [data-view="volume"]');
 await p.waitForTimeout(900);
 const vis = (sel) => p.locator(sel).first().isVisible();
 const volHero = () => p.evaluate(() => ({ sets: Number(document.getElementById('volSets').dataset.value), lbs: Number(document.getElementById('volLbs').dataset.value) }));
-const v0 = { hero: await vis('.vol-hero'), bars: await p.locator('#volBars .vbar').count(), logged: await vis('#volModeSeg [data-mode="logged"]'), planned: await vis('#volModeSeg [data-mode="planned"]'), ...(await volHero()) };
-await p.click('#volModeSeg [data-mode="planned"]');
-await p.waitForTimeout(500);
-const plannedOn = await p.locator('#volModeSeg [data-mode="planned"]').getAttribute('aria-selected');
-await p.click('#volModeSeg [data-mode="logged"]');
+const v0 = { hero: await vis('.vol-hero'), bars: await p.locator('#volBars .vbar').count(), countOf: /\/\s*\d+/.test(await p.locator('#volBars .vbar-n').first().textContent()), ...(await volHero()) };
 await p.screenshot({ path: `${OUT}/live-volume-393x852.png` });
-check('L-VOLUME', 'Volume tab renders hero stats, muscle-group bars and the Logged/Planned toggle', v0.hero && v0.bars >= 10 && v0.logged && v0.planned && plannedOn === 'true', { ...v0, plannedSelectable: plannedOn === 'true' });
+check('L-VOLUME', 'Volume tab renders hero stats and muscle-group bars as count / target', v0.hero && v0.bars >= 10 && v0.countOf, v0);
 await p.click('#viewNav [data-view="workout"]');
 await p.waitForTimeout(500);
 { // press and hold the red button; the first hold of a fresh day starts the workout, the next logs a set

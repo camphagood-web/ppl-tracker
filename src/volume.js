@@ -28,12 +28,18 @@ export function volRepsOf(ex) {
 
 // Load of one exercise: hard sets and pounds moved. Cardio counts for neither;
 // bodyweight counts sets but no pounds; weighted lifts count reps x weight per set.
-export function volExerciseLoad(ex, setsDone, weight) {
+// setWeights (optional): the weight of each checked set; sets past its length use `weight`.
+export function volExerciseLoad(ex, setsDone, weight, setWeights) {
   const n = Math.max(0, Number(setsDone) || 0);
   if (!ex || ex.type === 'timed' || volMuscleOf(ex.id) === null) return { sets: 0, lbs: 0 };
   if (ex.type !== 'weight') return { sets: n, lbs: 0 };
   const w = typeof weight === 'number' && Number.isFinite(weight) ? weight : ex.weight || 0;
-  return { sets: n, lbs: n * volRepsOf(ex) * w };
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const sw = Array.isArray(setWeights) ? setWeights[i] : undefined;
+    total += typeof sw === 'number' && Number.isFinite(sw) ? sw : w;
+  }
+  return { sets: n, lbs: volRepsOf(ex) * total };
 }
 
 const volEmptyMuscles = () => Object.fromEntries(VOL_MUSCLES.map((m) => [m, 0]));
@@ -54,7 +60,7 @@ export function volLoggedDays(state) {
     for (const r of rows) {
       const ex = volFindEx(routine, split, r.id);
       if (!ex) continue;
-      const load = volExerciseLoad(ex, r.setsDone, r.weight);
+      const load = volExerciseLoad(ex, r.setsDone, r.weight, r.setWeights);
       if (!load.sets) continue;
       entry.sets += load.sets;
       entry.lbs += load.lbs;
@@ -66,9 +72,11 @@ export function volLoggedDays(state) {
     const [date, routine, split] = key.split('|');
     if (!ROUTINES[routine] || !SPLITS.includes(split) || !day || !day.ex) continue;
     seen.add(key);
-    const rows = Object.entries(day.ex).map(([id, v]) => ({
-      id, setsDone: Array.isArray(v && v.sets) ? v.sets.filter(Boolean).length : 0, weight: v ? v.weight : null,
-    }));
+    const rows = Object.entries(day.ex).map(([id, v]) => {
+      const sets = Array.isArray(v && v.sets) ? v.sets : [];
+      const setW = v && Array.isArray(v.setW) ? v.setW : [];
+      return { id, setsDone: sets.filter(Boolean).length, weight: v ? v.weight : null, setWeights: sets.flatMap((on, i) => (on ? [typeof setW[i] === 'number' ? setW[i] : null] : [])) };
+    });
     add(key, date, routine, split, rows);
   }
   for (const s of state.sessions || []) {
@@ -78,15 +86,15 @@ export function volLoggedDays(state) {
   return out.filter((d) => d.sets > 0 || d.completed).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
-// Monday–Sunday week containing `date` (NY calendar dates).
+// Sunday–Saturday week containing `date` (NY calendar dates), the same week the Calendar shows.
 export function volWeekRange(date) {
-  const start = addDays(date, -((dayOfWeek(date) + 6) % 7));
+  const start = addDays(date, -dayOfWeek(date));
   return { start, end: addDays(start, 6) };
 }
 
 const volInRange = (date, r) => !r || (date >= r.start && date <= r.end);
 
-// Hero numbers for a range ('week' = the Mon–Sun week of `today`, 'all' = everything).
+// Hero numbers for a range ('week' = the Sun–Sat week of `today`, 'all' = everything).
 // Sessions are logged lifting sessions only.
 export function volSummary(state, today, range = 'week') {
   const r = range === 'week' ? volWeekRange(today) : null;
@@ -120,7 +128,7 @@ export function volPlanSplit(state, routine, split) {
   return { lbs, sets, muscles };
 }
 
-// This Monday–Sunday as planned: workouts already finished this week, plus the rotation over the
+// This Sunday–Saturday as planned: workouts already finished this week, plus the rotation over the
 // remaining training days (today included when it has no workout yet). The weekly volume goal.
 export function volPlannedWeek(state, today, todayRoutine) {
   const { start, end } = volWeekRange(today);

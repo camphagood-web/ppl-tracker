@@ -2,7 +2,7 @@
 
 **Live:** https://camphagood-web.github.io/ppl-tracker/ (GitHub Pages, served from the `gh-pages` branch)
 
-A private, single-user Push / Pull / Legs tracker for iPhone Safari. It has no server, no accounts and no network calls. Everything is saved on the device in `localStorage`, and it works fully offline.
+A private, single-user Push / Pull / Legs tracker for iPhone Safari. Everything is saved on the device in `localStorage` first, and it works fully offline. On the hosted site you can sign in with Google (Menu → Sync) to sync with your other devices through Firebase Cloud Firestore.
 
 ## What you get
 
@@ -20,11 +20,15 @@ A private, single-user Push / Pull / Legs tracker for iPhone Safari. It has no s
 2. **The single HTML file works well on a Mac** (double-click it) and as a portable copy. On iPhone, the Files app opens `.html` files in a preview that, as far as I know, doesn't run the app's JavaScript or keep its data. Treat it as a Mac copy and a fallback, not the main iPhone path.
 3. **Mac on home Wi-Fi (not for the gym):** `npm run serve`, then open `http://<your-mac-name>.local:8080` on the phone. This only works while the Mac is awake and on the same network. Plain HTTP means no offline cache, so don't rely on it at the gym.
 
-Whichever way you use it, **export a backup now and then** (Menu → Export backup). Data lives only on the device it was logged on.
+On the hosted site, sign in with Google once (Menu → Sync) and your data is backed up to Firestore and shared with your other devices. The single HTML file has no sync, so **export a backup now and then** there (Menu → Export backup).
 
 ## Add to Home Screen
 
 In Safari: open the served URL → Share button → **Add to Home Screen** → Add. The app opens full screen with the navy status bar. The home-screen app has its own storage, separate from Safari tabs. To carry data over, use Export / Import backup.
+
+## Sync (Firebase)
+
+Menu → **Sign in with Google** turns on sync. The phone keeps working offline; changes upload when there's signal, and changes from your other devices merge in (latest change wins). The menu shows Synced, Syncing, Offline or a problem. Sign out keeps everything on the phone. Only the hosted site syncs; the single HTML file stays local. Agents read history with `scripts/history.mjs` and a read-only key (see AGENTS.md). Security rules: `firestore.rules`.
 
 ## Changing the workout
 
@@ -38,33 +42,39 @@ The whole workout is in [`workouts.md`](workouts.md): exercises, sets, reps, sta
 - **Hold to start:** before the first set, the big crimson button reads "Start workout". Hold it 0.7 s to start the Elapsed clock.
 - **One-thumb logging:** then hold the same button 0.7 s to log the next set. A crimson fill sweeps across while you hold, and it confirms with a check and a haptic. Letting go early or a quick tap does nothing. Holding Space or Enter works too. You can also tap a set circle directly (they sit on the right for the thumb).
 - **Back:** after the red button logs a set, **‹ Back** appears beside it and undoes the last thing the button did, including finishing a workout.
-- **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight.
+- **Last time:** the bottom-left of each weight card shows each set's weight from the last time you did this split.
+- **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. Each set saves the weight showing when you log it, so a ramp shows as "135 · 145 · 155 lb" on the card, in the Calendar and in the summary. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight.
 - **Timing:** there is no rest timer (use the Watch). The Elapsed stat counts from the start of the workout.
 - **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email.
 
 ## Volume view
-- **Work done:** pounds moved, hard sets and sessions, for **This Week** (Mon–Sun) or **All Time**.
+- **Work done:** pounds moved, hard sets and sessions, for **This Week** (Sunday–Saturday, with a check for each day you trained) or **All Time**; swipe between the two cards.
 - **Weekly goal (This Week):** the pounds your planned week adds up to. That's the workouts finished this week plus the rotation over the remaining training days, every set at its rep target at your current weights. Bodyweight and walks count 0. There's nothing to set: it moves with your plan and your weights.
-- **Muscle volume:** a bar per muscle group against a 10 sets/week target. Toggle **Logged This Week** or **Planned This Week** (the same week the goal uses).
+- **Muscle volume:** a bar per muscle group showing sets done this week as "count / 10" against the 10 sets/week target line.
 
 ## Calendar view
 - A month grid with each finished workout marked by its split, today outlined with the split that's next, and rest days dimmed.
+- The ‹ › arrows change month; the calendar button beside › jumps back to today.
 - Tap any day to see that workout: duration, sets, pounds moved, and every exercise with sets done and weight. Today's panel has a button to open its split.
-- **Show upcoming** (off by default) projects the rotation over the coming training days.
+- **Show upcoming** (a switch, off by default) projects the rotation over the coming training days.
 
 ### Rules worth knowing
 - **Streak** = consecutive training days (Mon–Fri) with a completed session. Weekends never break it, and weekend sessions don't add to it. An unfinished today doesn't break it until the day is over.
 - A session is logged once per date + routine + split. Unchecking a set afterwards doesn't un-log it.
 
-## Share, export and backup
+## Menu, share and backup
 
-- **Share session** opens the iOS share sheet with a plain-text summary: date, routine, split, each exercise with sets done and weight, and duration.
-- **Copy summary** puts the same text on the clipboard.
-- **Email to me** opens Mail with subject `PPL session <date> <split>` and the summary as the body. No address is filled in, so you choose the recipient.
+The menu (••• at the top right of every view) has **Sync**, **Export backup** and **Clear this workout's sets**.
+
+- **Share / Copy / Email** a session from the completion screen after a workout: a plain-text summary with date, routine, split, each exercise with sets and weight, and duration.
 - **Export backup** saves `ppl-backup-YYYY-MM-DD.json`. On iPhone this goes through the share sheet (Save to Files / AirDrop); on desktop it downloads.
-- **Import backup** merges a backup into this device. For each weight and day, the latest change wins; sessions are combined. Importing the same file twice adds nothing.
+- **Import backup** (single HTML file only, where there is no sync) merges a backup into this device. For each weight and day, the latest change wins; sessions are combined.
 
-**Backing up the "database":** the database is the `ppl.v1` key in the browser's localStorage. Menu → Export backup is the backup. Keep the JSON in Files, iCloud Drive or email. To restore it, or to move to a new phone, use Menu → Import backup.
+With sync on, Firestore is the backup: a new phone fills in by signing in. Without sync, the data is the `ppl.v1` key in the browser's localStorage, and Export backup is the backup.
+
+## Appearance
+
+Follows the device's Light / Dark setting: navy with white text in dark, white with navy text in light. Crimson marks only interactive highlights in both.
 
 ## Deploy
 

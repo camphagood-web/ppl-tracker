@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0B1D3A">
-<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1D3A" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="color-scheme" content="dark light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,17 +16,23 @@
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8cmVjdCB3aWR0aD0iNTEyIiBoZWlnaHQ9IjUxMiIgZmlsbD0iIzBCMUQzQSIvPgogIDxjaXJjbGUgY3g9IjI1NiIgY3k9IjI1NiIgcj0iMTc4IiBmaWxsPSJub25lIiBzdHJva2U9IiNGRkZGRkYiIHN0cm9rZS1vcGFjaXR5PSIwLjIyIiBzdHJva2Utd2lkdGg9IjMiLz4KICA8ZyBmaWxsPSIjRkZGRkZGIj4KICAgIDxyZWN0IHg9IjEwNCIgeT0iMjQ5IiB3aWR0aD0iMzA0IiBoZWlnaHQ9IjE0IiByeD0iNyIvPgogICAgPHJlY3QgeD0iMTQwIiB5PSIxODAiIHdpZHRoPSIzMiIgaGVpZ2h0PSIxNTIiIHJ4PSI4Ii8+CiAgICA8cmVjdCB4PSIxODAiIHk9IjIwNCIgd2lkdGg9IjIyIiBoZWlnaHQ9IjEwNCIgcng9IjYiLz4KICAgIDxyZWN0IHg9IjM0MCIgeT0iMTgwIiB3aWR0aD0iMzIiIGhlaWdodD0iMTUyIiByeD0iOCIvPgogICAgPHJlY3QgeD0iMzEwIiB5PSIyMDQiIHdpZHRoPSIyMiIgaGVpZ2h0PSIxMDQiIHJ4PSI2Ii8+CiAgPC9nPgo8L3N2Zz4K" type="image/svg+xml">
 <link rel="apple-touch-icon" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAIAAACyr5FlAAAPy0lEQVR4nOydeYyjZR3Hn973dO6j05npHHuqCLJ4bFYWAq4GMEI0kSiICPEPEqOiGK+/TBADCWJI+MNwiGgiRiWKMWBcCUc43DUgsLDH3Efn6rTT+279TmvWyew8nWm3z/O+b/v7pGkmbffd9vd+39/zO57neY2OgcOMILZDzwiCA4mD4ELiILiQOAguJA6CC4mD4ELiILiQOAguJA6CC4mD4ELiILiQOAguJA6CC4mD4ELiILiQOAguJA6CC4mD4ELiILiQOAguJA6CC4mD4ELiILiQOAguJA6CC4mD4GJkzYTRaLBZLXhYLGY8G41GvU6n0wOdQa83GAz4TB4UQLFYesrlcslUOp3O4BmPXC7PmoYGFwdE4LBZ7Xaby2m3Wi14JVU6x3hEonGc6bIMSnrYEAM+oC9rxWDQl2QDPeEf4ggd7a3lIySTqVg8mUgkY4lkJpNljYuu8RZSm82mjjY31OBw2IvFYjyejMUT8QTOaTqbzbGLw2QywuU47DanA8e3we/E44loLLEWCjeeUBpHHLjKO9vd5es7GApHo3EJVzaE6IRbcjna29zwSWvB9UAwXPZADUAjiMPd4uxsb21pcUYiMVzB6+EoU4JWtwseC18jHI7ia4QjMaZxtC2Oro62vt5OhAvLK2s4H2q4ZOHAIJGe7g4ELv7F1UBwnWkWrYoDrqKvtwuBpH9pVSlXURk4Ek9vFwLbxSWtSkR74kAk6Bv0IMOELJBxMHXT4nL093VDIjNzfsStTFNoSRzIKgf7e51O+/SsX/2y2Ay8yKC3NxZLzC4saahSYjC7B5gWwCg+6vMiyhufmktrLWlMpTPLq0EUS4aH+lFWQV7NtIAGPAfSxT0jg7jgpuf8qFQyLYOinG/AgwIbJK7+uojaPQdS1LGRwaXlABwywk+mcfATUAvR6diIzwt3klK31lUtDgSenR1tZ8entRVh7Eg8kUKGNTzkRbFVzeUQlYrDajHv3zuczeXOTsw0ZK8rl88H1kKoiHg93ajd5VTpFNUoDqR/e8d88wtLi8sB1rgUiyy0HinkCyPD3rgqe3iqEwdaZhhNTp+disY1VhWojUQyhZEFcVVGfSGIusTR3YlyeNfpc1ON3QrfAsZNuBBkueghQytMNahIHF5PD1pop89NN0BWUi35fAEldhTKzCaTegqpapkmiKHEbDJCGQ3T764W/PD3z04hfxka6GPqQBXiwBVjNBgmZxZY0zMxPW80GuFEmQpQXhyoi9tt1ompOUaUgCkcdivMwpRGYXGgAIpc/8z4TJER/+fsxGxnmxuWYYqipDgQfnr6uhFnIEpnxCZgkNPjM0jcUPJhyqGYOFADHfT2IWtt2gi0MkjZzoxPDw140KtjCqGMOHQ6Hco+45OzTbUMpFqy2RxMNObzwlxMCZQRx6jPuxIIJlNpRlQEJgqEwiND/UwJFBAHyqB6vX5lNciIXbC8smYw6Ls62ph0ZIsDRZ7ens5xSlyrYXxqHkazldbbyUS2ODCgjE/OURBaFTDX5PT86LDsRofU3grkn85kg6EwI6oEwanFYrLZrPG4vPmn8jyHyWREtOFfWmVETSwsrvZ0tcOMTBbyxDE82D+/sEz1rprB4LLgXxnyymvLSRJHm9uFkDu4HmHERbAWCsNzoLLMpCBJHN7+Xmq61gWYcaC/l0lBhjjQQIrG4lpfcqISYMZ4IomGJROPDHGggdTYU4Ulg6De09vFxCM89EW0kSrtqVXVv7rxuquuP3al19O9+UVEZKdOTz761J/Q0WZaY2x44Ou3ff7gvhHEXptfRwH0j88ef/b5l3Z/KBgTFYFWt0v09gLCl0N+cP8ohsmq5s3eeetND937Xd67cKqHrvny3MIy0w4o/b363K8cdhvvA3fdc9+vn/4r2zV2m3V40HPqzCQTidhhBXF1Nperdkb1Dcc+WeFdmPjKw5czTXHVkUMVlAGu+9QRVg0wab5QED3bQ6w4ULSpocG242/GYZmm2DH5RHmQVQkM29MldiqhQHGg9epw2EOq3HanAYBhXU47jMyEIfDQne3uEFW9hIFaM/QhdJ6pQHF0tLeuaXm7NPUD83a0a1AcqPJaLGbN7YKlLSLROIwsrhUn6rhwG4E1GW7DaDQcuvSgyfi/H/Lu++NKRTmo6HzwwFj5b+RoJ996T8IM2WAo3N7mRrGECUCUOGCpeb/wUsQnrrjkD088sDkXyOfz9z/85L0PPsbk8qO77/jeN24rb61fJhyJfeH2e1478TYTCf4XVEsFiUPUsIIqjYQx5as3f3ZLlojT87UvfY7JBd7rjltu2qwMVkpf8fWYYDCywNRMDELE4XTY5Wwl0L1dwaOnu2PLeRJNsbh9oaJbSj0mlc5UrrDVjBhxOO0UikoDHW+XmFKpEHG4HPZYc+zLowZisQQMzgQgRByof2tlH9YGIJ5MacZzmM0mnU538be9IXZJJpPV63UwO6s39RcHqjJJNW1s1QykUhmLJsRhtVhUvjFv45FKpS3m+i/Gr38RDP6NxCEZGFzETg0iPIeZ5hJLBgbXxrACCdPeCpJJpdMiPEf9hxXUktF2YoREMtmc0SjgVLJ6g9I1LaKXTLFY3DKpvS7UXxx6na5QoAWxUsnnC3oBW0MJEIdeX8FzdLa3fvqaw5VXA/f3dbOKXH3kCiTM+GPE5932A9//5u0yV2zz9uzC1/vht+9gpakFFQ+w8ZPLn+QxM7/4/PFXeXeZhMFF9BrrvG4Fyrj8wwdOvHlq23dNJuPMW39TdvtE7RKOxHyXXc8rPV9x2QdOvvVefS+JOg9UqONW2Nb+6OHLSRk1425xHuUv2IHzqPtM9DoPKxBuhX0Rqf5xkUg2YJ21VtYvTx0vv/7mu6cnGFETp85MwoC8dyuHerVRd8+xMebp9Poi54t+/NhXPnPN4Y9ccqDCQW67+YbKMekLr5wsz8384k3HRreLSe976AnJAekPvnX7ha9PTM8//czfWSkgvfrIoQpHWFhcefJ3ldbKvvHvd46/9C/eu+UBpe4/uf7ZCmIO5NwVVPzc8VfxqHCEa49+dCdxnHjwkd+wjSjs4Lbi+NkvnpB5Rx9kCtuKY3J6/qc/35jqfPddt+wojvIna/0CehG3EBQgDgGREVEZg4AxhYkQBypgeoX26m5acDWiDsbqTf0v8VwuJ3M7RIKVCkg5Af2s+osjlc5YlbsLRHOClmxawP0063+Jp8VMPCEqYDGbUgKmSdTfc5QmnpA4pIJOk4j6mADPkcnSsCIZzQwrgmYlERXA1Shi3q6IbGWjGkP6kEbZ1CKKfkKqVYlkStACPeJCWpwOQYtPhYgjEo07nSQOScDUMDgTgBBxRGNxJ3kOWcDUMDgTgCjPgRBJ8iYZzYnRaECRQ9CGF6I6ZPFEskX8yHL/w0+GI7HNryAuu++hx2W2ZHn/Kb4Yvh4TjLiAg4nbEwzOw+12id677bUTbw9dep0aNoy798HHHnns9/I3jIORBQUcTJw41sPRfXt8M3OLoifd4AS8fvIdpgIgygoztUSg0+na29zvC9seX+Cwgj6htBtONSdtblcmnRG3/ZrAWTmrgZDQzZcJuI1VkXtECxRHILje6nbRrDBBwLBwzIG1EBOGwDOXzeYwuMD1MUIA8MrIU4TGvGIv6417gnRXfU+QlcAOV8OW9FX9LO9005kaMg4YtoZ72VSFWHEE1yOo0lS7yu0fL75R4V14o3++fIJpijdOvlN5e8W/PPciqwYMKEhVRCftwid7Li4FPL1dVV0Zjz71DPR07dGPXfgWEuOfPPDLKa3donZ8au7GW+/+8Xfu3HY54AuvnHz8t39m1eDt614Uf+N34TcABJd+aN/45BxtW1svXE77qG/gP++eEb1sS0YqsbgM59HJiDoBT+xfWpGwoE+GOBA3ORx2FzXx6wHMaLNZV6Xcy0aGOBAoLCyuDA/162ix08UBA8KMC/4VOSuBJVWo4DwK+UINaS2xmd7uDhQ2VkUWvjYjr3w5ObPg6elEZsuImjCZjH09nZPT80wW8sSB/hAK6pV3AyMqANPBZ8jcHVpq42Pev+J02ttbWxhRJTCaw2GDAZlEpIqjUCjAK/oGPSLu/9DAWCxmGA2mk7kjDZMsDrYx9zixtLK2Z2SQMpddAkPBXDCa/DujKdBP9y+twoUM9PcwYhcMentzuZxffLH8QpSZbHFucrattaWVuvk7ARPhcW5yjimBMuJAsj4xNT8y1G+zWhjBAcaBidCWkjyZ/jyKTdNCH252fmnv2BBtA7QtMEt5hraCt1I0mN0DTCFQ+UD4jfQd9Q/JcbjK0ev1B/eNLC2vBoIyeijcr8EUBWX1YCi8b8xHyct5YIr9e3xrwfUdZ8SJRvnZv4jDE8nkKOf+B00IEtd4PKlIerIFVUwNx8iay+cRfLGmBxdJOpOZmV9kKkAt6wamZ/3pTHbvaPMWx8qjCVonuFSYOlAyIN1CNBY3GPSo+YTWo80WnxoMhgOlOAOVUKYaVCQOtjGzPFXIF0Z83lA40jw3ikPWun/PsH9xZS0UZmpCXeIAyVQ6lU4jKEOimxGwQ57acDnte0YHMaqGhS2WrxnViYOVNquMROPDQ169Qd/Yc9Y9vV19PV1nJ2bFLYa+GNQoDlaqr6P+09XZ1t3Zth6ONV4IgiAD0bdBrz87MSNhG4/aUKk4WGlacmg9omM6hCDI+3k3vtMiDrsNQ8lqILSwKHXyTrWova8B/4GRZWx4YD0Sgym17kKQr3o93W6XE31p9d/xTr2e4zyoj6GQjKvNN9ifzWRTmr2LYHtry9jIILQ+ObOgVKO1KmQsh6wXSPnQpUMtZGrWr61ExmIxDw96MDLOLixpaHzUkjjKIPeDRGKJ5OJyQP2eGbJASgK3NzPnlz/P7yLRnjjKdLS5e7s7UBRBg0qdA43NaoEsrBYzRBxcjzANolVxlHG3OPt6OvP5AmJV9ZQK4CcgCwx/kIXm9pnZjLbFUQbXaEd7q8NujcWTyH6VUgk00Yo8xGFDEyAgd/WRIBpBHOeBI8Fw43Ta18NR1FjxEN2g2di1zeVwuRyQBUIKdM4i6quC10xDiaMMagm4fFtcToSu+BvnLBKN4bleNRIcswWCcOJhxzGhBvST4bQar4zbgOLYDE4kTmH5ROIqRwK80dhLpfG8y9EHR8CwhYe19Gw2m+CNIDUIoo6CUycNLo4tGI2G82caJ9poNOpx8qEavQ5tjvJtHlBzK2xQLJaecrkcooeynvBQbR9EBM21LACntnTR0+5ku4K2Fya4kDgILiQOgguJg+BC4iC4kDgILiQOgguJg+BC4iC4kDgILiQOgguJg+BC4iC4kDgILiQOgguJg+BC4iC4kDgILiQOgguJg+BC4iC4kDgILiQOgguJg+BC4iC4kDgILv8FAAD//+HyDIoAAAAGSURBVAMAIarht2hjnwEAAAAASUVORK5CYII=">
 <style>
-/* PPL Tracker. Navy / white, crimson only on interactive highlights. 1px lines, no shadows, no gradients. */
+/* PPL Tracker. Navy / white, crimson only on interactive highlights. 1px lines, no shadows, no gradients.
+   Follows the device: dark is navy with white text, light is white with navy text.
+   --navy is the page background and --white the text color (they swap in light mode); --on-accent stays white on crimson. */
 :root {
+  color-scheme: dark light;
   --navy: #0B1D3A;
   --navy-up: #10264A;
   --white: #FFFFFF;
+  --fg-rgb: 255, 255, 255;
+  --on-accent: #FFFFFF;
   --crimson: #D92638;
-  --dim: rgba(255, 255, 255, 0.64);
-  --faint: rgba(255, 255, 255, 0.40);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-mid: rgba(255, 255, 255, 0.22);
-  --line-strong: rgba(255, 255, 255, 0.85);
+  --scrim: rgba(4, 12, 26, 0.72);
+  --dim: rgba(var(--fg-rgb), 0.64);
+  --faint: rgba(var(--fg-rgb), 0.40);
+  --line: rgba(var(--fg-rgb), 0.12);
+  --line-mid: rgba(var(--fg-rgb), 0.22);
+  --line-strong: rgba(var(--fg-rgb), 0.85);
   --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
   --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
   --display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", system-ui, sans-serif;
@@ -33,10 +40,25 @@
   --sab: env(safe-area-inset-bottom, 0px);
   --sal: env(safe-area-inset-left, 0px);
   --sar: env(safe-area-inset-right, 0px);
+  --dock-h: 81px; /* the red-button dock above the tab bar; the list stops 16px above it */
+  --nav-h: 45px; /* the bottom Workout | Volume | Calendar bar, without the home-indicator inset */
   --pad: 16px;
   --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --spring-soft: cubic-bezier(0.22, 1.2, 0.36, 1);
   --out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --navy: #FFFFFF;
+    --navy-up: #F3F5F9;
+    --white: #0B1D3A;
+    --fg-rgb: 11, 29, 58;
+    --scrim: rgba(11, 29, 58, 0.32);
+    --dim: rgba(var(--fg-rgb), 0.68);
+    --faint: rgba(var(--fg-rgb), 0.48);
+    --line: rgba(var(--fg-rgb), 0.13);
+    --line-mid: rgba(var(--fg-rgb), 0.24);
+  }
 }
 @supports (transition-timing-function: linear(0, 1)) {
   :root {
@@ -58,7 +80,7 @@ button { background: none; border: 0; padding: 0; margin: 0; cursor: pointer; to
 :focus { outline: none; }
 :focus-visible { outline: 2px solid var(--crimson); outline-offset: 2px; }
 [hidden] { display: none !important; }
-::selection { background: rgba(255, 255, 255, 0.28); color: var(--white); }
+::selection { background: rgba(var(--fg-rgb), 0.28); color: var(--white); }
 svg { display: block; }
 
 /* tactile press: quick squeeze on touch, spring back on release */
@@ -67,7 +89,7 @@ svg { display: block; }
 
 .app {
   max-width: 480px; margin: 0 auto;
-  padding: calc(var(--sat) + 10px) calc(var(--sar) + var(--pad)) calc(var(--sab) + 190px) calc(var(--sal) + var(--pad));
+  padding: calc(var(--sat) + 10px) calc(var(--sar) + var(--pad)) calc(var(--sab) + var(--nav-h) + var(--dock-h) + 16px) calc(var(--sal) + var(--pad));
 }
 
 /* ---------- header ---------- */
@@ -82,7 +104,7 @@ svg { display: block; }
   display: grid; place-items: center;
 }
 .icon-btn svg { width: 22px; height: 22px; fill: var(--white); }
-.icon-btn:active { background: rgba(255, 255, 255, 0.08); }
+.icon-btn:active { background: rgba(var(--fg-rgb), 0.08); }
 
 .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 15px 0 16px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .stat { padding: 10px 0; display: flex; flex-direction: column; gap: 2px; }
@@ -95,7 +117,7 @@ svg { display: block; }
 .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border: 1px solid var(--line-mid); border-radius: 14px; }
 .seg-thumb {
   position: absolute; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 11px;
-  border: 1px solid var(--line-strong); background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--line-strong); background: rgba(var(--fg-rgb), 0.06);
   transition: transform 0.55s var(--spring);
 }
 #routineSeg[data-pos="1"] .seg-thumb { transform: translateX(100%); }
@@ -154,7 +176,6 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .card.is-done { opacity: 0.55; }
 .card.is-done.is-open { opacity: 0.85; }
 .card-head { width: 100%; min-height: 60px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; text-align: left; border-radius: 18px; }
-.card-idx { font: 500 11px/1 var(--mono); color: var(--faint); letter-spacing: 0.06em; width: 18px; flex: none; }
 .card-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .card-name { font: 600 17px/1.2 var(--display); letter-spacing: -0.01em; overflow-wrap: anywhere; }
 .card-meta { font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }
@@ -170,11 +191,16 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .card-body { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 0.45s var(--out); }
 .card.is-collapsed .card-body { grid-template-rows: 0fr; }
 .card-inner { overflow: hidden; min-height: 0; }
+/* An open card's clip box reaches 16px past its edges, so a set circle's ripple and pulse can spread
+   over the card header (bodyweight cards have no weight control above the circles). Layout is unchanged:
+   the negative margin cancels the padding. The extended box ignores taps so the header stays tappable. */
+.card:not(.is-collapsed) .card-inner { margin: -16px; padding: 16px; pointer-events: none; }
+.card:not(.is-collapsed) .card-content { pointer-events: auto; }
 .card-content { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 12px; }
 
 .stepper { display: grid; grid-template-columns: 56px 1fr 56px; align-items: center; border: 1px solid var(--line); border-radius: 14px; height: 52px; }
 .step { height: 50px; font: 600 16px/1 var(--display); color: var(--white); border-radius: 13px; }
-.step:active { background: rgba(255, 255, 255, 0.08); }
+.step:active { background: rgba(var(--fg-rgb), 0.08); }
 .weight { display: flex; align-items: baseline; justify-content: center; gap: 4px; height: 50px; border-left: 1px solid var(--line); border-right: 1px solid var(--line); padding-top: 11px; cursor: text; }
 .weight input {
   width: 4.2ch; background: transparent; border: 0; padding: 0; text-align: right;
@@ -184,7 +210,11 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .weight span { font: 500 12px/1 var(--mono); color: var(--dim); }
 .weight.bump input { animation: bump 0.5s var(--spring); }
 
-.sets { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; } /* right-thumb reach */
+/* Last time's weights sit bottom-left beside the circles; when both don't fit on one line (5 sets),
+   wrap-reverse drops the weights onto their own line below the circles instead of squeezing them. */
+.sets-row { display: flex; flex-wrap: wrap-reverse; align-items: center; justify-content: space-between; gap: 10px; }
+.sets-prev { white-space: nowrap; font: 500 12px/1.4 var(--mono); letter-spacing: 0.04em; color: var(--faint); }
+.sets { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-left: auto; } /* right-thumb reach */
 .pill {
   position: relative; width: 52px; height: 52px; border-radius: 26px; border: 1px solid var(--line-mid);
   display: grid; place-items: center; isolation: isolate;
@@ -201,11 +231,11 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 }
 .pill:active { transform: scale(0.88); transition-duration: 0.08s; transition-timing-function: var(--out); }
 .pill-n { font: 600 16px/1 var(--display); transition: opacity 0.15s, transform 0.3s var(--spring); }
-.pill-check { position: absolute; width: 24px; height: 24px; fill: none; stroke: var(--white); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.pill-check { position: absolute; width: 24px; height: 24px; fill: none; stroke: var(--on-accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
 .pill-check path { stroke-dasharray: 22; stroke-dashoffset: 22; transition: stroke-dashoffset 0.3s var(--out); }
 .pill.wide .pill-check { position: static; margin-right: 8px; display: none; }
 .pill.wide .pill-n { font-size: 15px; }
-.pill[aria-pressed="true"] { border-color: var(--crimson); }
+.pill[aria-pressed="true"] { border-color: var(--crimson); color: var(--on-accent); }
 .pill[aria-pressed="true"]::before { transform: scale(1); }
 .pill[aria-pressed="true"] .pill-n { opacity: 0; transform: scale(0.4); }
 .pill.wide[aria-pressed="true"] .pill-n { opacity: 1; transform: none; }
@@ -222,36 +252,37 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 
 /* ---------- dock: primary action ---------- */
 .dock {
+  /* runs to the screen's bottom edge behind the tab bar (z-index 11), so no gap can open between them */
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  padding: 10px calc(var(--sar) + var(--pad)) calc(var(--sab) + 12px) calc(var(--sal) + var(--pad));
+  padding: 10px calc(var(--sar) + var(--pad)) calc(var(--sab) + var(--nav-h) + 12px) calc(var(--sal) + var(--pad));
   background: var(--navy); border-top: 1px solid var(--line);
   transition: transform 0.5s var(--spring-soft);
 }
-.dock.is-hidden { transform: translateY(110%); }
+.dock.is-hidden { transform: translateY(100%); }
 .dock > * { max-width: 448px; margin-left: auto; margin-right: auto; }
 .chip { min-width: 64px; height: 44px; padding: 0 14px; border-radius: 22px; border: 1px solid var(--line-mid); font: 600 14px/1 var(--sans); }
-.chip:active { background: rgba(255, 255, 255, 0.1); }
+.chip:active { background: rgba(var(--fg-rgb), 0.1); }
 .chip[aria-pressed="true"] { border-color: var(--crimson); color: var(--white); background: rgba(217, 38, 56, 0.16); }
 
 .cta {
-  width: 100%; min-height: 58px; border-radius: 18px; background: var(--crimson); color: var(--white);
+  width: 100%; min-height: 58px; border-radius: 18px; background: var(--crimson); color: var(--on-accent);
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 8px 16px;
 }
 .cta:active { transform: scale(0.97); }
 .cta-k { font: 600 11px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; }
 .cta-v { font: 600 17px/1.15 var(--display); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.cta.alt { background: transparent; border: 1px solid var(--crimson); }
+.cta.alt { background: transparent; border: 1px solid var(--crimson); color: var(--white); } /* page text color: white in dark, navy in light */
 
 /* hold-to-confirm: press and hold 0.7 s, a crimson fill sweeps across, then a check pops */
 .dock-row { display: flex; align-items: stretch; gap: 8px; }
 .cta-wrap { position: relative; flex: 1; min-width: 0; }
 .cta.hold { position: relative; overflow: hidden; isolation: isolate; border: 1px solid var(--crimson); transition: transform 0.45s var(--spring), background-color 0.18s, opacity 0.2s; }
-.cta.hold.holding { background-color: rgba(217, 38, 56, 0.2); }
+.cta.hold.holding { background-color: rgba(217, 38, 56, 0.2); color: var(--white); }
 .cta-fill { position: absolute; inset: -1px; z-index: -1; background: var(--crimson); transform-origin: left center; transform: scaleX(0); pointer-events: none; }
 .cta.hold .cta-k, .cta.hold .cta-v { transition: opacity 0.15s, transform 0.4s var(--spring); }
 .cta.hold.confirmed .cta-k, .cta.hold.confirmed .cta-v { opacity: 0; transform: scale(0.92); }
 .cta-check { position: absolute; left: 50%; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: 0; transform: scale(0.4); pointer-events: none; }
-.cta-check svg { width: 30px; height: 30px; fill: none; stroke: var(--white); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
+.cta-check svg { width: 30px; height: 30px; fill: none; stroke: var(--on-accent); stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 .cta.hold.confirmed .cta-check { animation: checkPop 0.62s var(--spring) forwards; }
 .cta-hint {
   position: absolute; left: 50%; bottom: calc(100% + 8px); z-index: 2; padding: 7px 12px; border-radius: 12px;
@@ -267,7 +298,7 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
   animation: backIn 0.45s var(--spring);
 }
 .back-btn svg { width: 22px; height: 22px; fill: none; stroke: var(--white); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.back-btn:active { background: rgba(255, 255, 255, 0.08); }
+.back-btn:active { background: rgba(var(--fg-rgb), 0.08); }
 .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- completion overlay ---------- */
@@ -299,13 +330,13 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .share-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 20px 0 12px; animation: rise 0.6s var(--spring) 1.15s both; }
 .tile { min-height: 72px; border: 1px solid var(--line-mid); border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; font: 600 13px/1 var(--sans); }
 .tile svg { width: 22px; height: 22px; fill: none; stroke: var(--white); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.tile:active { background: rgba(255, 255, 255, 0.08); }
+.tile:active { background: rgba(var(--fg-rgb), 0.08); }
 .c-done { animation: rise 0.6s var(--spring) 1.25s both; }
 .c-done .cta-k { font: 600 17px/1 var(--display); letter-spacing: 0; text-transform: none; }
 
 /* ---------- bottom sheet ---------- */
 .sheet-wrap { position: fixed; inset: 0; z-index: 40; }
-.sheet-scrim { position: absolute; inset: 0; background: rgba(4, 12, 26, 0.72); animation: fadeIn 0.25s var(--out); }
+.sheet-scrim { position: absolute; inset: 0; background: var(--scrim); animation: fadeIn 0.25s var(--out); }
 .sheet {
   position: absolute; left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto;
   max-width: 480px; margin: 0 auto; background: var(--navy); border: 1px solid var(--line-mid); border-bottom: 0;
@@ -319,12 +350,12 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .sheet-k { font: 500 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); padding: 8px 0 4px; }
 .row { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 10px; text-align: left; border-radius: 10px; font: 500 16px/1.2 var(--sans); }
 .row small { font: 500 11px/1 var(--mono); color: var(--faint); letter-spacing: 0.04em; }
-.row:active { background: rgba(255, 255, 255, 0.06); }
+.row:active { background: rgba(var(--fg-rgb), 0.06); }
 .sheet-close { width: 100%; min-height: 50px; margin-top: 12px; border: 1px solid var(--line-mid); border-radius: 14px; font: 600 16px/1 var(--sans); }
 
 /* ---------- toast ---------- */
 .toast {
-  position: fixed; left: 50%; bottom: calc(var(--sab) + 96px); z-index: 50; max-width: calc(100% - 40px);
+  position: fixed; left: 50%; bottom: calc(var(--sab) + var(--nav-h) + 96px); z-index: 50; max-width: calc(100% - 40px);
   padding: 11px 16px; border-radius: 14px; background: var(--navy); border: 1px solid var(--line-strong);
   font: 500 14px/1.3 var(--sans); text-align: center;
   opacity: 0; transform: translate(-50%, 12px) scale(0.96); pointer-events: none;
@@ -359,14 +390,17 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
   .pill.is-next::after { animation: none !important; opacity: 0; }
 }
 
-/* ---------- Workout | Volume switch ---------- */
-.views { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 12px; border-bottom: 1px solid var(--line); }
+/* ---------- Workout | Volume | Calendar: bottom tab bar, under the dock ---------- */
+.views {
+  position: fixed; left: var(--sal); right: var(--sar); bottom: 0; z-index: 11; display: grid; grid-template-columns: repeat(3, 1fr);
+  padding-bottom: var(--sab); background: var(--navy); border-top: 1px solid var(--line);
+}
 .view-btn {
   min-height: 44px; font: 600 12px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint);
 }
 .view-btn[aria-selected="true"] { color: var(--white); }
 .views-ink {
-  position: absolute; left: 0; bottom: -1px; width: calc(100% / 3); height: 2px;
+  position: absolute; left: 0; top: -1px; width: calc(100% / 3); height: 2px;
   display: flex; justify-content: center; transition: transform 0.55s var(--spring);
 }
 .views-ink::before { content: ""; width: 44px; height: 2px; border-radius: 2px; background: var(--crimson); }
@@ -374,14 +408,42 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .views[data-active="calendar"] .views-ink { transform: translateX(200%); }
 
 /* the Volume and Calendar views replace the whole workout screen; logging UI stays untouched */
-body:is([data-view="volume"], [data-view="calendar"]) :is(.top, #sticky, #dayNote, #doneBanner, #list, .app > .foot, #dock) { display: none !important; }
-body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: calc(var(--sab) + 28px); }
+body:is([data-view="volume"], [data-view="calendar"]) :is(.app > .top, #sticky, #dayNote, #doneBanner, #list, .app > .foot, #dock) { display: none !important; }
+body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: calc(var(--sab) + var(--nav-h) + 28px); }
+
+/* back to Workout: rise in like the other two views */
+body.view-in :is(.app > .top, #sticky, #dayNote, #doneBanner, #list) { animation: rise 0.45s var(--spring); }
+@media (prefers-reduced-motion: reduce) { body.view-in :is(.app > .top, #sticky, #dayNote, #doneBanner, #list) { animation: none; } }
 
 /* ---------- Volume view ---------- */
 .vol { animation: rise 0.45s var(--spring); }
-.vol-head .title { margin-bottom: 16px; }
-.vol-seg[data-pos="1"] .seg-thumb { transform: translateX(100%); }
-.vol-seg-sm .seg-btn { font-size: 14px; letter-spacing: -0.01em; }
+.vol-head { margin-bottom: 16px; }
+/* This Week | All Time: swipeable cards of equal size */
+.vol-cards {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 100%; gap: 12px; align-items: stretch;
+  margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad); scroll-padding: 0 var(--pad);
+  overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none;
+}
+.vol-cards::-webkit-scrollbar { display: none; }
+.vol-card { margin-top: 0; scroll-snap-align: start; scroll-snap-stop: always; display: flex; flex-direction: column; }
+.vol-card .vol-hero-row { margin-top: auto; }
+.vol-all-v { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 8px 16px 20px; }
+.vol-all-v .vol-num { font: 700 clamp(56px, 19vw, 84px)/0.95 var(--display); letter-spacing: -0.04em; overflow-wrap: anywhere; }
+.vol-dots { display: flex; justify-content: center; gap: 0; margin-top: 4px; }
+.vol-dots button { width: 28px; height: 24px; display: grid; place-items: center; }
+.vol-dots button::before { content: ""; width: 6px; height: 6px; border-radius: 3px; background: var(--line-mid); transition: background-color 0.2s, width 0.25s var(--out); }
+.vol-dots button[aria-current="true"]::before { width: 16px; background: var(--white); }
+
+/* Sun–Sat circles on This Week */
+.vol-week { list-style: none; margin: 0; padding: 0 16px 16px; display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.vol-wd { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+.vol-wd-c { width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-mid); display: grid; place-items: center; }
+.vol-wd-c svg { width: 18px; height: 18px; fill: none; stroke: var(--navy); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.vol-wd.is-done .vol-wd-c { background: var(--white); border-color: var(--white); }
+.vol-wd.is-missed .vol-wd-c { background: var(--line); border-color: transparent; }
+.vol-wd.is-today .vol-wd-c { outline: 2px solid var(--crimson); outline-offset: 2px; }
+.vol-wd-l { font: 500 9px/1 var(--mono); letter-spacing: 0.08em; color: var(--faint); }
+.vol-wd.is-today .vol-wd-l { color: var(--white); }
 
 .vol-hero { margin-top: 14px; border: 1px solid var(--line-strong); border-radius: 18px; background: var(--navy-up); overflow: hidden; }
 .vol-hero-k { padding: 16px 16px 0; font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
@@ -390,9 +452,10 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
 .vol-unit { font: 600 16px/1 var(--mono); letter-spacing: 0.06em; color: var(--dim); }
 .vol-goal { padding: 0 16px 16px; }
 .vol-goal[hidden] { display: none; }
-.vol-goal-plan { margin: 8px 0 0; font: 500 10px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
 .vol-goal-text { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.vol-goal-line { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .vol-goal-n { font: 600 15px/1.2 var(--sans); }
+.vol-goal-pct { flex: none; font: 600 15px/1.2 var(--sans); }
 .vol-goal-track { height: 6px; margin-top: 10px; border-radius: 3px; background: var(--line); overflow: hidden; }
 .vol-goal-fill { height: 100%; background: var(--white); transform: scaleX(0); transform-origin: left center; transition: transform 0.75s var(--spring); }
 @media (prefers-reduced-motion: reduce) { .vol-goal-fill { transition: none; } }
@@ -415,7 +478,8 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
 .vbar-top { display: flex; align-items: center; gap: 10px; margin-bottom: 9px; }
 .vbar-name { flex: 1; min-width: 0; font: 600 15px/1.2 var(--display); color: var(--dim); transition: color 0.3s; }
 .vbar.is-hit .vbar-name { color: var(--white); }
-.vbar-n { font: 600 16px/1 var(--display); min-width: 2ch; text-align: right; }
+.vbar-n { font: 600 16px/1 var(--display); min-width: 2ch; text-align: right; white-space: nowrap; }
+.vbar-n small { font: 500 12px/1 var(--mono); color: var(--faint); }
 .vchip {
   min-width: 78px; padding: 5px 7px; border: 1px solid var(--line-mid); border-radius: 7px; text-align: center;
   font: 600 10px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
@@ -424,7 +488,7 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
 .vchip-high { border-color: var(--white); color: var(--white); }
 .vbar-track { position: relative; height: 8px; border-radius: 4px; background: var(--line); outline: 1px solid transparent; outline-offset: 0; }
 .vbar-fill {
-  position: absolute; inset: 0; border-radius: 4px; background: rgba(255, 255, 255, 0.42);
+  position: absolute; inset: 0; border-radius: 4px; background: rgba(var(--fg-rgb), 0.42);
   transform-origin: left center; transform: scaleX(0); transition: transform 0.85s var(--spring-soft), background-color 0.3s;
 }
 .vbar.is-hit .vbar-fill { background: var(--white); }
@@ -440,15 +504,20 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
 
 
 @keyframes volHit {
-  0% { outline-color: rgba(255, 255, 255, 0.9); outline-offset: 0; }
-  100% { outline-color: rgba(255, 255, 255, 0); outline-offset: 6px; }
+  0% { outline-color: rgba(var(--fg-rgb), 0.9); outline-offset: 0; }
+  100% { outline-color: rgba(var(--fg-rgb), 0); outline-offset: 6px; }
 }
 
 /* ---------- Calendar view ---------- */
 .cal { animation: rise 0.45s var(--spring); }
-.cal-head .title { margin-bottom: 14px; }
-.cal-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cal-head { margin-bottom: 14px; }
+.cal-bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; } /* month stays centered */
+.cal-bar > #calPrev { justify-self: start; }
+.cal-bar > .cal-bar-end { justify-self: end; }
 .cal-bar .icon-btn svg { fill: none; stroke: var(--white); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.cal-bar-end { display: flex; align-items: center; gap: 4px; }
+.cal-go-today svg text { fill: var(--white); stroke: none; font: 700 7.5px/1 var(--display); }
+.cal-go-today.is-here { opacity: 0.4; }
 .cal-month { margin: 0; font: 600 17px/1.2 var(--display); }
 .cal-dow { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 14px 0 6px; }
 .cal-dow span { text-align: center; font: 500 10px/1 var(--mono); letter-spacing: 0.12em; color: var(--faint); }
@@ -461,28 +530,37 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
 .cal-n { font: 600 14px/1 var(--sans); }
 .cal-split { min-height: 11px; font: 500 9px/1.1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; max-width: 100%; }
 .cal-day.is-rest .cal-n { color: var(--faint); }
-.cal-day.is-done { background: rgba(255, 255, 255, 0.12); }
+.cal-day.is-done { background: rgba(var(--fg-rgb), 0.12); }
 .cal-day.is-done .cal-split { color: var(--white); }
 .cal-day.is-next .cal-split { color: var(--white); }
 .cal-day.is-planned .cal-split { color: var(--faint); }
 .cal-day.is-today { border-color: var(--white); }
 .cal-day.is-selected { border-color: var(--crimson); }
-.cal-day:active { background: rgba(255, 255, 255, 0.08); }
+.cal-day:active { background: rgba(var(--fg-rgb), 0.08); }
 
 .cal-toggle {
-  width: 100%; min-height: 52px; margin-top: 14px; padding: 8px 0; display: grid; grid-template-columns: 24px 1fr; column-gap: 12px; align-items: center;
+  width: 100%; min-height: 52px; margin-top: 14px; padding: 8px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px;
   text-align: left; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 15px;
 }
-.cal-toggle small { grid-column: 2; font: 500 10px/1.3 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--faint); }
-.cal-toggle-box { grid-row: 1 / span 2; width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--line-mid); }
-.cal-toggle[aria-pressed="true"] .cal-toggle-box { padding: 5px; background: var(--crimson); background-clip: content-box; border-color: var(--crimson); }
+/* iOS-style switch: gray track when off, crimson when on; the white knob slides across */
+.cal-switch {
+  position: relative; flex: none; width: 51px; height: 31px; border-radius: 16px; background: rgba(var(--fg-rgb), 0.16);
+  transition: background-color 0.25s var(--out);
+}
+.cal-switch i {
+  position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: var(--on-accent);
+  transition: transform 0.25s var(--out);
+}
+.cal-toggle[aria-pressed="true"] .cal-switch { background: var(--crimson); }
+.cal-toggle[aria-pressed="true"] .cal-switch i { transform: translateX(20px); }
+@media (prefers-reduced-motion: reduce) { .cal-switch, .cal-switch i { transition: none; } }
 
 .cal-detail { margin-top: 18px; }
 .cal-d-date { font: 500 11px/1.2 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--dim); }
 .cal-d-title { margin: 6px 0 0; font: 700 26px/1.1 var(--display); letter-spacing: -0.015em; }
-.cal-d-title small { margin-left: 6px; font: 500 11px/1 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); }
+.cal-session .cal-d-title { text-align: center; } /* finished workouts center their split; today and planned days stay left */
 .cal-d-note { margin: 8px 0 0; color: var(--dim); font-size: 15px; }
-.cal-go { margin-top: 12px; }
+.cal-go { margin-top: 14px; }
 .cal-session + .cal-session { margin-top: 22px; }
 .cal-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 12px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
 .cal-stats > div { padding: 10px 0; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -497,12 +575,6 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
 </head>
 <body>
 <div class="app" id="app">
-  <nav class="views" role="tablist" aria-label="View" id="viewNav" data-active="workout">
-    <button class="view-btn press" type="button" role="tab" data-view="workout" aria-controls="list" aria-selected="true">Workout</button>
-    <button class="view-btn press" type="button" role="tab" data-view="volume" aria-controls="volume" aria-selected="false">Volume</button>
-    <button class="view-btn press" type="button" role="tab" data-view="calendar" aria-controls="calendar" aria-selected="false">Calendar</button>
-    <span class="views-ink" aria-hidden="true"></span>
-  </nav>
   <section class="vol" id="volume" aria-label="Volume summary" hidden></section>
   <section class="cal" id="calendar" aria-label="Calendar" hidden></section>
 
@@ -551,7 +623,6 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
 
   <main class="list" id="list"></main>
 
-  <p class="foot">Saved on this device only. Use Menu → Export backup to move data.</p>
 </div>
 
 <div class="dock" id="dock">
@@ -570,6 +641,14 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
     </div>
   </div>
 </div>
+
+<!-- Workout | Volume | Calendar: a bottom tab bar, under the red button -->
+<nav class="views" role="tablist" aria-label="View" id="viewNav" data-active="workout">
+  <button class="view-btn press" type="button" role="tab" data-view="workout" aria-controls="list" aria-selected="true">Workout</button>
+  <button class="view-btn press" type="button" role="tab" data-view="volume" aria-controls="volume" aria-selected="false">Volume</button>
+  <button class="view-btn press" type="button" role="tab" data-view="calendar" aria-controls="calendar" aria-selected="false">Calendar</button>
+  <span class="views-ink" aria-hidden="true"></span>
+</nav>
 
 <div class="overlay" id="complete" role="dialog" aria-modal="true" aria-labelledby="cTitle" hidden>
   <div class="c-card">
@@ -598,18 +677,15 @@ body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: cal
   <div class="sheet-scrim" data-close></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="sheet-handle" aria-hidden="true"></div>
-    <div class="sheet-group">
-      <div class="sheet-k">This session</div>
-      <button class="row press" type="button" data-share="share"><span>Share session</span><small>iOS share sheet</small></button>
-      <button class="row press" type="button" data-share="copy"><span>Copy summary</span><small>Plain text</small></button>
-      <button class="row press" type="button" data-share="email"><span>Email to me</span><small>Opens Mail</small></button>
+    <div class="sheet-group" id="syncGroup" hidden>
+      <div class="sheet-k">Sync</div>
+      <button class="row press" type="button" id="syncBtn"><span>Sign in with Google</span><small></small></button>
+      <button class="row press" type="button" id="signOutBtn" hidden><span>Sign out</span><small>Data stays on this phone</small></button>
     </div>
     <div class="sheet-group">
-      <div class="sheet-k">Backup</div>
       <button class="row press" type="button" id="exportBtn"><span>Export backup</span><small>JSON file</small></button>
+      <!-- only where there is no sync (single file): with sync, the database is the backup -->
       <button class="row press" type="button" id="importBtn"><span>Import backup</span><small>Merges, latest change wins</small></button>
-    </div>
-    <div class="sheet-group">
       <button class="row press" type="button" id="resetBtn"><span>Clear this workout's sets</span><small>Today only</small></button>
     </div>
     <button class="sheet-close press" type="button" data-close>Close</button>
@@ -1315,10 +1391,48 @@ function setSet(state, date, routine, split, ex, index, value, now) {
   const day = touch(state, date, routine, split, now);
   if (value && !day.startedAt) day.startedAt = now;
   const weight = getWeight(state, date, routine, split, ex);
-  day.ex[ex.id] = { ...(day.ex[ex.id] || {}), sets, weight };
+  const prev = day.ex[ex.id] || {};
+  // Each checked set keeps the weight it was done at (setW[i]); unchecking clears it.
+  const setW = Array.from({ length: sets.length }, (_, k) => (Array.isArray(prev.setW) && typeof prev.setW[k] === 'number' ? prev.setW[k] : null));
+  if (weight !== null) setW[index] = value ? weight : null;
+  day.ex[ex.id] = { ...prev, sets, weight, ...(weight !== null ? { setW } : {}) };
   // Checking a set logs the weight it was done at.
   if (value && weight !== null) state.weights[weightKey(routine, ex.id)] = { w: weight, at: now };
   return sets;
+}
+
+// Weights of the checked sets, in set order. A set saved before per-set weights existed uses the day's weight.
+function loggedSetWeights(state, date, routine, split, ex) {
+  if (ex.type !== 'weight') return [];
+  const sets = getSets(state, date, routine, split, ex);
+  const day = getDay(state, date, routine, split);
+  const saved = day && day.ex[ex.id];
+  const fallback = getWeight(state, date, routine, split, ex);
+  return sets.flatMap((on, i) => (on ? [saved && Array.isArray(saved.setW) && typeof saved.setW[i] === 'number' ? saved.setW[i] : fallback] : []));
+}
+
+// The weight of each set the last time this split was done (same routine, any earlier date with this
+// exercise logged). null for a set that wasn't checked then; null overall when there is no earlier workout.
+function previousSetWeights(state, date, routine, split, ex) {
+  if (ex.type !== 'weight') return null;
+  const keys = Object.keys(state.days)
+    .filter((k) => { const [d, r, s] = k.split('|'); return d < date && r === routine && s === split; })
+    .sort().reverse();
+  for (const k of keys) {
+    const e = state.days[k].ex && state.days[k].ex[ex.id];
+    if (!e || !Array.isArray(e.sets) || !e.sets.some(Boolean)) continue;
+    return e.sets.map((on, i) => (!on ? null
+      : Array.isArray(e.setW) && typeof e.setW[i] === 'number' ? e.setW[i]
+      : typeof e.weight === 'number' ? e.weight : null));
+  }
+  return null;
+}
+
+// "145 lb" when every set used one weight, "135 · 145 · 155 lb" when it changed. fallback: shown when nothing is logged.
+function weightsLabel(weights, fallback) {
+  const ws = (weights || []).filter((w) => typeof w === 'number');
+  if (!ws.length) return typeof fallback === 'number' ? `${fallback} lb` : '';
+  return ws.every((w) => w === ws[0]) ? `${ws[0]} lb` : `${ws.join(' · ')} lb`;
 }
 
 function progress(state, date, routine, split) {
@@ -1342,6 +1456,7 @@ function exerciseRows(state, date, routine, split) {
       id: ex.id, name: ex.name, type: ex.type, plan: repsLabel(ex),
       setsDone: sets.filter(Boolean).length, setsTotal: sets.length,
       weight: getWeight(state, date, routine, split, ex),
+      setWeights: loggedSetWeights(state, date, routine, split, ex),
     };
   });
 }
@@ -1431,7 +1546,7 @@ function buildSummary(state, date, routine, split, now) {
     if (r.type === 'timed') {
       lines.push(`${r.setsDone ? '✓' : '○'} ${r.name}: ${r.setsDone ? 'done' : 'not done'} (${r.plan})`);
     } else {
-      const w = r.weight !== null ? ` @ ${r.weight} lb` : ' @ BW';
+      const w = r.weight !== null ? ` @ ${weightsLabel(r.setWeights, r.weight)}` : ' @ BW';
       const mark = r.setsDone === r.setsTotal ? '✓' : r.setsDone ? '◐' : '○';
       lines.push(`${mark} ${r.name}: ${r.setsDone}/${r.setsTotal} sets${w} (${r.plan})`);
     }
@@ -1574,12 +1689,18 @@ function volRepsOf(ex) {
 
 // Load of one exercise: hard sets and pounds moved. Cardio counts for neither;
 // bodyweight counts sets but no pounds; weighted lifts count reps x weight per set.
-function volExerciseLoad(ex, setsDone, weight) {
+// setWeights (optional): the weight of each checked set; sets past its length use `weight`.
+function volExerciseLoad(ex, setsDone, weight, setWeights) {
   const n = Math.max(0, Number(setsDone) || 0);
   if (!ex || ex.type === 'timed' || volMuscleOf(ex.id) === null) return { sets: 0, lbs: 0 };
   if (ex.type !== 'weight') return { sets: n, lbs: 0 };
   const w = typeof weight === 'number' && Number.isFinite(weight) ? weight : ex.weight || 0;
-  return { sets: n, lbs: n * volRepsOf(ex) * w };
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const sw = Array.isArray(setWeights) ? setWeights[i] : undefined;
+    total += typeof sw === 'number' && Number.isFinite(sw) ? sw : w;
+  }
+  return { sets: n, lbs: volRepsOf(ex) * total };
 }
 
 const volEmptyMuscles = () => Object.fromEntries(VOL_MUSCLES.map((m) => [m, 0]));
@@ -1600,7 +1721,7 @@ function volLoggedDays(state) {
     for (const r of rows) {
       const ex = volFindEx(routine, split, r.id);
       if (!ex) continue;
-      const load = volExerciseLoad(ex, r.setsDone, r.weight);
+      const load = volExerciseLoad(ex, r.setsDone, r.weight, r.setWeights);
       if (!load.sets) continue;
       entry.sets += load.sets;
       entry.lbs += load.lbs;
@@ -1612,9 +1733,11 @@ function volLoggedDays(state) {
     const [date, routine, split] = key.split('|');
     if (!ROUTINES[routine] || !SPLITS.includes(split) || !day || !day.ex) continue;
     seen.add(key);
-    const rows = Object.entries(day.ex).map(([id, v]) => ({
-      id, setsDone: Array.isArray(v && v.sets) ? v.sets.filter(Boolean).length : 0, weight: v ? v.weight : null,
-    }));
+    const rows = Object.entries(day.ex).map(([id, v]) => {
+      const sets = Array.isArray(v && v.sets) ? v.sets : [];
+      const setW = v && Array.isArray(v.setW) ? v.setW : [];
+      return { id, setsDone: sets.filter(Boolean).length, weight: v ? v.weight : null, setWeights: sets.flatMap((on, i) => (on ? [typeof setW[i] === 'number' ? setW[i] : null] : [])) };
+    });
     add(key, date, routine, split, rows);
   }
   for (const s of state.sessions || []) {
@@ -1624,15 +1747,15 @@ function volLoggedDays(state) {
   return out.filter((d) => d.sets > 0 || d.completed).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
-// Monday–Sunday week containing `date` (NY calendar dates).
+// Sunday–Saturday week containing `date` (NY calendar dates), the same week the Calendar shows.
 function volWeekRange(date) {
-  const start = addDays(date, -((dayOfWeek(date) + 6) % 7));
+  const start = addDays(date, -dayOfWeek(date));
   return { start, end: addDays(start, 6) };
 }
 
 const volInRange = (date, r) => !r || (date >= r.start && date <= r.end);
 
-// Hero numbers for a range ('week' = the Mon–Sun week of `today`, 'all' = everything).
+// Hero numbers for a range ('week' = the Sun–Sat week of `today`, 'all' = everything).
 // Sessions are logged lifting sessions only.
 function volSummary(state, today, range = 'week') {
   const r = range === 'week' ? volWeekRange(today) : null;
@@ -1666,7 +1789,7 @@ function volPlanSplit(state, routine, split) {
   return { lbs, sets, muscles };
 }
 
-// This Monday–Sunday as planned: workouts already finished this week, plus the rotation over the
+// This Sunday–Saturday as planned: workouts already finished this week, plus the rotation over the
 // remaining training days (today included when it has no workout yet). The weekly volume goal.
 function volPlannedWeek(state, today, todayRoutine) {
   const { start, end } = volWeekRange(today);
@@ -1705,59 +1828,65 @@ function volFormatLbs(n) {
 
 
 
+
 const VOL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const volEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const volMonDay = (iso) => `${VOL_MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+const VOL_DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const VOL_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6L17.5 8.5"/></svg>';
 
 const VOL_SKELETON = `
-  <div class="vol-head">
-    <div class="eyebrow" id="volRangeLabel">&nbsp;</div>
-    <h1 class="title">Work done</h1>
-  </div>
-  <div class="seg vol-seg" role="tablist" aria-label="Range" id="volRangeSeg" data-pos="0">
-    <span class="seg-thumb" aria-hidden="true"></span>
-    <button class="seg-btn press" type="button" role="tab" data-range="week">This Week</button>
-    <button class="seg-btn press" type="button" role="tab" data-range="all">All Time</button>
-  </div>
-  <section class="vol-hero" aria-label="Totals">
-    <div class="vol-hero-k">Total moved</div>
-    <div class="vol-hero-v"><span class="vol-num" id="volLbs" data-value="0">0</span><span class="vol-unit">lbs</span></div>
-    <div class="vol-goal" id="volGoal">
-      <div class="vol-goal-text"><span class="stat-k">Weekly goal · planned week</span><span class="vol-goal-n" id="volGoalText">–</span></div>
-      <div class="vol-goal-track" aria-hidden="true"><div class="vol-goal-fill" id="volGoalFill"></div></div>
-      <p class="vol-goal-plan" id="volGoalPlan"></p>
+  <div class="vol-head top top-row">
+    <div class="top-text">
+      <div class="eyebrow" id="volRangeLabel">&nbsp;</div>
+      <h1 class="title">Work done</h1>
     </div>
-    <div class="vol-hero-row">
-      <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSets" data-value="0">0</span><span class="stat-k">Hard sets logged</span></div>
-      <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessions" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
-    </div>
-  </section>
+    <button class="icon-btn press" type="button" data-menu aria-label="Menu: share, export, import, sync" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+  </div>
+  <!-- This Week and All Time: two cards side by side; swipe between them -->
+  <div class="vol-cards" id="volCards" aria-label="Totals">
+    <section class="vol-hero vol-card" data-range="week" aria-label="This week">
+      <div class="vol-hero-k">This week</div>
+      <div class="vol-hero-v"><span class="vol-num" id="volLbs" data-value="0">0</span><span class="vol-unit">lbs</span></div>
+      <ol class="vol-week" id="volWeek" aria-label="Workouts this week"></ol>
+      <div class="vol-goal" id="volGoal">
+        <div class="vol-goal-text"><span class="stat-k">Weekly goal</span><span class="vol-goal-line"><span class="vol-goal-n" id="volGoalText">–</span><span class="vol-goal-pct" id="volGoalPct"></span></span></div>
+        <div class="vol-goal-track" aria-hidden="true"><div class="vol-goal-fill" id="volGoalFill"></div></div>
+      </div>
+      <div class="vol-hero-row">
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSets" data-value="0">0</span><span class="stat-k">Sets logged</span></div>
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessions" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
+      </div>
+    </section>
+    <section class="vol-hero vol-card vol-card-all" data-range="all" aria-label="All time">
+      <div class="vol-hero-k">All time</div>
+      <div class="vol-all-v"><span class="vol-num" id="volLbsAll" data-value="0">0</span><span class="vol-unit">lbs moved</span></div>
+      <div class="vol-hero-row">
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSetsAll" data-value="0">0</span><span class="stat-k">Sets logged</span></div>
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessionsAll" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
+      </div>
+    </section>
+  </div>
+  <div class="vol-dots" id="volDots"><button type="button" data-card="0" aria-label="Show this week"></button><button type="button" data-card="1" aria-label="Show all time"></button></div>
   <section class="vol-block" aria-labelledby="volBarsTitle">
     <div class="vol-block-head">
       <h2 class="vol-h2" id="volBarsTitle">Muscle volume</h2>
       <span class="vol-target"><i aria-hidden="true"></i>${VOL_TARGET} sets / week</span>
     </div>
-    <div class="seg vol-seg vol-seg-sm" role="tablist" aria-label="Muscle volume source" id="volModeSeg" data-pos="0">
-      <span class="seg-thumb" aria-hidden="true"></span>
-      <button class="seg-btn press" type="button" role="tab" data-mode="logged">Logged This Week</button>
-      <button class="seg-btn press" type="button" role="tab" data-mode="planned">Planned This Week</button>
-    </div>
     <ul class="vol-bars" id="volBars">${VOL_MUSCLES.map((m) => `
       <li class="vbar" data-muscle="${volEsc(m)}">
-        <div class="vbar-top"><span class="vbar-name">${volEsc(m)}</span><span class="vbar-n">0</span><span class="vchip">–</span></div>
+        <div class="vbar-top"><span class="vbar-name">${volEsc(m)}</span><span class="vbar-n"><b>0</b><small> / ${VOL_TARGET}</small></span><span class="vchip">–</span></div>
         <div class="vbar-track"><div class="vbar-fill"></div><span class="vbar-target" aria-hidden="true"></span></div>
       </li>`).join('')}
     </ul>
-    <p class="vol-note" id="volBarsNote"></p>
-  </section>
-  <p class="foot">Logged lifting only.</p>`;
+  </section>`;
 
 function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduceMotion }) {
   const root = document.getElementById('volume');
   if (!root) return null;
   root.innerHTML = VOL_SKELETON;
   const q = (sel) => root.querySelector(sel);
-  const ui = { range: 'week', mode: 'logged', shown: false };
+  const ui = { range: 'week', shown: false };
   const still = () => !!(reduceMotion && reduceMotion.matches);
 
   // Baseline for the "just hit 10" highlight: logged sets per muscle as of the last render (or mount).
@@ -1778,49 +1907,61 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
     el.__raf = requestAnimationFrame(step);
   }
 
-  function setSeg(seg, attr, value) {
-    const btns = [...seg.querySelectorAll(`[${attr}]`)];
-    btns.forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute(attr) === value)));
-    seg.dataset.pos = String(Math.max(0, btns.findIndex((b) => b.getAttribute(attr) === value)));
-  }
 
   const routineNow = () => (ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0]);
 
   function renderHero(state, today) {
-    const s = volSummary(state, today, ui.range);
-    q('#volRangeLabel').textContent = ui.range === 'week' ? `This week · ${volMonDay(s.start)} – ${volMonDay(s.end)}` : 'All time · every logged set';
+    const s = volSummary(state, today, 'week');
+    const all = volSummary(state, today, 'all');
+    ui.weekLabel = `This week · ${volMonDay(s.start)} – ${volMonDay(s.end)}`;
+    renderLabel();
     countTo(q('#volLbs'), s.lbs, volFormatLbs);
     countTo(q('#volSets'), s.sets);
     countTo(q('#volSessions'), s.sessions);
-    setSeg(q('#volRangeSeg'), 'data-range', ui.range);
+    countTo(q('#volLbsAll'), all.lbs, volFormatLbs);
+    countTo(q('#volSetsAll'), all.sets);
+    countTo(q('#volSessionsAll'), all.sessions);
+    renderWeek(state, today);
     renderGoal(state, today);
+  }
+
+  function renderLabel() {
+    q('#volRangeLabel').textContent = ui.range === 'week' ? (ui.weekLabel || 'This week') : 'All time · every logged set';
+    q('#volDots').querySelectorAll('[data-card]').forEach((d) => d.setAttribute('aria-current', String(Number(d.dataset.card) === (ui.range === 'week' ? 0 : 1))));
+  }
+
+  // Sunday to Saturday around today: a check where a workout was finished, gray for a past day
+  // without one, an empty ring for days still ahead; today gets the crimson ring.
+  function renderWeek(state, today) {
+    const done = new Set((state.sessions || []).map((x) => x.date));
+    const sun = volWeekRange(today).start; // the same Sunday–Saturday week as the numbers
+    q('#volWeek').innerHTML = VOL_DOW.map((letter, i) => {
+      const d = addDays(sun, i);
+      const st = done.has(d) ? 'done' : d < today ? 'missed' : 'ahead';
+      const label = `${volMonDay(d)}: ${st === 'done' ? 'workout done' : st === 'missed' ? 'no workout' : 'ahead'}${d === today ? ', today' : ''}`;
+      return `<li class="vol-wd is-${st}${d === today ? ' is-today' : ''}" aria-label="${label}"><span class="vol-wd-c">${st === 'done' ? VOL_CHECK : ''}</span><span class="vol-wd-l" aria-hidden="true">${letter}</span></li>`;
+    }).join('');
   }
 
   // Weekly goal: the pounds this week's plan adds up to (workouts done plus the rotation over the
   // remaining training days, every set at its rep target and today's weights). Nothing to set.
   function renderGoal(state, today) {
     const box = q('#volGoal');
-    box.hidden = ui.range !== 'week';
-    if (box.hidden) return;
     const plan = volPlannedWeek(state, today, routineNow());
     const lbs = volSummary(state, today, 'week').lbs;
     const goal = plan.lbs;
     const hit = goal > 0 && lbs >= goal;
-    q('#volGoalText').textContent = !goal ? 'No lifting planned this week'
-      : hit ? `Goal hit · ${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs`
-      : `${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs · ${Math.round((lbs / goal) * 100)}%`;
+    q('#volGoalText').textContent = !goal ? 'No lifting planned this week' : `${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs`;
+    q('#volGoalPct').textContent = !goal ? '' : hit ? 'Goal hit' : `${Math.round((lbs / goal) * 100)}%`;
     q('#volGoalFill').style.transform = `scaleX(${goal ? Math.min(1, lbs / goal) : 0})`;
     box.classList.toggle('is-hit', hit);
-    q('#volGoalPlan').textContent = plan.days.length ? plan.days.map((d) => d.split).join(' · ') : '';
   }
 
   function renderBars(state, today) {
-    const logged = volSummary(state, today, 'week').muscles;
-    const plan = ui.mode === 'planned' ? volPlannedWeek(state, today, routineNow()) : null;
-    const values = plan ? plan.muscles : logged;
+    // Sets actually checked this week (Sun–Sat) per muscle group, against the weekly target line.
+    const values = volSummary(state, today, 'week').muscles;
     const scale = Math.max(VOL_HIGH + 4, ...VOL_MUSCLES.map((m) => values[m]));
     const targetPct = `${(VOL_TARGET / scale) * 100}%`;
-    q('#volBars').dataset.mode = ui.mode;
     q('#volBars').querySelectorAll('.vbar').forEach((row) => {
       const m = row.dataset.muscle;
       const n = values[m];
@@ -1828,24 +1969,19 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
       row.dataset.status = st.key;
       row.dataset.sets = String(n);
       row.classList.toggle('is-hit', n >= VOL_TARGET);
-      row.querySelector('.vbar-n').textContent = n;
+      row.querySelector('.vbar-n b').textContent = n;
       const chip = row.querySelector('.vchip');
       chip.textContent = st.label;
       chip.className = `vchip vchip-${st.key}`;
       row.querySelector('.vbar-fill').style.transform = `scaleX(${Math.min(1, n / scale)})`;
       row.querySelector('.vbar-target').style.left = targetPct;
-      row.setAttribute('aria-label', `${m}: ${n} sets, ${st.label}`);
+      row.setAttribute('aria-label', `${m}: ${n} of ${VOL_TARGET} sets, ${st.label}`);
       // Celebrate a muscle group crossing the 10-set line since the last time it was shown.
-      if (ui.mode === 'logged' && n >= VOL_TARGET && (lastLogged[m] || 0) < VOL_TARGET) {
+      if (n >= VOL_TARGET && (lastLogged[m] || 0) < VOL_TARGET) {
         row.classList.remove('just-hit'); void row.offsetWidth; row.classList.add('just-hit');
       }
     });
-    if (ui.mode === 'logged') lastLogged = logged;
-    const hit = VOL_MUSCLES.filter((m) => values[m] >= VOL_TARGET).length;
-    q('#volBarsNote').textContent = plan
-      ? `This week as planned: ${plan.days.map((d) => d.split).join(' · ') || 'nothing'}. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+. Walks excluded.`
-      : `Checked sets, Mon – Sun. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+ so far.`;
-    setSeg(q('#volModeSeg'), 'data-mode', ui.mode);
+    lastLogged = values;
   }
 
   function render() {
@@ -1854,11 +1990,16 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
     renderBars(state, today);
   }
 
+  // Swipe between This Week and All Time; the eyebrow and the dots follow the card in view.
+  const cards = q('#volCards');
+  cards.addEventListener('scroll', () => {
+    const i = Math.round(cards.scrollLeft / Math.max(1, cards.clientWidth));
+    const range = i >= 1 ? 'all' : 'week';
+    if (range !== ui.range) { ui.range = range; haptic(6); renderLabel(); }
+  }, { passive: true });
   root.addEventListener('click', (e) => {
-    const r = e.target.closest('[data-range]');
-    const m = e.target.closest('[data-mode]');
-    if (r && r.dataset.range !== ui.range) { ui.range = r.dataset.range; haptic(8); renderHero(getState(), getToday()); }
-    else if (m && m.dataset.mode !== ui.mode) { ui.mode = m.dataset.mode; haptic(8); renderBars(getState(), getToday()); }
+    const dot = e.target.closest('[data-card]');
+    if (dot) cards.scrollTo({ left: Number(dot.dataset.card) * cards.clientWidth, behavior: still() ? 'auto' : 'smooth' });
   });
 
   return {
@@ -1878,27 +2019,32 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
 
 
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const CAL_DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const CAL_DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const calEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calPad = (n) => String(n).padStart(2, '0');
 
 const CAL_SKELETON = `
-  <div class="cal-head">
-    <div class="eyebrow" id="calToday">&nbsp;</div>
-    <h1 class="title">Calendar</h1>
+  <div class="cal-head top top-row">
+    <div class="top-text">
+      <div class="eyebrow" id="calToday">&nbsp;</div>
+      <h1 class="title">Calendar</h1>
+    </div>
+    <button class="icon-btn press" type="button" data-menu aria-label="Menu: share, export, import, sync" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
   </div>
   <div class="cal-bar">
     <button class="icon-btn press" type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button>
     <h2 class="cal-month" id="calMonth" aria-live="polite">&nbsp;</h2>
-    <button class="icon-btn press" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+    <div class="cal-bar-end">
+      <button class="icon-btn press cal-go-today" type="button" id="calGoToday" aria-label="Back to today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><text x="12" y="17.6" text-anchor="middle" id="calGoTodayN">1</text></svg></button>
+      <button class="icon-btn press" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+    </div>
   </div>
   <div class="cal-dow" aria-hidden="true">${CAL_DOW.map((d) => `<span>${d}</span>`).join('')}</div>
   <div class="cal-grid" id="calGrid" role="grid" aria-label="Workouts by day"></div>
-  <button class="cal-toggle press" type="button" id="calProject" aria-pressed="false">
-    <span class="cal-toggle-box" aria-hidden="true"></span><span>Show upcoming</span><small>Where the rotation lands if you train every training day</small>
+  <button class="cal-toggle" type="button" id="calProject" aria-pressed="false">
+    <span>Show upcoming</span><span class="cal-switch" aria-hidden="true"><i></i></span>
   </button>
-  <section class="cal-detail" id="calDetail" aria-live="polite"></section>
-  <p class="foot">Tap a day for its workout.</p>`;
+  <section class="cal-detail" id="calDetail" aria-live="polite"></section>`;
 
 function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, openWorkout = () => {} }) {
   const root = document.getElementById('calendar');
@@ -1929,7 +2075,7 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
     const [y, mo] = ui.month.split('-').map(Number);
     q('#calMonth').textContent = `${CAL_MONTHS[mo - 1]} ${y}`;
     const first = `${ui.month}-01`;
-    const lead = (dayOfWeek(first) + 6) % 7; // Monday-first grid
+    const lead = dayOfWeek(first); // Sunday-first grid
     const daysIn = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     let html = '';
     for (let i = 0; i < lead; i++) html += '<span class="cal-day is-blank" aria-hidden="true"></span>';
@@ -1951,13 +2097,16 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
     }
     q('#calGrid').innerHTML = html;
     q('#calProject').setAttribute('aria-pressed', String(ui.project));
+    // Back to today: shows today's date; faded when the calendar is already on today
+    q('#calGoTodayN').textContent = String(Number(today.slice(8)));
+    q('#calGoToday').classList.toggle('is-here', ui.month === today.slice(0, 7) && ui.selected === today);
     renderDetail(state, today, byDate, projected, next);
   }
 
   function exLine(r) {
     if (r.type === 'timed') return r.setsDone ? 'Done' : 'Skipped';
     const sets = `${r.setsDone}/${r.setsTotal} sets`;
-    return r.weight === null || r.weight === undefined ? sets : `${sets} · ${r.weight} lb`;
+    return r.weight === null || r.weight === undefined ? sets : `${sets} · ${weightsLabel(r.setWeights, r.weight)}`;
   }
 
   function renderDetail(state, today, byDate, projected, next) {
@@ -1969,10 +2118,9 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       const loads = new Map(volLoggedDays(state).map((d) => [d.key, d]));
       body = done.map((s) => {
         const load = loads.get(s.id) || { sets: 0, lbs: 0 };
-        const routine = ROUTINES[s.routine] ? ROUTINES[s.routine].name : s.routine;
         const rows = (s.exercises || []).map((r) => `<li><span class="cal-ex">${calEsc(r.name)}</span><span class="cal-ex-v">${calEsc(exLine(r))}</span></li>`).join('');
         return `<article class="cal-session">
-          <h3 class="cal-d-title">${calEsc(s.split)} <small>${calEsc(routine)}</small></h3>
+          <h3 class="cal-d-title">${calEsc(s.split)}</h3>
           <div class="cal-stats">
             <div><span class="cal-stat-v">${s.durationMin ?? '–'}${s.durationMin != null ? 'm' : ''}</span><span class="stat-k">Duration</span></div>
             <div><span class="cal-stat-v">${load.sets}</span><span class="stat-k">Sets</span></div>
@@ -1984,11 +2132,10 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       const routineId = ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0];
       const started = getDay(state, today, routineId, next);
       const pr = started && started.startedAt ? progress(state, today, routineId, next) : null;
-      body = `<h3 class="cal-d-title">${calEsc(next)} <small>${isTrainingDay(today) ? 'next in the rotation' : 'next, on your next training day'}</small></h3>
-        <p class="cal-d-note">${pr ? `In progress · ${pr.done} of ${pr.total} sets.` : `${exerciseList(routineId, next).length} exercises. Any split can still be opened.`}</p>
-        <button class="chip press cal-go" type="button" data-go="${calEsc(next)}">Open ${calEsc(next)}</button>`;
+      body = `<h3 class="cal-d-title">${calEsc(next)}</h3>
+        <button class="cta press cal-go" type="button" data-go="${calEsc(next)}"><span class="cta-k">Open ${calEsc(next)}</span><span class="cta-v">${pr ? 'Continue workout' : `first up ${calEsc((exerciseList(routineId, next)[0] || {}).name || next)}`}</span></button>`;
     } else if (projected.has(date)) {
-      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)} <small>planned</small></h3><p class="cal-d-note">If every training day before it is trained in order.</p>`;
+      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)}</h3>`;
     } else if (date > today) {
       body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day. Turn on Show upcoming to see its split.' : 'Rest day.'}</p>`;
     } else {
@@ -2007,6 +2154,8 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       const d = new Date(Date.UTC(y, m - 1 + (e.target.closest('#calPrev') ? -1 : 1), 1));
       ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
       haptic(6); render();
+    } else if (e.target.closest('#calGoToday')) {
+      const t = getToday(); ui.month = t.slice(0, 7); ui.selected = t; haptic(8); render();
     } else if (e.target.closest('#calProject')) { ui.project = !ui.project; haptic(8); render(); }
   });
 
@@ -2016,8 +2165,264 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
   };
 }
 
+// ---- sync.js ----
+// Optional cloud sync to Cloud Firestore (project ppl-tracker-b44ba). The phone stays the source of
+// truth: everything is saved locally first, and sync copies it up and merges in changes from other
+// devices (latest change wins, the same rule as Import backup). It only runs on the hosted site, where
+// site/firebase.js (window.__pplFirebase) is loaded; the single-file build has no Firebase and no sync.
+//
+// Firestore layout, all under users/{uid} (the security rules let only the owner's uid in):
+//   days/{date|routine|split}      one workout day: { startedAt, updatedAt, ex: { id: { sets, weight, setW } } }
+//   sessions/{date|routine|split}  one finished session (see completeSession in store.js)
+//   meta/weights                   { weights: { 'routine:exerciseId': { w, at } } }
+//   meta/settings                  { settings: {...} }
+// Module-level names start with sync/SYNC (the build concatenates every module into one scope).
+
+
+const SYNC_CONFIG = {
+  apiKey: 'AIzaSyCp43OTuCIgSgwTGqWysLmwpCbfxtCj2mI', // public by design: it only identifies the project
+  authDomain: 'ppl-tracker-b44ba.firebaseapp.com',
+  projectId: 'ppl-tracker-b44ba',
+  storageBucket: 'ppl-tracker-b44ba.firebasestorage.app',
+  messagingSenderId: '562374251187',
+  appId: '1:562374251187:web:fd2c2c2db6906c945616c6',
+};
+const SYNC_KEY = 'ppl.sync.v1';      // paths last written to / read from Firestore, and their content
+const SYNC_REDIRECT = 'ppl.sync.redirect';
+const SYNC_DEBOUNCE_MS = 800;
+
+// state -> { 'days/<id>': json, 'sessions/<id>': json, 'meta/weights': json, 'meta/settings': json }
+function syncDocsOf(state) {
+  const out = {};
+  for (const [k, v] of Object.entries(state.days || {})) out[`days/${k}`] = syncJSON(v);
+  for (const s of state.sessions || []) out[`sessions/${s.id}`] = syncJSON(s);
+  out['meta/weights'] = syncJSON({ weights: state.weights || {} });
+  out['meta/settings'] = syncJSON({ settings: state.settings || {} });
+  return out;
+}
+
+// The reverse: Firestore docs (path -> plain object) -> a state-shaped object for mergeState().
+function syncStateOf(docs) {
+  const st = { version: 1, weights: {}, days: {}, sessions: [], settings: {} };
+  for (const [path, data] of Object.entries(docs)) {
+    const [col, id] = path.split('/');
+    if (col === 'days') st.days[id] = data;
+    else if (col === 'sessions') st.sessions.push(data);
+    else if (path === 'meta/weights') st.weights = (data && data.weights) || {};
+    else if (path === 'meta/settings') st.settings = (data && data.settings) || {};
+  }
+  return st;
+}
+
+// Stable JSON (sorted keys) so equal content always compares equal.
+function syncJSON(v) {
+  return JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.fromEntries(Object.keys(x).sort().map((kk) => [kk, x[kk]])) : x));
+}
+
+// What to write and delete so the cloud matches `local`, given what the cloud last held (`known`).
+// Docs that disappeared locally since the last sync (Back after finishing a workout) are deleted.
+function syncPlan(localDocs, known) {
+  const writes = [], deletes = [];
+  for (const [p, json] of Object.entries(localDocs)) if (known[p] !== json) writes.push(p);
+  for (const p of Object.keys(known)) if (!(p in localDocs) && !p.startsWith('meta/')) deletes.push(p);
+  return { writes, deletes };
+}
+
+function mountSync({ getState, setState, storage, toast = () => {}, onStatus = () => {} }) {
+  const ui = { status: 'off', email: '', error: '' };
+  let fb = null, app = null, auth = null, db = null, uid = null;
+  let known = syncLoadKnown(storage);
+  let timer = null, pushing = false, again = false, unsub = [];
+
+  function setStatus(status, extra = {}) {
+    Object.assign(ui, { status }, extra);
+    onStatus({ ...ui });
+  }
+  function syncLoadKnown(s) {
+    try { const v = JSON.parse(s.getItem(SYNC_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+  }
+  function saveKnown() { try { storage.setItem(SYNC_KEY, JSON.stringify(known)); } catch {} }
+
+  function boot() {
+    fb = window.__pplFirebase;
+    if (!fb) return false;
+    app = fb.initializeApp(SYNC_CONFIG);
+    auth = fb.initializeAuth(app, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence], popupRedirectResolver: fb.browserPopupRedirectResolver });
+    setStatus('signed-out');
+    if (sessionStorage.getItem(SYNC_REDIRECT)) {
+      sessionStorage.removeItem(SYNC_REDIRECT);
+      fb.getRedirectResult(auth).catch((e) => toast(syncErr(e)));
+    }
+    fb.onAuthStateChanged(auth, (user) => {
+      if (user) start(user);
+      else stop();
+    });
+    return true;
+  }
+
+  async function start(user) {
+    uid = user.uid;
+    setStatus('syncing', { email: user.email || '' });
+    if (!db) db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentSingleTabManager() }), ignoreUndefinedProperties: true });
+    try {
+      await reconcile();
+      listen();
+      setStatus(navigator.onLine === false ? 'offline' : 'synced');
+    } catch (e) {
+      setStatus('error', { error: syncErr(e) });
+    }
+  }
+
+  function stop() {
+    unsub.forEach((f) => f()); unsub = [];
+    uid = null;
+    setStatus('signed-out', { email: '' });
+  }
+
+  const ref = (path) => { const [c, id] = path.split('/'); return fb.doc(db, 'users', uid, c, id); };
+
+  async function readAll() {
+    const docs = {};
+    for (const c of ['days', 'sessions', 'meta']) {
+      const snap = await fb.getDocs(fb.collection(db, 'users', uid, c));
+      snap.forEach((d) => { docs[`${c}/${d.id}`] = d.data(); });
+    }
+    return docs;
+  }
+
+  // First sync after sign-in (or reload): merge the cloud into this device, then upload the difference.
+  async function reconcile() {
+    const remote = await readAll();
+    const remoteJSON = Object.fromEntries(Object.entries(remote).map(([p, d]) => [p, syncJSON(d)]));
+    // A doc this device deleted while offline (known before, gone locally) must not come back.
+    const local = syncDocsOf(getState());
+    for (const p of Object.keys(known)) if (!(p in local) && p in remote && !p.startsWith('meta/')) delete remote[p];
+    const { state: merged } = mergeState(getState(), syncStateOf(remote));
+    if (syncJSON(merged) !== syncJSON(getState())) setState(merged);
+    known = remoteJSON;
+    await push();
+  }
+
+  async function push() {
+    if (!uid || !db) return;
+    if (pushing) { again = true; return; }
+    pushing = true;
+    try {
+      do {
+        again = false;
+        const local = syncDocsOf(getState());
+        const { writes, deletes } = syncPlan(local, known);
+        for (let i = 0; i < writes.length + deletes.length; i += 400) {
+          const batch = fb.writeBatch(db);
+          const chunk = [...writes.map((p) => ['w', p]), ...deletes.map((p) => ['d', p])].slice(i, i + 400);
+          for (const [kind, p] of chunk) {
+            if (kind === 'w') batch.set(ref(p), JSON.parse(local[p]));
+            else batch.delete(ref(p));
+          }
+          // Offline, the write is queued in Firestore's local cache and sent when back online.
+          const done = batch.commit();
+          for (const [kind, p] of chunk) { if (kind === 'w') known[p] = local[p]; else delete known[p]; }
+          saveKnown();
+          if (navigator.onLine === false) { setStatus('offline'); done.catch((e) => setStatus('error', { error: syncErr(e) })); }
+          else await done;
+        }
+      } while (again);
+      if (navigator.onLine !== false) setStatus('synced');
+    } catch (e) {
+      setStatus('error', { error: syncErr(e) });
+    } finally {
+      pushing = false;
+    }
+  }
+
+  // Changes made on another device arrive here and merge in (latest change wins).
+  function listen() {
+    unsub.forEach((f) => f()); unsub = [];
+    for (const c of ['days', 'sessions', 'meta']) {
+      unsub.push(fb.onSnapshot(fb.collection(db, 'users', uid, c), (snap) => {
+        if (snap.metadata.hasPendingWrites) return; // our own writes
+        const incoming = {}, removed = [];
+        snap.docChanges().forEach((ch) => {
+          const p = `${c}/${ch.doc.id}`;
+          if (ch.type === 'removed') { removed.push(p); return; }
+          const json = syncJSON(ch.doc.data());
+          if (known[p] === json) return;
+          incoming[p] = ch.doc.data();
+          known[p] = json;
+        });
+        let state = getState(), changed = false;
+        if (Object.keys(incoming).length) {
+          const { state: merged } = mergeState(state, syncStateOf(incoming));
+          if (syncJSON(merged) !== syncJSON(state)) { state = merged; changed = true; }
+        }
+        for (const p of removed) {
+          if (!(p in known)) continue;
+          const local = syncDocsOf(state);
+          delete known[p];
+          if (local[p] === undefined) continue;
+          const [col, id] = p.split('/');
+          state = JSON.parse(JSON.stringify(state));
+          if (col === 'days') delete state.days[id];
+          if (col === 'sessions') state.sessions = state.sessions.filter((s) => s.id !== id);
+          changed = true;
+        }
+        saveKnown();
+        if (changed) setState(state);
+      }, (e) => setStatus('error', { error: syncErr(e) })));
+    }
+  }
+
+  async function signIn() {
+    if (!auth) return;
+    const provider = new fb.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await fb.signInWithPopup(auth, provider);
+    } catch (e) {
+      // Home-screen apps can block popups; fall back to a full-page redirect.
+      if (e && /popup-blocked|operation-not-supported|popup-closed-by-browser/.test(e.code || '')) {
+        sessionStorage.setItem(SYNC_REDIRECT, '1');
+        await fb.signInWithRedirect(auth, provider);
+      } else if (!(e && e.code === 'auth/popup-closed-by-user')) toast(syncErr(e));
+    }
+  }
+
+  async function signOut() {
+    if (!auth) return;
+    await fb.signOut(auth);
+    known = {};
+    saveKnown();
+  }
+
+  window.addEventListener('online', () => { if (uid) push(); });
+  window.addEventListener('offline', () => { if (uid) setStatus('offline'); });
+
+  // firebase.js loads after the app has drawn; start once it is there.
+  if (!boot()) {
+    const s = document.querySelector('script[data-firebase]');
+    if (!s) { setStatus('unavailable'); }
+    else s.addEventListener('load', () => { if (!fb) boot(); });
+  }
+
+  return {
+    get status() { return { ...ui }; },
+    changed() { if (!uid) return; clearTimeout(timer); timer = setTimeout(push, SYNC_DEBOUNCE_MS); },
+    signIn, signOut,
+  };
+}
+
+function syncErr(e) {
+  const code = (e && e.code) || '';
+  if (/permission-denied/.test(code)) return 'This Google account is not allowed to sync';
+  if (/unavailable|network/.test(code)) return 'Offline. Will sync when back online';
+  if (/unauthorized-domain/.test(code)) return 'This site is not an authorized domain in Firebase';
+  return (e && e.message) || 'Sync failed';
+}
+
 // ---- app.js ----
 // PPL Tracker UI. Local-first: everything lives in localStorage; no network calls.
+
 
 
 
@@ -2035,7 +2440,8 @@ function startApp() {
   const mem = new Map();
   const store = storage || { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
   let state = loadState(store);
-  const persist = () => { if (!saveState(store, state)) toast('Could not save on this device'); };
+  let sync = null;
+  const persist = () => { if (!saveState(store, state)) toast('Could not save on this device'); if (sync) sync.changed(); };
   if (navigator.storage && navigator.storage.persist && /^https?:$/.test(location.protocol)) navigator.storage.persist().catch(() => {});
 
   // ---------- view state ----------
@@ -2166,10 +2572,23 @@ function startApp() {
   const CHECK_SVG = '<svg class="pill-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   const BADGE_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle class="ring-c" cx="13" cy="13" r="12"/><path class="tick" d="M7.5 13.5l3.6 3.6 7.4-7.6"/></svg>';
 
-  function cardHTML(ex, idx) {
+  // Card subtitle: reps and weight; once sets are logged at different weights, each set's weight.
+  function weightMeta(ex, w) {
+    return `${repsLabel(ex)} · ${weightsLabel(loggedSetWeights(state, today, view.routine, view.split, ex), w)}`;
+  }
+
+  // Bottom-left of a weight card: each set's weight from the last time this split was done.
+  function prevHTML(ex) {
+    const prev = previousSetWeights(state, today, view.routine, view.split, ex);
+    if (!prev || !prev.some((w) => w !== null)) return '';
+    const txt = prev.map((w) => (w === null ? '–' : w)).join(' · ');
+    return `<div class="sets-prev" aria-label="Last time: ${esc(prev.map((w, i) => `set ${i + 1} ${w === null ? 'skipped' : `${w} pounds`}`).join(', '))}">${esc(txt)}</div>`;
+  }
+
+  function cardHTML(ex) {
     const sets = getSets(state, today, view.routine, view.split, ex);
     const w = getWeight(state, today, view.routine, view.split, ex);
-    const meta = ex.type === 'weight' ? `${repsLabel(ex)} · ${w} lb` : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
+    const meta = ex.type === 'weight' ? weightMeta(ex, w) : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
     let controls = '';
     if (ex.type === 'weight') {
       controls = `<div class="stepper">
@@ -2183,12 +2602,11 @@ function startApp() {
       : sets.map((on, i) => `<button class="pill press" type="button" data-act="set" data-i="${i}" aria-pressed="${on}" aria-label="${esc(ex.name)} set ${i + 1} of ${sets.length}"><span class="pill-n">${i + 1}</span>${CHECK_SVG}</button>`).join('');
     return `<article class="card" data-ex="${ex.id}">
       <button class="card-head" type="button" data-act="toggle" aria-expanded="true">
-        <span class="card-idx">${String(idx + 1).padStart(2, '0')}</span>
         <span class="card-title"><span class="card-name">${esc(ex.name)}</span><span class="card-meta">${esc(meta)}</span></span>
         <span class="card-now">NOW</span>
         <span class="card-badge">${BADGE_SVG}</span>
       </button>
-      <div class="card-body"><div class="card-inner"><div class="card-content">${controls}<div class="sets">${pills}</div></div></div></div>
+      <div class="card-body"><div class="card-inner"><div class="card-content">${controls}<div class="sets-row">${prevHTML(ex)}<div class="sets">${pills}</div></div></div></div></div>
     </article>`;
   }
 
@@ -2280,7 +2698,7 @@ function startApp() {
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     if (!card) return;
     const w = getWeight(state, today, view.routine, view.split, ex);
-    card.querySelector('.card-meta').textContent = `${repsLabel(ex)} · ${w} lb`;
+    card.querySelector('.card-meta').textContent = weightMeta(ex, w);
     const input = card.querySelector('input[data-act="weight"]');
     if (input && document.activeElement !== input) input.value = w;
   }
@@ -2292,6 +2710,7 @@ function startApp() {
     const prevTarget = nextTarget();
     setSet(state, today, view.routine, view.split, ex, i, value, nowISO());
     persist();
+    if (ex.type === 'weight') updateCardMeta(ex);
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     const pill = card && card.querySelector(`.pill[data-i="${i}"]`);
     if (value && pill) retrigger(pill, 'pop');
@@ -2459,6 +2878,8 @@ function startApp() {
     setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 240);
   }
   $('menuBtn').addEventListener('click', openMenu);
+  // the same menu from the Volume and Calendar headers
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-menu]')) openMenu(); });
   $('menu').addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) closeMenu();
     else if (e.target.closest('[data-share]')) setTimeout(closeMenu, 50);
@@ -2469,7 +2890,7 @@ function startApp() {
   $('resetBtn').addEventListener('click', () => {
     if (!window.confirm(`Clear today's checked sets for ${view.split}? Logged sessions stay.`)) return;
     const day = getDay(state, today, view.routine, view.split);
-    if (day) { for (const id of Object.keys(day.ex)) day.ex[id].sets = []; day.startedAt = null; }
+    if (day) { for (const id of Object.keys(day.ex)) { day.ex[id].sets = []; delete day.ex[id].setW; } day.startedAt = null; day.updatedAt = nowISO(); }
     undoStacks.delete(undoCtx());
     persist();
     closeMenu();
@@ -2648,9 +3069,11 @@ function startApp() {
     if (!u) { renderBack(); return; }
     clearTimeout(completeTimer);
     const ok = undoApply(state, u);
+    if (state.days[u.key]) state.days[u.key].updatedAt = nowISO(); // so other devices take the undo too
     persist();
     if (!$('complete').hidden) hideCompleteSilently();
     const ex = exById(u.exId);
+    if (ex && ex.type === 'weight') updateCardMeta(ex);
     syncCards();
     renderProgress();
     renderStats(true);
@@ -2746,6 +3169,38 @@ function startApp() {
     openWorkout: (split) => { view.split = split; view.open = new Map(); setView('workout'); renderAll(); },
   });
 
+  // ---------- cloud sync (hosted site only; see src/sync.js) ----------
+  function renderSync(st) {
+    const box = $('syncGroup');
+    if (!box) return;
+    box.hidden = st.status === 'unavailable' || st.status === 'off';
+    $('importBtn').hidden = !box.hidden; // with sync, the database is the backup
+    const label = {
+      'signed-out': ['Sign in with Google', 'Sync this phone and your other devices'],
+      syncing: ['Syncing…', st.email],
+      synced: ['Synced', st.email],
+      offline: ['Offline', 'Saved here. Syncs when back online'],
+      error: ['Sync problem', st.error],
+    }[st.status] || ['Sync', ''];
+    $('syncBtn').querySelector('span').textContent = label[0];
+    $('syncBtn').querySelector('small').textContent = label[1];
+    $('syncBtn').dataset.state = st.status;
+    $('signOutBtn').hidden = st.status === 'signed-out';
+  }
+  sync = mountSync({
+    getState: () => state,
+    setState: (s) => { state = s; saveState(store, state); renderAll(); if (vol) vol.refresh(); if (cal) cal.refresh(); },
+    storage: store, toast, onStatus: renderSync,
+  });
+  renderSync(sync.status);
+  $('syncBtn').addEventListener('click', () => { if (sync.status.status === 'signed-out') { closeMenu(); sync.signIn(); } });
+  $('signOutBtn').addEventListener('click', async () => {
+    if (!window.confirm('Sign out of sync? Everything stays saved on this phone.')) return;
+    closeMenu();
+    await sync.signOut();
+    toast('Signed out. Data stays on this phone.');
+  });
+
   // ---------- views: Workout | Volume | Calendar ----------
   const VIEWS = ['workout', 'volume', 'calendar'];
   let currentView = 'workout';
@@ -2762,6 +3217,8 @@ function startApp() {
     if (vol) vol.show(v === 'volume');
     if (cal) cal.show(v === 'calendar');
     if (v === 'workout' && changed) renderAll();
+    // the same rise-in that Volume and Calendar get, when coming back to the workout
+    document.body.classList.toggle('view-in', v === 'workout' && changed && fromUser);
     if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
   }
   $('viewNav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
