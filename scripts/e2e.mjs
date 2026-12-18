@@ -8,6 +8,12 @@ import path from 'node:path';
 import { ROUTINES } from '../.e2e/src/exercises.js';
 import { emptyState, setSet, STORAGE_KEY } from '../.e2e/src/store.js';
 
+// Gym / Home lives in the menu as Mode: open whichever menu button is showing, pick the routine; the menu closes itself
+const setMode = async (page, id) => {
+  await page.locator('#menuBtn:visible, [data-menu]:visible').first().click(); await page.waitForTimeout(400);
+  await page.click(`#routineSeg [data-routine="${id}"]`); await page.waitForTimeout(700);
+};
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EVID = path.join(root, 'docs/evidence');
 const SINGLE = path.join(root, '.e2e/dist-single/ppl-tracker.html');
@@ -126,13 +132,27 @@ async function unfreeze(page) {
   check('DW2b', 'Saturday shows rest-day note with next split', /Next up: Push/.test(note), note);
   // manual switch works and sticks for that day
   await go(page, url('2026-12-22'));
-  await page.click('.seg-btn[data-routine="gym"]');
-  await settle(page, 300);
+  await setMode(page, 'gym');
   await page.reload();
   const after = await page.evaluate(() => window.__ppl.view.routine);
   await go(page, url('2026-12-23'));
   const nextDay = await page.evaluate(() => window.__ppl.view.routine);
   check('DW2c', 'Manual routine switch sticks for the day, default returns next day', after === 'gym' && nextDay === 'home', { after, nextDay });
+  // pilot dots on the Calendar only in Home mode; Mode leaves the menu once the pilot has ended
+  await go(page, url('2026-12-23')); await settle(page, 300);
+  await page.click('#viewNav [data-view="calendar"]'); await settle(page, 500);
+  const dotsHome = await page.locator('#calGrid .cal-pilot').count();
+  await setMode(page, 'gym'); await settle(page, 300);
+  const dotsGym = await page.locator('#calGrid .cal-pilot').count();
+  const keyGym = await page.isVisible('#calPilotKey');
+  await go(page, url('2027-01-04')); await settle(page, 300);
+  await page.click('#menuBtn'); await settle(page, 400);
+  const modeAfter = await page.isVisible('#menu .sheet-mode');
+  await go(page, url('2026-12-23')); await settle(page, 300);
+  await page.click('#menuBtn'); await settle(page, 400);
+  const modeDuring = await page.isVisible('#menu .sheet-mode');
+  check('DW2d', 'Pilot dots only in Home mode; Mode is in the menu during the pilot and gone after it ends',
+    dotsHome > 0 && dotsGym === 0 && !keyGym && modeDuring && !modeAfter, { dotsHome, dotsGym, keyGym, modeDuring, modeAfter });
   await ctx.close();
 }
 

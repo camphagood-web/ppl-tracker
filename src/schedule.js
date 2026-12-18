@@ -8,6 +8,12 @@ const SCHED_TRAINING_DAYS = new Set(PLAN.settings.trainingDays); // getUTCDay() 
 const SCHED_DEFAULT_ROUTINE = PLAN.routines.find((r) => !r.dates).id;
 const SCHED_DATED = PLAN.routines.filter((r) => r.dates);
 
+// The pilot: the dated routine, if workouts.md has one. Its Mode switch, Calendar dots and label show
+// until its end date; after that the app runs on the default routine only, and its logged workouts stay
+// in history. Delete the routine from workouts.md to remove it for good.
+export const PILOT = SCHED_DATED[0] || null;
+export const pilotOn = (today) => !!PILOT && today <= PILOT.dates.end;
+
 export function nyToday(now = new Date()) {
   // en-CA formats as YYYY-MM-DD
   return new Intl.DateTimeFormat('en-CA', { timeZone: TZ, year: 'numeric', month: '2-digit', day: '2-digit' }).format(now);

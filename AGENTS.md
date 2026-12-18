@@ -12,7 +12,9 @@ Rules for editing it:
 - **Type** is `weight` (needs a number in Start lb), `bodyweight` (Start lb blank) or `timed` (1 set, details like `20 min · 3.3 mph` in the Reps column, Muscle blank because it is cardio).
 - **Muscle** must be one of the names under "Muscle groups". Add a group there first if you need a new one.
 - **Reps** may be a number, a range (`8-10`) or blank. The volume goal counts ranges at the low end, and blanks at "Reps counted when none given".
-- Keep the table columns exactly as they are, and keep exactly two routines: one with `Dates | default`, one with a date range.
+- Keep the table columns exactly as they are. Have one routine with `Dates | default` and at most one pilot routine with a date range.
+- **Pilot:** the dated routine shows as Menu → Mode and as dots on the Calendar (in pilot mode) until its end date, then the app hides it by itself. To remove it entirely, delete its section from `workouts.md`; see the note in that section about Volume history.
+- Home Pilot exercises must use only what's in [`home-gym.md`](home-gym.md) (the home equipment list). Update that file when the equipment changes.
 - Weights already logged on the phone win over Start lb. Changing Start lb only affects exercises never logged before.
 
 Then ship it (Camp has OK'd agents deploying workout changes live):

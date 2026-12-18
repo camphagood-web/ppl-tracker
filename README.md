@@ -37,13 +37,13 @@ The whole workout is in [`workouts.md`](workouts.md): exercises, sets, reps, sta
 ## Using it
 
 - **Three views at the top:** Workout, Volume and Calendar.
-- **Routine switch:** Gym PPL or Home Pilot. Home Pilot is the default Dec 21, 2026 – Jan 3, 2027. A manual switch sticks for that day only.
+- **Mode (Menu → Mode):** Gym PPL or Home Pilot. Home Pilot is the default Dec 22–31, 2026 (equipment in `home-gym.md`). The mode drives every tab: the workout, the Volume goal and the Calendar's upcoming days; in Home mode the Calendar dots the pilot dates. A manual switch sticks for that day only. After the pilot ends, Mode and the dots disappear on their own.
 - **Today's split follows the rotation** (Push → Pull → Legs, repeating): it's the split after the last workout you finished, tagged "Today" ("Next" on weekends). Skipping a day doesn't move it. Any split can still be opened, including the same one twice in a row; the next suggestion follows what you actually did.
 - **Hold to start:** before the first set, the big crimson button reads "Start workout". Hold it 0.7 s to start the Elapsed clock.
 - **One-thumb logging:** then hold the same button 0.7 s to log the next set. A crimson fill sweeps across while you hold, and it confirms with a check and a haptic. Letting go early or a quick tap does nothing. Holding Space or Enter works too. You can also tap a set circle directly (they sit on the right for the thumb).
 - **Back:** after the red button logs a set, **‹ Back** appears beside it and undoes the last thing the button did, including finishing a workout.
 - **Last time:** the bottom-left of each weight card shows each set's weight from the last time you did this split.
-- **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. Each set saves the weight showing when you log it, so a ramp shows as "135 · 145 · 155 lb" on the card, in the Calendar and in the summary. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight.
+- **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. Each set saves the weight showing when you log it, so a ramp shows as "135 · 145 · 155 lb" in the Calendar and in the summary. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight.
 - **Timing:** there is no rest timer (use the Watch). The Elapsed stat counts from the start of the workout.
 - **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email.
 

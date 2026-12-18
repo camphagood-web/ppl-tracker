@@ -7,6 +7,12 @@ import path from 'node:path';
 import { ROUTINES } from '../.e2e/src/exercises.js';
 import { emptyState, setSet, completeSession, STORAGE_KEY } from '../.e2e/src/store.js';
 
+// Gym / Home lives in the menu as Mode: open whichever menu button is showing, pick the routine; the menu closes itself
+const setMode = async (page, id) => {
+  await page.locator('#menuBtn:visible, [data-menu]:visible').first().click(); await page.waitForTimeout(400);
+  await page.click(`#routineSeg [data-routine="${id}"]`); await page.waitForTimeout(700);
+};
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(root, 'docs/evidence/hold');
 const SINGLE = path.join(root, '.e2e/dist-single/ppl-tracker.html');
@@ -231,7 +237,7 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
     await wait(page, 400);
     for (const split of ['Push', 'Pull', 'Legs']) {
       const cur = await page.evaluate(() => window.__ppl.view);
-      if (cur.routine !== routine) { await page.click(`#routineSeg [data-routine="${routine}"]`); await wait(page, 300); }
+      if (cur.routine !== routine) await setMode(page, routine);
       if ((await page.evaluate(() => window.__ppl.view)).split !== split) { await page.click(`#splitTabs [data-split="${split}"]`); await wait(page, 400); }
       await mouseHold(page, 1150); // one set first, so Back has an earlier non-empty state to return to
       await wait(page, 250);

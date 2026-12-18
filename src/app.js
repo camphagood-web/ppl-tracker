@@ -1,10 +1,10 @@
 // PPL Tracker UI. Local-first: everything lives in localStorage; no network calls.
 import { ROUTINES, SPLITS, ROUTINE_IDS, DEFAULT_ROUTINE, exerciseList, repsLabel } from './exercises.js';
-import { nyToday, isISODate, defaultRoutine, isTrainingDay, formatLong, formatShort } from './schedule.js';
+import { nyToday, isISODate, defaultRoutine, isTrainingDay, formatLong, formatShort, PILOT, pilotOn } from './schedule.js';
 import {
   loadState, saveState, getSets, getWeight, setWeight, setSet, progress, findSession, completeSession,
   stats, buildSummary, makeBackup, parseBackup, mergeState, getDay, setCount, emptyState,
-  undoBegin, undoCommit, undoApply, startDay, suggestedSplit, loggedSetWeights, weightsLabel, previousSetWeights,
+  undoBegin, undoCommit, undoApply, startDay, suggestedSplit, previousSetWeights,
 } from './store.js';
 import { mountVolume } from './volume-ui.js';
 import { mountCalendar } from './calendar-ui.js';
@@ -33,6 +33,7 @@ export function startApp() {
 
   function routineFor(date) {
     const o = state.settings.routineOverride;
+    if (PILOT && o && o.routine === PILOT.id && !pilotOn(date)) return defaultRoutine(date); // pilot over
     return o && o.date === date && ROUTINES[o.routine] ? o.routine : defaultRoutine(date);
   }
   function resetView() {
@@ -102,12 +103,15 @@ export function startApp() {
   function renderHeader() {
     const sched = suggestedSplit(state, today);
     const weekend = !isTrainingDay(today);
-    $('dateLabel').textContent = formatLong(today) + (dateOverride ? ' · test date' : '');
+    // the mode lives in the menu now, so say it here when it isn't the default routine
+    $('dateLabel').textContent = formatLong(today) + (view.routine !== DEFAULT_ROUTINE && ROUTINES[view.routine] ? ` · ${ROUTINES[view.routine].short}` : '') + (dateOverride ? ' · test date' : '');
     $('title').textContent = view.split;
     const note = $('dayNote');
     if (weekend) { note.hidden = false; note.textContent = `Rest day. Next up: ${sched}. Any split can be opened.`; }
     else note.hidden = true;
 
+    // Mode (Gym / pilot) is offered only while there is a pilot that hasn't ended
+    document.querySelector('#menu .sheet-mode').hidden = !pilotOn(today) || ROUTINE_IDS.length < 2;
     const seg = $('routineSeg');
     seg.dataset.pos = String(Math.max(0, ROUTINE_IDS.indexOf(view.routine)));
     seg.querySelectorAll('[data-routine]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.routine === view.routine)));
@@ -153,10 +157,8 @@ export function startApp() {
   const CHECK_SVG = '<svg class="pill-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   const BADGE_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle class="ring-c" cx="13" cy="13" r="12"/><path class="tick" d="M7.5 13.5l3.6 3.6 7.4-7.6"/></svg>';
 
-  // Card subtitle: reps and weight; once sets are logged at different weights, each set's weight.
-  function weightMeta(ex, w) {
-    return `${repsLabel(ex)} · ${weightsLabel(loggedSetWeights(state, today, view.routine, view.split, ex), w)}`;
-  }
+  // Card subtitle: just the sets and reps (the weight is in the stepper, last time's weights under it).
+  function weightMeta(ex) { return repsLabel(ex); }
 
   // Bottom-left of a weight card: each set's weight from the last time this split was done.
   function prevHTML(ex) {
@@ -169,7 +171,7 @@ export function startApp() {
   function cardHTML(ex) {
     const sets = getSets(state, today, view.routine, view.split, ex);
     const w = getWeight(state, today, view.routine, view.split, ex);
-    const meta = ex.type === 'weight' ? weightMeta(ex, w) : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
+    const meta = weightMeta(ex);
     let controls = '';
     if (ex.type === 'weight') {
       controls = `<div class="stepper">
@@ -279,7 +281,7 @@ export function startApp() {
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     if (!card) return;
     const w = getWeight(state, today, view.routine, view.split, ex);
-    card.querySelector('.card-meta').textContent = weightMeta(ex, w);
+    card.querySelector('.card-meta').textContent = weightMeta(ex);
     const input = card.querySelector('input[data-act="weight"]');
     if (input && document.activeElement !== input) input.value = w;
   }
@@ -495,6 +497,9 @@ export function startApp() {
     persist();
     view.open = new Map();
     renderAll();
+    if (vol) vol.refresh();
+    if (cal) cal.refresh();
+    setTimeout(closeMenu, reduceMotion.matches ? 0 : 280); // let the switch slide, then show the app in that mode
   });
 
   $('splitTabs').addEventListener('click', (e) => {

@@ -221,7 +221,8 @@ export function suggestedSplit(state, today) {
 }
 
 // Upcoming training days after today with the split each would be, if every one is trained in order.
-export function projectRotation(state, today, count) {
+// `routine` (optional): plan every projected day with this routine (the Gym / Home switch); otherwise each date's own.
+export function projectRotation(state, today, count, routine = null) {
   const out = [];
   let split = suggestedSplit(state, today);
   const todayDone = state.sessions.some((x) => x.date === today);
@@ -231,7 +232,7 @@ export function projectRotation(state, today, count) {
   for (let guard = 0; out.length < count && guard < count * 7; guard++) {
     d = addDays(d, 1);
     if (!isTrainingDay(d)) continue;
-    out.push({ date: d, split, routine: defaultRoutine(d) });
+    out.push({ date: d, split, routine: routine || defaultRoutine(d) });
     split = nextInRotation(split);
   }
   return out;

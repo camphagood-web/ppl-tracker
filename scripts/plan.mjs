@@ -169,7 +169,8 @@ export function parsePlan(md, file = 'workouts.md') {
     }
     routines.push({ id, name, short, dates, splits });
   }
-  if (routines.length !== 2) err(1, `there must be exactly 2 routines (the app's routine switch has two sides), found ${routines.length}`);
+  // one routine (no pilot) or two (the default plus one dated pilot, offered as Mode in the menu)
+  if (routines.length < 1 || routines.length > 2) err(1, `there must be 1 or 2 routines (the default, plus an optional dated pilot), found ${routines.length}`);
   const defaults = routines.filter((r) => !r.dates);
   if (defaults.length !== 1) err(1, 'exactly one routine must have "Dates | default"');
   if (new Set(routines.map((r) => r.id)).size !== routines.length) err(1, 'two routines share an id');

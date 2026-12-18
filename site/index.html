@@ -29,7 +29,7 @@
         <div class="eyebrow" id="dateLabel">&nbsp;</div>
         <h1 class="title"><span id="title">Push</span></h1>
       </div>
-      <button class="icon-btn press" id="menuBtn" type="button" aria-label="Menu: share, export, import" aria-haspopup="dialog">
+      <button class="icon-btn press" id="menuBtn" type="button" aria-label="Menu: mode, sync, export" aria-haspopup="dialog">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>
       </button>
     </div>
@@ -37,11 +37,6 @@
       <div class="stat"><span class="stat-v" id="statSessions">0</span><span class="stat-k">Sessions</span></div>
       <div class="stat"><span class="stat-v" id="statStreak">0</span><span class="stat-k">Day streak</span></div>
       <div class="stat"><span class="stat-v" id="statTime">–</span><span class="stat-k">Elapsed</span></div>
-    </div>
-    <div class="seg" role="tablist" aria-label="Routine" id="routineSeg">
-      <span class="seg-thumb" aria-hidden="true"></span>
-      <button class="seg-btn press" type="button" role="tab" data-routine="gym">Gym PPL</button>
-      <button class="seg-btn press" type="button" role="tab" data-routine="home">Home Pilot</button>
     </div>
   </header>
 
@@ -122,6 +117,15 @@
   <div class="sheet-scrim" data-close></div>
   <div class="sheet" role="dialog" aria-modal="true" aria-label="Menu">
     <div class="sheet-handle" aria-hidden="true"></div>
+    <!-- Mode: which routine the whole app plans with (Workout, Volume goal, Calendar) -->
+    <div class="sheet-group sheet-mode">
+      <div class="sheet-k">Mode</div>
+      <div class="seg" role="tablist" aria-label="Routine" id="routineSeg">
+        <span class="seg-thumb" aria-hidden="true"></span>
+        <button class="seg-btn press" type="button" role="tab" data-routine="gym">Gym PPL</button>
+        <button class="seg-btn press" type="button" role="tab" data-routine="home">Home Pilot</button>
+      </div>
+    </div>
     <div class="sheet-group" id="syncGroup" hidden>
       <div class="sheet-k">Sync</div>
       <button class="row press" type="button" id="syncBtn"><span>Sign in with Google</span><small></small></button>

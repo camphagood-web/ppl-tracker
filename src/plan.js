@@ -259,8 +259,8 @@ export const PLAN = {
       "name": "Home Pilot",
       "short": "Home",
       "dates": {
-        "start": "2026-12-21",
-        "end": "2027-01-03"
+        "start": "2026-12-22",
+        "end": "2026-12-31"
       },
       "splits": {
         "Push": [
@@ -274,22 +274,13 @@ export const PLAN = {
             "muscle": "Chest"
           },
           {
-            "id": "flat-db-press",
-            "name": "Flat DB Press",
+            "id": "incline-db-press",
+            "name": "Incline DB Press",
             "type": "weight",
             "sets": 3,
             "reps": "8",
-            "weight": 70,
+            "weight": 65,
             "muscle": "Chest"
-          },
-          {
-            "id": "ohp-wedged-incline",
-            "name": "Barbell OHP / Wedged Incline",
-            "type": "weight",
-            "sets": 3,
-            "reps": "8",
-            "weight": 105,
-            "muscle": "Front/Side Delts"
           },
           {
             "id": "ceiling-cable-fly",
@@ -301,13 +292,13 @@ export const PLAN = {
             "muscle": "Chest"
           },
           {
-            "id": "floor-cable-fly",
-            "name": "Floor-Cable Low-to-High Fly",
+            "id": "ohp-wedged-incline",
+            "name": "Barbell Overhead Press",
             "type": "weight",
             "sets": 3,
             "reps": "8",
-            "weight": 25,
-            "muscle": "Chest"
+            "weight": 105,
+            "muscle": "Front/Side Delts"
           },
           {
             "id": "db-lateral-raises",
@@ -320,12 +311,40 @@ export const PLAN = {
           },
           {
             "id": "ceiling-cable-tricep-ext",
-            "name": "Ceiling-Cable Tricep Ext.",
+            "name": "Ceiling-Cable Tricep Pushdown",
             "type": "weight",
             "sets": 3,
             "reps": "8",
             "weight": 55,
             "muscle": "Triceps"
+          },
+          {
+            "id": "overhead-cable-tricep-ext",
+            "name": "Overhead Cable Tricep Ext.",
+            "type": "weight",
+            "sets": 3,
+            "reps": "10",
+            "weight": 45,
+            "muscle": "Triceps"
+          },
+          {
+            "id": "ceiling-cable-rear-delt",
+            "name": "Ceiling-Cable Rear Delt Pulls",
+            "type": "weight",
+            "sets": 3,
+            "reps": "12",
+            "weight": 40,
+            "muscle": "Rear Delts"
+          },
+          {
+            "id": "run-1-mile",
+            "name": "Run",
+            "type": "timed",
+            "sets": 1,
+            "reps": null,
+            "weight": null,
+            "muscle": null,
+            "detail": "1 mile minimum"
           }
         ],
         "Pull": [
@@ -349,7 +368,7 @@ export const PLAN = {
           },
           {
             "id": "lat-pulldown",
-            "name": "Seated Lat Pulldown",
+            "name": "Cable Lat Pulldown",
             "type": "weight",
             "sets": 3,
             "reps": "8",
@@ -366,12 +385,12 @@ export const PLAN = {
             "muscle": "Back"
           },
           {
-            "id": "ceiling-cable-rear-delt",
-            "name": "Ceiling-Cable Rear Delt Pulls",
+            "id": "db-rear-delt-flies",
+            "name": "DB Rear Delt Flies",
             "type": "weight",
             "sets": 3,
             "reps": "12",
-            "weight": 40,
+            "weight": 15,
             "muscle": "Rear Delts"
           },
           {
@@ -384,6 +403,15 @@ export const PLAN = {
             "muscle": "Biceps"
           },
           {
+            "id": "db-hammer-curls",
+            "name": "DB Hammer Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 30,
+            "muscle": "Biceps"
+          },
+          {
             "id": "db-forearm-curls",
             "name": "DB Forearm Curls",
             "type": "weight",
@@ -393,13 +421,14 @@ export const PLAN = {
             "muscle": "Forearms"
           },
           {
-            "id": "db-hammer-curls",
-            "name": "DB / Floor-Cable Hammer Curls",
-            "type": "weight",
-            "sets": 3,
+            "id": "run-1-mile",
+            "name": "Run",
+            "type": "timed",
+            "sets": 1,
             "reps": null,
-            "weight": 30,
-            "muscle": "Biceps"
+            "weight": null,
+            "muscle": null,
+            "detail": "1 mile minimum"
           }
         ],
         "Legs": [
@@ -413,15 +442,6 @@ export const PLAN = {
             "muscle": "Quads"
           },
           {
-            "id": "rdls",
-            "name": "Barbell or DB RDLs",
-            "type": "weight",
-            "sets": 3,
-            "reps": "8",
-            "weight": 185,
-            "muscle": "Hamstrings"
-          },
-          {
             "id": "bulgarian-split-squats",
             "name": "DB Bulgarian Split Squats",
             "type": "weight",
@@ -431,6 +451,24 @@ export const PLAN = {
             "muscle": "Quads"
           },
           {
+            "id": "rdls",
+            "name": "Barbell RDLs",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 185,
+            "muscle": "Hamstrings"
+          },
+          {
+            "id": "floor-cable-leg-curl",
+            "name": "Floor-Cable Lying Leg Curl",
+            "type": "weight",
+            "sets": 3,
+            "reps": "10",
+            "weight": 40,
+            "muscle": "Hamstrings"
+          },
+          {
             "id": "standing-calf-raises",
             "name": "Standing Calf Raises",
             "type": "weight",
@@ -438,6 +476,34 @@ export const PLAN = {
             "reps": "12–15",
             "weight": 135,
             "muscle": "Calves"
+          },
+          {
+            "id": "seated-db-calf-raises",
+            "name": "Seated DB Calf Raises",
+            "type": "weight",
+            "sets": 3,
+            "reps": "15",
+            "weight": 50,
+            "muscle": "Calves"
+          },
+          {
+            "id": "db-reverse-curls",
+            "name": "DB Reverse Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": "10",
+            "weight": 20,
+            "muscle": "Forearms"
+          },
+          {
+            "id": "run-1-mile",
+            "name": "Run",
+            "type": "timed",
+            "sets": 1,
+            "reps": null,
+            "weight": null,
+            "muscle": null,
+            "detail": "1 mile minimum"
           }
         ]
       }

@@ -1,11 +1,11 @@
 {
-  "ranAt": "2026-12-18T17:35:19.539Z",
+  "ranAt": "2026-12-18T18:23:32.410Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
-  "passed": 39,
-  "total": 39,
+  "passed": 40,
+  "total": 40,
   "checks": [
     {
       "id": "DW1",
@@ -205,6 +205,18 @@
       "detail": {
         "after": "gym",
         "nextDay": "home"
+      }
+    },
+    {
+      "id": "DW2d",
+      "name": "Pilot dots only in Home mode; Mode is in the menu during the pilot and gone after it ends",
+      "pass": true,
+      "detail": {
+        "dotsHome": 11,
+        "dotsGym": 0,
+        "keyGym": false,
+        "modeDuring": true,
+        "modeAfter": false
       }
     },
     {

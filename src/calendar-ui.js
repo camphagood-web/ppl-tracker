@@ -2,7 +2,7 @@
 // rotation suggests, an optional projection of upcoming training days, and a details panel for the
 // tapped day (it replaces the old "Recent sessions" list). Builds its own markup inside #calendar.
 // Module-level names start with cal/CAL (the build concatenates every module into one scope).
-import { ROUTINES, exerciseList } from './exercises.js';
+import { ROUTINES, exerciseList, repsLabel } from './exercises.js';
 import { isTrainingDay, addDays, dayOfWeek, formatFull } from './schedule.js';
 import { suggestedSplit, projectRotation, getDay, progress, weightsLabel } from './store.js';
 import { volLoggedDays, volFormatLbs } from './volume.js';
@@ -11,6 +11,8 @@ const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 const CAL_DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const calEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calPad = (n) => String(n).padStart(2, '0');
+const CAL_PILOT = Object.values(ROUTINES).find((r) => r.dates) || null; // the dated routine (Home Pilot)
+const calShort = (iso) => `${CAL_MONTHS[Number(iso.slice(5, 7)) - 1].slice(0, 3)} ${Number(iso.slice(8))}`;
 
 const CAL_SKELETON = `
   <div class="cal-head top top-row">
@@ -30,6 +32,7 @@ const CAL_SKELETON = `
   </div>
   <div class="cal-dow" aria-hidden="true">${CAL_DOW.map((d) => `<span>${d}</span>`).join('')}</div>
   <div class="cal-grid" id="calGrid" role="grid" aria-label="Workouts by day"></div>
+  <p class="cal-pilot-key" id="calPilotKey" hidden></p>
   <button class="cal-toggle" type="button" id="calProject" aria-pressed="false">
     <span>Show upcoming</span><span class="cal-switch" aria-hidden="true"><i></i></span>
   </button>
@@ -55,12 +58,14 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
     if (!ui.month) ui.month = today.slice(0, 7);
     if (!ui.selected) ui.selected = today;
     const byDate = sessionsByDate(state);
-    const projected = new Map(ui.project ? projectRotation(state, today, 70).map((p) => [p.date, p]) : []);
+    const routineNow = ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0];
+    const pilotMode = !!CAL_PILOT && routineNow === CAL_PILOT.id; // pilot dots only in pilot mode
+    const projected = new Map(ui.project ? projectRotation(state, today, 70, routineNow).map((p) => [p.date, p]) : []);
     const next = suggestedSplit(state, today);
     const doneToday = byDate.has(today);
 
     q('#calToday').textContent = doneToday ? `Today · ${byDate.get(today).map((s) => s.split).join(' + ')} done`
-      : isTrainingDay(today) ? `Today · ${next} is next` : `Rest day · ${next} is next`;
+      : isTrainingDay(today) ? `Today · ${next}` : 'Rest day';
 
     const [y, mo] = ui.month.split('-').map(Number);
     q('#calMonth').textContent = `${CAL_MONTHS[mo - 1]} ${y}`;
@@ -81,11 +86,17 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
       if (!isTrainingDay(date)) cls += ' is-rest';
       if (isToday) cls += ' is-today';
       if (date === ui.selected) cls += ' is-selected';
-      const aria = `${formatFull(date)}${done.length ? `, ${done.map((s) => s.split).join(' and ')} done` : isToday && isTrainingDay(today) ? `, ${next} next` : p ? `, ${p.split} planned` : ''}`;
+      const pilot = pilotMode && date >= CAL_PILOT.dates.start && date <= CAL_PILOT.dates.end;
+      const aria = `${formatFull(date)}${pilot ? `, ${CAL_PILOT.name}` : ''}${done.length ? `, ${done.map((s) => s.split).join(' and ')} done` : isToday && isTrainingDay(today) ? `, ${next} next` : p ? `, ${p.split} planned` : ''}`;
       html += `<button class="${cls}" type="button" data-date="${date}" aria-label="${calEsc(aria)}" aria-pressed="${date === ui.selected}">
-        <span class="cal-n">${d}</span><span class="cal-split">${calEsc(label)}</span></button>`;
+        <span class="cal-n">${d}</span><span class="cal-split">${calEsc(label)}</span>${pilot ? '<i class="cal-pilot" aria-hidden="true"></i>' : ''}</button>`;
     }
     q('#calGrid').innerHTML = html;
+    // legend for the pilot dots, only on months that have pilot days
+    const monthEnd = `${ui.month}-${calPad(daysIn)}`;
+    const showPilot = pilotMode && CAL_PILOT.dates.start <= monthEnd && CAL_PILOT.dates.end >= first;
+    q('#calPilotKey').hidden = !showPilot;
+    if (showPilot) q('#calPilotKey').innerHTML = `<i class="cal-pilot" aria-hidden="true"></i>${calEsc(CAL_PILOT.name)} · ${calEsc(calShort(CAL_PILOT.dates.start))} – ${calEsc(calShort(CAL_PILOT.dates.end))}`;
     q('#calProject').setAttribute('aria-pressed', String(ui.project));
     // Back to today: shows today's date; faded when the calendar is already on today
     q('#calGoTodayN').textContent = String(Number(today.slice(8)));
@@ -125,9 +136,11 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
       body = `<h3 class="cal-d-title">${calEsc(next)}</h3>
         <button class="cta press cal-go" type="button" data-go="${calEsc(next)}"><span class="cta-k">Open ${calEsc(next)}</span><span class="cta-v">${pr ? 'Continue workout' : `first up ${calEsc((exerciseList(routineId, next)[0] || {}).name || next)}`}</span></button>`;
     } else if (projected.has(date)) {
-      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)}</h3>`;
+      const p = projected.get(date);
+      const rows = exerciseList(p.routine, p.split).map((e) => `<li><span class="cal-ex">${calEsc(e.name)}</span><span class="cal-ex-v">${calEsc(repsLabel(e))}</span></li>`).join('');
+      body = `<h3 class="cal-d-title">${calEsc(p.split)}</h3><p class="cal-d-routine">${calEsc(ROUTINES[p.routine].name)}</p><ul class="cal-exlist">${rows}</ul>`;
     } else if (date > today) {
-      body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day. Turn on Show upcoming to see its split.' : 'Rest day.'}</p>`;
+      body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day.' : 'Rest day.'}</p>`;
     } else {
       body = `<p class="cal-d-note">${isTrainingDay(date) ? 'No workout logged.' : 'Rest day.'}</p>`;
     }

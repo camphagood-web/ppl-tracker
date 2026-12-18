@@ -61,3 +61,10 @@
 .cal-ex { min-width: 0; font-size: 15px; }
 .cal-ex-v { flex: none; font: 500 12px/1 var(--mono); color: var(--dim); }
 @media (prefers-reduced-motion: reduce) { .cal { animation: none; } }
+
+/* Home Pilot dates: a small dot in the corner of each day, with a key under the grid */
+.cal-day { position: relative; }
+.cal-pilot { position: absolute; top: 5px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--dim); }
+.cal-pilot-key { display: flex; align-items: center; gap: 8px; margin: 10px 2px 0; font: 500 11px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--dim); }
+.cal-pilot-key .cal-pilot { position: static; flex: none; }
+.cal-d-routine { margin: 2px 0 10px; font: 500 11px/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); }

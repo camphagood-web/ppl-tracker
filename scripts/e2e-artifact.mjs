@@ -6,6 +6,12 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
 
+// Gym / Home lives in the menu as Mode: open whichever menu button is showing, pick the routine; the menu closes itself
+const setMode = async (page, id) => {
+  await page.locator('#menuBtn:visible, [data-menu]:visible').first().click(); await page.waitForTimeout(400);
+  await page.click(`#routineSeg [data-routine="${id}"]`); await page.waitForTimeout(700);
+};
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(root, 'docs/evidence/artifact');
 await rm(OUT, { recursive: true, force: true });
@@ -82,9 +88,9 @@ check('A-EXPORT', 'Export backup saves through the downloads capability', saved.
 if (await page.locator('#menu').isVisible()) { await page.click('#menu .sheet-close'); await wait(400); }
 
 for (const s of ['Pull', 'Legs', 'Push']) { await page.click(`#splitTabs [data-split="${s}"]`); await wait(250); }
-await page.click('.seg-btn[data-routine="home"]'); await wait(250);
+await setMode(page, 'home');
 await page.screenshot({ path: shot('04-home-pilot.png') });
-await page.click('.seg-btn[data-routine="gym"]'); await wait(250);
+await setMode(page, 'gym');
 
 await page.click('#viewNav [data-view="volume"]'); await wait(900);
 await page.screenshot({ path: shot('05-volume.png'), fullPage: true });

@@ -137,7 +137,7 @@ export function volPlannedWeek(state, today, todayRoutine) {
   if (isTrainingDay(today) && !days.some((d) => d.date === today)) {
     days.push({ date: today, split: suggestedSplit(state, today), routine: todayRoutine, done: false });
   }
-  for (const p of projectRotation(state, today, 7)) if (p.date <= end) days.push({ ...p, done: false });
+  for (const p of projectRotation(state, today, 7, todayRoutine)) if (p.date <= end) days.push({ ...p, done: false });
   days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const muscles = volEmptyMuscles();
   let lbs = 0, sets = 0;

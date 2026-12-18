@@ -82,23 +82,29 @@ The order the Volume view lists them in. Every exercise's Muscle must be one of 
 
 ## Routine: Home Pilot
 
+Home gym in Charleston (equipment in `home-gym.md`). Built so every muscle gets 6 sets per Push/Pull/Legs rotation, which averages 10 sets a week over five training days. Weekend workouts are bonus volume.
+
+While the pilot runs, Menu → Mode switches between Gym and Home, and the Calendar dots these dates in Home mode. After the end date the app hides all of that on its own. To remove the pilot for good, delete this whole section (from `## Routine: Home Pilot` to the end) and ship as usual. Workouts already logged stay on the Calendar, but exercises that only existed here stop counting toward Volume, so keep the section until you no longer care about those weeks' totals.
+
 | Field | Value |
 |---|---|
 | id | home |
 | Short name | Home |
-| Dates | 2026-12-21 to 2027-01-03 |
+| Dates | 2026-12-22 to 2026-12-31 |
 
 ### Push
 
 | id | Exercise | Type | Sets | Reps | Start lb | Muscle |
 |---|---|---|---|---|---|---|
 | bench-press | Barbell Bench Press | weight | 3 | 8 | 185 | Chest |
-| flat-db-press | Flat DB Press | weight | 3 | 8 | 70 | Chest |
-| ohp-wedged-incline | Barbell OHP / Wedged Incline | weight | 3 | 8 | 105 | Front/Side Delts |
+| incline-db-press | Incline DB Press | weight | 3 | 8 | 65 | Chest |
 | ceiling-cable-fly | Ceiling-Cable Fly | weight | 3 | 8 | 30 | Chest |
-| floor-cable-fly | Floor-Cable Low-to-High Fly | weight | 3 | 8 | 25 | Chest |
+| ohp-wedged-incline | Barbell Overhead Press | weight | 3 | 8 | 105 | Front/Side Delts |
 | db-lateral-raises | DB Lateral Raises | weight | 3 | 12 | 20 | Front/Side Delts |
-| ceiling-cable-tricep-ext | Ceiling-Cable Tricep Ext. | weight | 3 | 8 | 55 | Triceps |
+| ceiling-cable-tricep-ext | Ceiling-Cable Tricep Pushdown | weight | 3 | 8 | 55 | Triceps |
+| overhead-cable-tricep-ext | Overhead Cable Tricep Ext. | weight | 3 | 10 | 45 | Triceps |
+| ceiling-cable-rear-delt | Ceiling-Cable Rear Delt Pulls | weight | 3 | 12 | 40 | Rear Delts |
+| run-1-mile | Run | timed | 1 | 1 mile minimum |  |  |
 
 ### Pull
 
@@ -106,18 +112,23 @@ The order the Volume view lists them in. Every exercise's Muscle must be one of 
 |---|---|---|---|---|---|---|
 | pull-up-warmup | Pull-Up Warm-Up | bodyweight | 3 | 10 / 6–8 |  | Back |
 | barbell-rows | Heavy Barbell Rows | weight | 3 | 8 | 155 | Back |
-| lat-pulldown | Seated Lat Pulldown | weight | 3 | 8 | 130 | Back |
+| lat-pulldown | Cable Lat Pulldown | weight | 3 | 8 | 130 | Back |
 | cable-rows | Seated Cable Rows | weight | 3 | 8 | 120 | Back |
-| ceiling-cable-rear-delt | Ceiling-Cable Rear Delt Pulls | weight | 3 | 12 | 40 | Rear Delts |
+| db-rear-delt-flies | DB Rear Delt Flies | weight | 3 | 12 | 15 | Rear Delts |
 | wide-db-bicep-curls | Wide DB Bicep Curls | weight | 3 |  | 25 | Biceps |
+| db-hammer-curls | DB Hammer Curls | weight | 3 |  | 30 | Biceps |
 | db-forearm-curls | DB Forearm Curls | weight | 3 |  | 20 | Forearms |
-| db-hammer-curls | DB / Floor-Cable Hammer Curls | weight | 3 |  | 30 | Biceps |
+| run-1-mile | Run | timed | 1 | 1 mile minimum |  |  |
 
 ### Legs
 
 | id | Exercise | Type | Sets | Reps | Start lb | Muscle |
 |---|---|---|---|---|---|---|
 | back-squats | Back Squats | weight | 5 | 5 | 225 | Quads |
-| rdls | Barbell or DB RDLs | weight | 3 | 8 | 185 | Hamstrings |
 | bulgarian-split-squats | DB Bulgarian Split Squats | weight | 3 | 8 | 45 | Quads |
+| rdls | Barbell RDLs | weight | 3 | 8 | 185 | Hamstrings |
+| floor-cable-leg-curl | Floor-Cable Lying Leg Curl | weight | 3 | 10 | 40 | Hamstrings |
 | standing-calf-raises | Standing Calf Raises | weight | 3 | 12–15 | 135 | Calves |
+| seated-db-calf-raises | Seated DB Calf Raises | weight | 3 | 15 | 50 | Calves |
+| db-reverse-curls | DB Reverse Curls | weight | 3 | 10 | 20 | Forearms |
+| run-1-mile | Run | timed | 1 | 1 mile minimum |  |  |
