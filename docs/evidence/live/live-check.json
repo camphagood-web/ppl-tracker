@@ -1,8 +1,8 @@
 {
   "url": "https://camphagood-web.github.io/ppl-tracker/",
-  "checkedAt": "2026-12-17T23:40:53.577Z",
-  "passed": 8,
-  "total": 8,
+  "checkedAt": "2026-12-18T00:34:50.302Z",
+  "passed": 9,
+  "total": 9,
   "checks": [
     {
       "id": "L-HTTP",
@@ -55,7 +55,7 @@
     },
     {
       "id": "L-VOLLIVE",
-      "name": "Logging a set updates Volume live (sets +1, pounds up)",
+      "name": "Logging a set updates Volume live (sets +1, pounds not down; a bodyweight first set adds 0)",
       "pass": true,
       "detail": {
         "before": {
@@ -66,6 +66,17 @@
           "sets": 1,
           "lbs": 1480
         }
+      }
+    },
+    {
+      "id": "L-CALENDAR",
+      "name": "Calendar tab shows this month with today marked, projection off, no horizontal scroll",
+      "pass": true,
+      "detail": {
+        "days": 31,
+        "today": true,
+        "projection": "false",
+        "scrollW": 393
       }
     },
     {
