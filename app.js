@@ -694,10 +694,48 @@ function setSet(state, date, routine, split, ex, index, value, now) {
   const day = touch(state, date, routine, split, now);
   if (value && !day.startedAt) day.startedAt = now;
   const weight = getWeight(state, date, routine, split, ex);
-  day.ex[ex.id] = { ...(day.ex[ex.id] || {}), sets, weight };
+  const prev = day.ex[ex.id] || {};
+  // Each checked set keeps the weight it was done at (setW[i]); unchecking clears it.
+  const setW = Array.from({ length: sets.length }, (_, k) => (Array.isArray(prev.setW) && typeof prev.setW[k] === 'number' ? prev.setW[k] : null));
+  if (weight !== null) setW[index] = value ? weight : null;
+  day.ex[ex.id] = { ...prev, sets, weight, ...(weight !== null ? { setW } : {}) };
   // Checking a set logs the weight it was done at.
   if (value && weight !== null) state.weights[weightKey(routine, ex.id)] = { w: weight, at: now };
   return sets;
+}
+
+// Weights of the checked sets, in set order. A set saved before per-set weights existed uses the day's weight.
+function loggedSetWeights(state, date, routine, split, ex) {
+  if (ex.type !== 'weight') return [];
+  const sets = getSets(state, date, routine, split, ex);
+  const day = getDay(state, date, routine, split);
+  const saved = day && day.ex[ex.id];
+  const fallback = getWeight(state, date, routine, split, ex);
+  return sets.flatMap((on, i) => (on ? [saved && Array.isArray(saved.setW) && typeof saved.setW[i] === 'number' ? saved.setW[i] : fallback] : []));
+}
+
+// The weight of each set the last time this split was done (same routine, any earlier date with this
+// exercise logged). null for a set that wasn't checked then; null overall when there is no earlier workout.
+function previousSetWeights(state, date, routine, split, ex) {
+  if (ex.type !== 'weight') return null;
+  const keys = Object.keys(state.days)
+    .filter((k) => { const [d, r, s] = k.split('|'); return d < date && r === routine && s === split; })
+    .sort().reverse();
+  for (const k of keys) {
+    const e = state.days[k].ex && state.days[k].ex[ex.id];
+    if (!e || !Array.isArray(e.sets) || !e.sets.some(Boolean)) continue;
+    return e.sets.map((on, i) => (!on ? null
+      : Array.isArray(e.setW) && typeof e.setW[i] === 'number' ? e.setW[i]
+      : typeof e.weight === 'number' ? e.weight : null));
+  }
+  return null;
+}
+
+// "145 lb" when every set used one weight, "135 · 145 · 155 lb" when it changed. fallback: shown when nothing is logged.
+function weightsLabel(weights, fallback) {
+  const ws = (weights || []).filter((w) => typeof w === 'number');
+  if (!ws.length) return typeof fallback === 'number' ? `${fallback} lb` : '';
+  return ws.every((w) => w === ws[0]) ? `${ws[0]} lb` : `${ws.join(' · ')} lb`;
 }
 
 function progress(state, date, routine, split) {
@@ -721,6 +759,7 @@ function exerciseRows(state, date, routine, split) {
       id: ex.id, name: ex.name, type: ex.type, plan: repsLabel(ex),
       setsDone: sets.filter(Boolean).length, setsTotal: sets.length,
       weight: getWeight(state, date, routine, split, ex),
+      setWeights: loggedSetWeights(state, date, routine, split, ex),
     };
   });
 }
@@ -810,7 +849,7 @@ function buildSummary(state, date, routine, split, now) {
     if (r.type === 'timed') {
       lines.push(`${r.setsDone ? '✓' : '○'} ${r.name}: ${r.setsDone ? 'done' : 'not done'} (${r.plan})`);
     } else {
-      const w = r.weight !== null ? ` @ ${r.weight} lb` : ' @ BW';
+      const w = r.weight !== null ? ` @ ${weightsLabel(r.setWeights, r.weight)}` : ' @ BW';
       const mark = r.setsDone === r.setsTotal ? '✓' : r.setsDone ? '◐' : '○';
       lines.push(`${mark} ${r.name}: ${r.setsDone}/${r.setsTotal} sets${w} (${r.plan})`);
     }
@@ -953,12 +992,18 @@ function volRepsOf(ex) {
 
 // Load of one exercise: hard sets and pounds moved. Cardio counts for neither;
 // bodyweight counts sets but no pounds; weighted lifts count reps x weight per set.
-function volExerciseLoad(ex, setsDone, weight) {
+// setWeights (optional): the weight of each checked set; sets past its length use `weight`.
+function volExerciseLoad(ex, setsDone, weight, setWeights) {
   const n = Math.max(0, Number(setsDone) || 0);
   if (!ex || ex.type === 'timed' || volMuscleOf(ex.id) === null) return { sets: 0, lbs: 0 };
   if (ex.type !== 'weight') return { sets: n, lbs: 0 };
   const w = typeof weight === 'number' && Number.isFinite(weight) ? weight : ex.weight || 0;
-  return { sets: n, lbs: n * volRepsOf(ex) * w };
+  let total = 0;
+  for (let i = 0; i < n; i++) {
+    const sw = Array.isArray(setWeights) ? setWeights[i] : undefined;
+    total += typeof sw === 'number' && Number.isFinite(sw) ? sw : w;
+  }
+  return { sets: n, lbs: volRepsOf(ex) * total };
 }
 
 const volEmptyMuscles = () => Object.fromEntries(VOL_MUSCLES.map((m) => [m, 0]));
@@ -979,7 +1024,7 @@ function volLoggedDays(state) {
     for (const r of rows) {
       const ex = volFindEx(routine, split, r.id);
       if (!ex) continue;
-      const load = volExerciseLoad(ex, r.setsDone, r.weight);
+      const load = volExerciseLoad(ex, r.setsDone, r.weight, r.setWeights);
       if (!load.sets) continue;
       entry.sets += load.sets;
       entry.lbs += load.lbs;
@@ -991,9 +1036,11 @@ function volLoggedDays(state) {
     const [date, routine, split] = key.split('|');
     if (!ROUTINES[routine] || !SPLITS.includes(split) || !day || !day.ex) continue;
     seen.add(key);
-    const rows = Object.entries(day.ex).map(([id, v]) => ({
-      id, setsDone: Array.isArray(v && v.sets) ? v.sets.filter(Boolean).length : 0, weight: v ? v.weight : null,
-    }));
+    const rows = Object.entries(day.ex).map(([id, v]) => {
+      const sets = Array.isArray(v && v.sets) ? v.sets : [];
+      const setW = v && Array.isArray(v.setW) ? v.setW : [];
+      return { id, setsDone: sets.filter(Boolean).length, weight: v ? v.weight : null, setWeights: sets.flatMap((on, i) => (on ? [typeof setW[i] === 'number' ? setW[i] : null] : [])) };
+    });
     add(key, date, routine, split, rows);
   }
   for (const s of state.sessions || []) {
@@ -1003,15 +1050,15 @@ function volLoggedDays(state) {
   return out.filter((d) => d.sets > 0 || d.completed).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 
-// Monday–Sunday week containing `date` (NY calendar dates).
+// Sunday–Saturday week containing `date` (NY calendar dates), the same week the Calendar shows.
 function volWeekRange(date) {
-  const start = addDays(date, -((dayOfWeek(date) + 6) % 7));
+  const start = addDays(date, -dayOfWeek(date));
   return { start, end: addDays(start, 6) };
 }
 
 const volInRange = (date, r) => !r || (date >= r.start && date <= r.end);
 
-// Hero numbers for a range ('week' = the Mon–Sun week of `today`, 'all' = everything).
+// Hero numbers for a range ('week' = the Sun–Sat week of `today`, 'all' = everything).
 // Sessions are logged lifting sessions only.
 function volSummary(state, today, range = 'week') {
   const r = range === 'week' ? volWeekRange(today) : null;
@@ -1045,7 +1092,7 @@ function volPlanSplit(state, routine, split) {
   return { lbs, sets, muscles };
 }
 
-// This Monday–Sunday as planned: workouts already finished this week, plus the rotation over the
+// This Sunday–Saturday as planned: workouts already finished this week, plus the rotation over the
 // remaining training days (today included when it has no workout yet). The weekly volume goal.
 function volPlannedWeek(state, today, todayRoutine) {
   const { start, end } = volWeekRange(today);
@@ -1084,59 +1131,65 @@ function volFormatLbs(n) {
 
 
 
+
 const VOL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const volEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const volMonDay = (iso) => `${VOL_MON[Number(iso.slice(5, 7)) - 1]} ${Number(iso.slice(8, 10))}`;
+const VOL_DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+const VOL_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 12.5l3.6 3.6L17.5 8.5"/></svg>';
 
 const VOL_SKELETON = `
-  <div class="vol-head">
-    <div class="eyebrow" id="volRangeLabel">&nbsp;</div>
-    <h1 class="title">Work done</h1>
-  </div>
-  <div class="seg vol-seg" role="tablist" aria-label="Range" id="volRangeSeg" data-pos="0">
-    <span class="seg-thumb" aria-hidden="true"></span>
-    <button class="seg-btn press" type="button" role="tab" data-range="week">This Week</button>
-    <button class="seg-btn press" type="button" role="tab" data-range="all">All Time</button>
-  </div>
-  <section class="vol-hero" aria-label="Totals">
-    <div class="vol-hero-k">Total moved</div>
-    <div class="vol-hero-v"><span class="vol-num" id="volLbs" data-value="0">0</span><span class="vol-unit">lbs</span></div>
-    <div class="vol-goal" id="volGoal">
-      <div class="vol-goal-text"><span class="stat-k">Weekly goal · planned week</span><span class="vol-goal-n" id="volGoalText">–</span></div>
-      <div class="vol-goal-track" aria-hidden="true"><div class="vol-goal-fill" id="volGoalFill"></div></div>
-      <p class="vol-goal-plan" id="volGoalPlan"></p>
+  <div class="vol-head top top-row">
+    <div class="top-text">
+      <div class="eyebrow" id="volRangeLabel">&nbsp;</div>
+      <h1 class="title">Work done</h1>
     </div>
-    <div class="vol-hero-row">
-      <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSets" data-value="0">0</span><span class="stat-k">Hard sets logged</span></div>
-      <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessions" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
-    </div>
-  </section>
+    <button class="icon-btn press" type="button" data-menu aria-label="Menu: share, export, import, sync" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
+  </div>
+  <!-- This Week and All Time: two cards side by side; swipe between them -->
+  <div class="vol-cards" id="volCards" aria-label="Totals">
+    <section class="vol-hero vol-card" data-range="week" aria-label="This week">
+      <div class="vol-hero-k">This week</div>
+      <div class="vol-hero-v"><span class="vol-num" id="volLbs" data-value="0">0</span><span class="vol-unit">lbs</span></div>
+      <ol class="vol-week" id="volWeek" aria-label="Workouts this week"></ol>
+      <div class="vol-goal" id="volGoal">
+        <div class="vol-goal-text"><span class="stat-k">Weekly goal</span><span class="vol-goal-line"><span class="vol-goal-n" id="volGoalText">–</span><span class="vol-goal-pct" id="volGoalPct"></span></span></div>
+        <div class="vol-goal-track" aria-hidden="true"><div class="vol-goal-fill" id="volGoalFill"></div></div>
+      </div>
+      <div class="vol-hero-row">
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSets" data-value="0">0</span><span class="stat-k">Sets logged</span></div>
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessions" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
+      </div>
+    </section>
+    <section class="vol-hero vol-card vol-card-all" data-range="all" aria-label="All time">
+      <div class="vol-hero-k">All time</div>
+      <div class="vol-all-v"><span class="vol-num" id="volLbsAll" data-value="0">0</span><span class="vol-unit">lbs moved</span></div>
+      <div class="vol-hero-row">
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSetsAll" data-value="0">0</span><span class="stat-k">Sets logged</span></div>
+        <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessionsAll" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
+      </div>
+    </section>
+  </div>
+  <div class="vol-dots" id="volDots"><button type="button" data-card="0" aria-label="Show this week"></button><button type="button" data-card="1" aria-label="Show all time"></button></div>
   <section class="vol-block" aria-labelledby="volBarsTitle">
     <div class="vol-block-head">
       <h2 class="vol-h2" id="volBarsTitle">Muscle volume</h2>
       <span class="vol-target"><i aria-hidden="true"></i>${VOL_TARGET} sets / week</span>
     </div>
-    <div class="seg vol-seg vol-seg-sm" role="tablist" aria-label="Muscle volume source" id="volModeSeg" data-pos="0">
-      <span class="seg-thumb" aria-hidden="true"></span>
-      <button class="seg-btn press" type="button" role="tab" data-mode="logged">Logged This Week</button>
-      <button class="seg-btn press" type="button" role="tab" data-mode="planned">Planned This Week</button>
-    </div>
     <ul class="vol-bars" id="volBars">${VOL_MUSCLES.map((m) => `
       <li class="vbar" data-muscle="${volEsc(m)}">
-        <div class="vbar-top"><span class="vbar-name">${volEsc(m)}</span><span class="vbar-n">0</span><span class="vchip">–</span></div>
+        <div class="vbar-top"><span class="vbar-name">${volEsc(m)}</span><span class="vbar-n"><b>0</b><small> / ${VOL_TARGET}</small></span><span class="vchip">–</span></div>
         <div class="vbar-track"><div class="vbar-fill"></div><span class="vbar-target" aria-hidden="true"></span></div>
       </li>`).join('')}
     </ul>
-    <p class="vol-note" id="volBarsNote"></p>
-  </section>
-  <p class="foot">Logged lifting only.</p>`;
+  </section>`;
 
 function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduceMotion }) {
   const root = document.getElementById('volume');
   if (!root) return null;
   root.innerHTML = VOL_SKELETON;
   const q = (sel) => root.querySelector(sel);
-  const ui = { range: 'week', mode: 'logged', shown: false };
+  const ui = { range: 'week', shown: false };
   const still = () => !!(reduceMotion && reduceMotion.matches);
 
   // Baseline for the "just hit 10" highlight: logged sets per muscle as of the last render (or mount).
@@ -1157,49 +1210,61 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
     el.__raf = requestAnimationFrame(step);
   }
 
-  function setSeg(seg, attr, value) {
-    const btns = [...seg.querySelectorAll(`[${attr}]`)];
-    btns.forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute(attr) === value)));
-    seg.dataset.pos = String(Math.max(0, btns.findIndex((b) => b.getAttribute(attr) === value)));
-  }
 
   const routineNow = () => (ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0]);
 
   function renderHero(state, today) {
-    const s = volSummary(state, today, ui.range);
-    q('#volRangeLabel').textContent = ui.range === 'week' ? `This week · ${volMonDay(s.start)} – ${volMonDay(s.end)}` : 'All time · every logged set';
+    const s = volSummary(state, today, 'week');
+    const all = volSummary(state, today, 'all');
+    ui.weekLabel = `This week · ${volMonDay(s.start)} – ${volMonDay(s.end)}`;
+    renderLabel();
     countTo(q('#volLbs'), s.lbs, volFormatLbs);
     countTo(q('#volSets'), s.sets);
     countTo(q('#volSessions'), s.sessions);
-    setSeg(q('#volRangeSeg'), 'data-range', ui.range);
+    countTo(q('#volLbsAll'), all.lbs, volFormatLbs);
+    countTo(q('#volSetsAll'), all.sets);
+    countTo(q('#volSessionsAll'), all.sessions);
+    renderWeek(state, today);
     renderGoal(state, today);
+  }
+
+  function renderLabel() {
+    q('#volRangeLabel').textContent = ui.range === 'week' ? (ui.weekLabel || 'This week') : 'All time · every logged set';
+    q('#volDots').querySelectorAll('[data-card]').forEach((d) => d.setAttribute('aria-current', String(Number(d.dataset.card) === (ui.range === 'week' ? 0 : 1))));
+  }
+
+  // Sunday to Saturday around today: a check where a workout was finished, gray for a past day
+  // without one, an empty ring for days still ahead; today gets the crimson ring.
+  function renderWeek(state, today) {
+    const done = new Set((state.sessions || []).map((x) => x.date));
+    const sun = volWeekRange(today).start; // the same Sunday–Saturday week as the numbers
+    q('#volWeek').innerHTML = VOL_DOW.map((letter, i) => {
+      const d = addDays(sun, i);
+      const st = done.has(d) ? 'done' : d < today ? 'missed' : 'ahead';
+      const label = `${volMonDay(d)}: ${st === 'done' ? 'workout done' : st === 'missed' ? 'no workout' : 'ahead'}${d === today ? ', today' : ''}`;
+      return `<li class="vol-wd is-${st}${d === today ? ' is-today' : ''}" aria-label="${label}"><span class="vol-wd-c">${st === 'done' ? VOL_CHECK : ''}</span><span class="vol-wd-l" aria-hidden="true">${letter}</span></li>`;
+    }).join('');
   }
 
   // Weekly goal: the pounds this week's plan adds up to (workouts done plus the rotation over the
   // remaining training days, every set at its rep target and today's weights). Nothing to set.
   function renderGoal(state, today) {
     const box = q('#volGoal');
-    box.hidden = ui.range !== 'week';
-    if (box.hidden) return;
     const plan = volPlannedWeek(state, today, routineNow());
     const lbs = volSummary(state, today, 'week').lbs;
     const goal = plan.lbs;
     const hit = goal > 0 && lbs >= goal;
-    q('#volGoalText').textContent = !goal ? 'No lifting planned this week'
-      : hit ? `Goal hit · ${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs`
-      : `${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs · ${Math.round((lbs / goal) * 100)}%`;
+    q('#volGoalText').textContent = !goal ? 'No lifting planned this week' : `${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs`;
+    q('#volGoalPct').textContent = !goal ? '' : hit ? 'Goal hit' : `${Math.round((lbs / goal) * 100)}%`;
     q('#volGoalFill').style.transform = `scaleX(${goal ? Math.min(1, lbs / goal) : 0})`;
     box.classList.toggle('is-hit', hit);
-    q('#volGoalPlan').textContent = plan.days.length ? plan.days.map((d) => d.split).join(' · ') : '';
   }
 
   function renderBars(state, today) {
-    const logged = volSummary(state, today, 'week').muscles;
-    const plan = ui.mode === 'planned' ? volPlannedWeek(state, today, routineNow()) : null;
-    const values = plan ? plan.muscles : logged;
+    // Sets actually checked this week (Sun–Sat) per muscle group, against the weekly target line.
+    const values = volSummary(state, today, 'week').muscles;
     const scale = Math.max(VOL_HIGH + 4, ...VOL_MUSCLES.map((m) => values[m]));
     const targetPct = `${(VOL_TARGET / scale) * 100}%`;
-    q('#volBars').dataset.mode = ui.mode;
     q('#volBars').querySelectorAll('.vbar').forEach((row) => {
       const m = row.dataset.muscle;
       const n = values[m];
@@ -1207,24 +1272,19 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
       row.dataset.status = st.key;
       row.dataset.sets = String(n);
       row.classList.toggle('is-hit', n >= VOL_TARGET);
-      row.querySelector('.vbar-n').textContent = n;
+      row.querySelector('.vbar-n b').textContent = n;
       const chip = row.querySelector('.vchip');
       chip.textContent = st.label;
       chip.className = `vchip vchip-${st.key}`;
       row.querySelector('.vbar-fill').style.transform = `scaleX(${Math.min(1, n / scale)})`;
       row.querySelector('.vbar-target').style.left = targetPct;
-      row.setAttribute('aria-label', `${m}: ${n} sets, ${st.label}`);
+      row.setAttribute('aria-label', `${m}: ${n} of ${VOL_TARGET} sets, ${st.label}`);
       // Celebrate a muscle group crossing the 10-set line since the last time it was shown.
-      if (ui.mode === 'logged' && n >= VOL_TARGET && (lastLogged[m] || 0) < VOL_TARGET) {
+      if (n >= VOL_TARGET && (lastLogged[m] || 0) < VOL_TARGET) {
         row.classList.remove('just-hit'); void row.offsetWidth; row.classList.add('just-hit');
       }
     });
-    if (ui.mode === 'logged') lastLogged = logged;
-    const hit = VOL_MUSCLES.filter((m) => values[m] >= VOL_TARGET).length;
-    q('#volBarsNote').textContent = plan
-      ? `This week as planned: ${plan.days.map((d) => d.split).join(' · ') || 'nothing'}. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+. Walks excluded.`
-      : `Checked sets, Mon – Sun. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+ so far.`;
-    setSeg(q('#volModeSeg'), 'data-mode', ui.mode);
+    lastLogged = values;
   }
 
   function render() {
@@ -1233,11 +1293,16 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
     renderBars(state, today);
   }
 
+  // Swipe between This Week and All Time; the eyebrow and the dots follow the card in view.
+  const cards = q('#volCards');
+  cards.addEventListener('scroll', () => {
+    const i = Math.round(cards.scrollLeft / Math.max(1, cards.clientWidth));
+    const range = i >= 1 ? 'all' : 'week';
+    if (range !== ui.range) { ui.range = range; haptic(6); renderLabel(); }
+  }, { passive: true });
   root.addEventListener('click', (e) => {
-    const r = e.target.closest('[data-range]');
-    const m = e.target.closest('[data-mode]');
-    if (r && r.dataset.range !== ui.range) { ui.range = r.dataset.range; haptic(8); renderHero(getState(), getToday()); }
-    else if (m && m.dataset.mode !== ui.mode) { ui.mode = m.dataset.mode; haptic(8); renderBars(getState(), getToday()); }
+    const dot = e.target.closest('[data-card]');
+    if (dot) cards.scrollTo({ left: Number(dot.dataset.card) * cards.clientWidth, behavior: still() ? 'auto' : 'smooth' });
   });
 
   return {
@@ -1257,27 +1322,32 @@ function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduce
 
 
 const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const CAL_DOW = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
+const CAL_DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const calEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calPad = (n) => String(n).padStart(2, '0');
 
 const CAL_SKELETON = `
-  <div class="cal-head">
-    <div class="eyebrow" id="calToday">&nbsp;</div>
-    <h1 class="title">Calendar</h1>
+  <div class="cal-head top top-row">
+    <div class="top-text">
+      <div class="eyebrow" id="calToday">&nbsp;</div>
+      <h1 class="title">Calendar</h1>
+    </div>
+    <button class="icon-btn press" type="button" data-menu aria-label="Menu: share, export, import, sync" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button>
   </div>
   <div class="cal-bar">
     <button class="icon-btn press" type="button" id="calPrev" aria-label="Previous month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6.5L9 12l5.5 5.5"/></svg></button>
     <h2 class="cal-month" id="calMonth" aria-live="polite">&nbsp;</h2>
-    <button class="icon-btn press" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+    <div class="cal-bar-end">
+      <button class="icon-btn press cal-go-today" type="button" id="calGoToday" aria-label="Back to today"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/><text x="12" y="17.6" text-anchor="middle" id="calGoTodayN">1</text></svg></button>
+      <button class="icon-btn press" type="button" id="calNext" aria-label="Next month"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6.5L15 12l-5.5 5.5"/></svg></button>
+    </div>
   </div>
   <div class="cal-dow" aria-hidden="true">${CAL_DOW.map((d) => `<span>${d}</span>`).join('')}</div>
   <div class="cal-grid" id="calGrid" role="grid" aria-label="Workouts by day"></div>
-  <button class="cal-toggle press" type="button" id="calProject" aria-pressed="false">
-    <span class="cal-toggle-box" aria-hidden="true"></span><span>Show upcoming</span><small>Where the rotation lands if you train every training day</small>
+  <button class="cal-toggle" type="button" id="calProject" aria-pressed="false">
+    <span>Show upcoming</span><span class="cal-switch" aria-hidden="true"><i></i></span>
   </button>
-  <section class="cal-detail" id="calDetail" aria-live="polite"></section>
-  <p class="foot">Tap a day for its workout.</p>`;
+  <section class="cal-detail" id="calDetail" aria-live="polite"></section>`;
 
 function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, openWorkout = () => {} }) {
   const root = document.getElementById('calendar');
@@ -1308,7 +1378,7 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
     const [y, mo] = ui.month.split('-').map(Number);
     q('#calMonth').textContent = `${CAL_MONTHS[mo - 1]} ${y}`;
     const first = `${ui.month}-01`;
-    const lead = (dayOfWeek(first) + 6) % 7; // Monday-first grid
+    const lead = dayOfWeek(first); // Sunday-first grid
     const daysIn = new Date(Date.UTC(y, mo, 0)).getUTCDate();
     let html = '';
     for (let i = 0; i < lead; i++) html += '<span class="cal-day is-blank" aria-hidden="true"></span>';
@@ -1330,13 +1400,16 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
     }
     q('#calGrid').innerHTML = html;
     q('#calProject').setAttribute('aria-pressed', String(ui.project));
+    // Back to today: shows today's date; faded when the calendar is already on today
+    q('#calGoTodayN').textContent = String(Number(today.slice(8)));
+    q('#calGoToday').classList.toggle('is-here', ui.month === today.slice(0, 7) && ui.selected === today);
     renderDetail(state, today, byDate, projected, next);
   }
 
   function exLine(r) {
     if (r.type === 'timed') return r.setsDone ? 'Done' : 'Skipped';
     const sets = `${r.setsDone}/${r.setsTotal} sets`;
-    return r.weight === null || r.weight === undefined ? sets : `${sets} · ${r.weight} lb`;
+    return r.weight === null || r.weight === undefined ? sets : `${sets} · ${weightsLabel(r.setWeights, r.weight)}`;
   }
 
   function renderDetail(state, today, byDate, projected, next) {
@@ -1348,10 +1421,9 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       const loads = new Map(volLoggedDays(state).map((d) => [d.key, d]));
       body = done.map((s) => {
         const load = loads.get(s.id) || { sets: 0, lbs: 0 };
-        const routine = ROUTINES[s.routine] ? ROUTINES[s.routine].name : s.routine;
         const rows = (s.exercises || []).map((r) => `<li><span class="cal-ex">${calEsc(r.name)}</span><span class="cal-ex-v">${calEsc(exLine(r))}</span></li>`).join('');
         return `<article class="cal-session">
-          <h3 class="cal-d-title">${calEsc(s.split)} <small>${calEsc(routine)}</small></h3>
+          <h3 class="cal-d-title">${calEsc(s.split)}</h3>
           <div class="cal-stats">
             <div><span class="cal-stat-v">${s.durationMin ?? '–'}${s.durationMin != null ? 'm' : ''}</span><span class="stat-k">Duration</span></div>
             <div><span class="cal-stat-v">${load.sets}</span><span class="stat-k">Sets</span></div>
@@ -1363,11 +1435,10 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       const routineId = ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0];
       const started = getDay(state, today, routineId, next);
       const pr = started && started.startedAt ? progress(state, today, routineId, next) : null;
-      body = `<h3 class="cal-d-title">${calEsc(next)} <small>${isTrainingDay(today) ? 'next in the rotation' : 'next, on your next training day'}</small></h3>
-        <p class="cal-d-note">${pr ? `In progress · ${pr.done} of ${pr.total} sets.` : `${exerciseList(routineId, next).length} exercises. Any split can still be opened.`}</p>
-        <button class="chip press cal-go" type="button" data-go="${calEsc(next)}">Open ${calEsc(next)}</button>`;
+      body = `<h3 class="cal-d-title">${calEsc(next)}</h3>
+        <button class="cta press cal-go" type="button" data-go="${calEsc(next)}"><span class="cta-k">Open ${calEsc(next)}</span><span class="cta-v">${pr ? 'Continue workout' : `first up ${calEsc((exerciseList(routineId, next)[0] || {}).name || next)}`}</span></button>`;
     } else if (projected.has(date)) {
-      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)} <small>planned</small></h3><p class="cal-d-note">If every training day before it is trained in order.</p>`;
+      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)}</h3>`;
     } else if (date > today) {
       body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day. Turn on Show upcoming to see its split.' : 'Rest day.'}</p>`;
     } else {
@@ -1386,6 +1457,8 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       const d = new Date(Date.UTC(y, m - 1 + (e.target.closest('#calPrev') ? -1 : 1), 1));
       ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
       haptic(6); render();
+    } else if (e.target.closest('#calGoToday')) {
+      const t = getToday(); ui.month = t.slice(0, 7); ui.selected = t; haptic(8); render();
     } else if (e.target.closest('#calProject')) { ui.project = !ui.project; haptic(8); render(); }
   });
 
@@ -1395,8 +1468,264 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
   };
 }
 
+// ---- sync.js ----
+// Optional cloud sync to Cloud Firestore (project ppl-tracker-b44ba). The phone stays the source of
+// truth: everything is saved locally first, and sync copies it up and merges in changes from other
+// devices (latest change wins, the same rule as Import backup). It only runs on the hosted site, where
+// site/firebase.js (window.__pplFirebase) is loaded; the single-file build has no Firebase and no sync.
+//
+// Firestore layout, all under users/{uid} (the security rules let only the owner's uid in):
+//   days/{date|routine|split}      one workout day: { startedAt, updatedAt, ex: { id: { sets, weight, setW } } }
+//   sessions/{date|routine|split}  one finished session (see completeSession in store.js)
+//   meta/weights                   { weights: { 'routine:exerciseId': { w, at } } }
+//   meta/settings                  { settings: {...} }
+// Module-level names start with sync/SYNC (the build concatenates every module into one scope).
+
+
+const SYNC_CONFIG = {
+  apiKey: 'AIzaSyCp43OTuCIgSgwTGqWysLmwpCbfxtCj2mI', // public by design: it only identifies the project
+  authDomain: 'ppl-tracker-b44ba.firebaseapp.com',
+  projectId: 'ppl-tracker-b44ba',
+  storageBucket: 'ppl-tracker-b44ba.firebasestorage.app',
+  messagingSenderId: '562374251187',
+  appId: '1:562374251187:web:fd2c2c2db6906c945616c6',
+};
+const SYNC_KEY = 'ppl.sync.v1';      // paths last written to / read from Firestore, and their content
+const SYNC_REDIRECT = 'ppl.sync.redirect';
+const SYNC_DEBOUNCE_MS = 800;
+
+// state -> { 'days/<id>': json, 'sessions/<id>': json, 'meta/weights': json, 'meta/settings': json }
+function syncDocsOf(state) {
+  const out = {};
+  for (const [k, v] of Object.entries(state.days || {})) out[`days/${k}`] = syncJSON(v);
+  for (const s of state.sessions || []) out[`sessions/${s.id}`] = syncJSON(s);
+  out['meta/weights'] = syncJSON({ weights: state.weights || {} });
+  out['meta/settings'] = syncJSON({ settings: state.settings || {} });
+  return out;
+}
+
+// The reverse: Firestore docs (path -> plain object) -> a state-shaped object for mergeState().
+function syncStateOf(docs) {
+  const st = { version: 1, weights: {}, days: {}, sessions: [], settings: {} };
+  for (const [path, data] of Object.entries(docs)) {
+    const [col, id] = path.split('/');
+    if (col === 'days') st.days[id] = data;
+    else if (col === 'sessions') st.sessions.push(data);
+    else if (path === 'meta/weights') st.weights = (data && data.weights) || {};
+    else if (path === 'meta/settings') st.settings = (data && data.settings) || {};
+  }
+  return st;
+}
+
+// Stable JSON (sorted keys) so equal content always compares equal.
+function syncJSON(v) {
+  return JSON.stringify(v, (k, x) => (x && typeof x === 'object' && !Array.isArray(x)
+    ? Object.fromEntries(Object.keys(x).sort().map((kk) => [kk, x[kk]])) : x));
+}
+
+// What to write and delete so the cloud matches `local`, given what the cloud last held (`known`).
+// Docs that disappeared locally since the last sync (Back after finishing a workout) are deleted.
+function syncPlan(localDocs, known) {
+  const writes = [], deletes = [];
+  for (const [p, json] of Object.entries(localDocs)) if (known[p] !== json) writes.push(p);
+  for (const p of Object.keys(known)) if (!(p in localDocs) && !p.startsWith('meta/')) deletes.push(p);
+  return { writes, deletes };
+}
+
+function mountSync({ getState, setState, storage, toast = () => {}, onStatus = () => {} }) {
+  const ui = { status: 'off', email: '', error: '' };
+  let fb = null, app = null, auth = null, db = null, uid = null;
+  let known = syncLoadKnown(storage);
+  let timer = null, pushing = false, again = false, unsub = [];
+
+  function setStatus(status, extra = {}) {
+    Object.assign(ui, { status }, extra);
+    onStatus({ ...ui });
+  }
+  function syncLoadKnown(s) {
+    try { const v = JSON.parse(s.getItem(SYNC_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch { return {}; }
+  }
+  function saveKnown() { try { storage.setItem(SYNC_KEY, JSON.stringify(known)); } catch {} }
+
+  function boot() {
+    fb = window.__pplFirebase;
+    if (!fb) return false;
+    app = fb.initializeApp(SYNC_CONFIG);
+    auth = fb.initializeAuth(app, { persistence: [fb.indexedDBLocalPersistence, fb.browserLocalPersistence], popupRedirectResolver: fb.browserPopupRedirectResolver });
+    setStatus('signed-out');
+    if (sessionStorage.getItem(SYNC_REDIRECT)) {
+      sessionStorage.removeItem(SYNC_REDIRECT);
+      fb.getRedirectResult(auth).catch((e) => toast(syncErr(e)));
+    }
+    fb.onAuthStateChanged(auth, (user) => {
+      if (user) start(user);
+      else stop();
+    });
+    return true;
+  }
+
+  async function start(user) {
+    uid = user.uid;
+    setStatus('syncing', { email: user.email || '' });
+    if (!db) db = fb.initializeFirestore(app, { localCache: fb.persistentLocalCache({ tabManager: fb.persistentSingleTabManager() }), ignoreUndefinedProperties: true });
+    try {
+      await reconcile();
+      listen();
+      setStatus(navigator.onLine === false ? 'offline' : 'synced');
+    } catch (e) {
+      setStatus('error', { error: syncErr(e) });
+    }
+  }
+
+  function stop() {
+    unsub.forEach((f) => f()); unsub = [];
+    uid = null;
+    setStatus('signed-out', { email: '' });
+  }
+
+  const ref = (path) => { const [c, id] = path.split('/'); return fb.doc(db, 'users', uid, c, id); };
+
+  async function readAll() {
+    const docs = {};
+    for (const c of ['days', 'sessions', 'meta']) {
+      const snap = await fb.getDocs(fb.collection(db, 'users', uid, c));
+      snap.forEach((d) => { docs[`${c}/${d.id}`] = d.data(); });
+    }
+    return docs;
+  }
+
+  // First sync after sign-in (or reload): merge the cloud into this device, then upload the difference.
+  async function reconcile() {
+    const remote = await readAll();
+    const remoteJSON = Object.fromEntries(Object.entries(remote).map(([p, d]) => [p, syncJSON(d)]));
+    // A doc this device deleted while offline (known before, gone locally) must not come back.
+    const local = syncDocsOf(getState());
+    for (const p of Object.keys(known)) if (!(p in local) && p in remote && !p.startsWith('meta/')) delete remote[p];
+    const { state: merged } = mergeState(getState(), syncStateOf(remote));
+    if (syncJSON(merged) !== syncJSON(getState())) setState(merged);
+    known = remoteJSON;
+    await push();
+  }
+
+  async function push() {
+    if (!uid || !db) return;
+    if (pushing) { again = true; return; }
+    pushing = true;
+    try {
+      do {
+        again = false;
+        const local = syncDocsOf(getState());
+        const { writes, deletes } = syncPlan(local, known);
+        for (let i = 0; i < writes.length + deletes.length; i += 400) {
+          const batch = fb.writeBatch(db);
+          const chunk = [...writes.map((p) => ['w', p]), ...deletes.map((p) => ['d', p])].slice(i, i + 400);
+          for (const [kind, p] of chunk) {
+            if (kind === 'w') batch.set(ref(p), JSON.parse(local[p]));
+            else batch.delete(ref(p));
+          }
+          // Offline, the write is queued in Firestore's local cache and sent when back online.
+          const done = batch.commit();
+          for (const [kind, p] of chunk) { if (kind === 'w') known[p] = local[p]; else delete known[p]; }
+          saveKnown();
+          if (navigator.onLine === false) { setStatus('offline'); done.catch((e) => setStatus('error', { error: syncErr(e) })); }
+          else await done;
+        }
+      } while (again);
+      if (navigator.onLine !== false) setStatus('synced');
+    } catch (e) {
+      setStatus('error', { error: syncErr(e) });
+    } finally {
+      pushing = false;
+    }
+  }
+
+  // Changes made on another device arrive here and merge in (latest change wins).
+  function listen() {
+    unsub.forEach((f) => f()); unsub = [];
+    for (const c of ['days', 'sessions', 'meta']) {
+      unsub.push(fb.onSnapshot(fb.collection(db, 'users', uid, c), (snap) => {
+        if (snap.metadata.hasPendingWrites) return; // our own writes
+        const incoming = {}, removed = [];
+        snap.docChanges().forEach((ch) => {
+          const p = `${c}/${ch.doc.id}`;
+          if (ch.type === 'removed') { removed.push(p); return; }
+          const json = syncJSON(ch.doc.data());
+          if (known[p] === json) return;
+          incoming[p] = ch.doc.data();
+          known[p] = json;
+        });
+        let state = getState(), changed = false;
+        if (Object.keys(incoming).length) {
+          const { state: merged } = mergeState(state, syncStateOf(incoming));
+          if (syncJSON(merged) !== syncJSON(state)) { state = merged; changed = true; }
+        }
+        for (const p of removed) {
+          if (!(p in known)) continue;
+          const local = syncDocsOf(state);
+          delete known[p];
+          if (local[p] === undefined) continue;
+          const [col, id] = p.split('/');
+          state = JSON.parse(JSON.stringify(state));
+          if (col === 'days') delete state.days[id];
+          if (col === 'sessions') state.sessions = state.sessions.filter((s) => s.id !== id);
+          changed = true;
+        }
+        saveKnown();
+        if (changed) setState(state);
+      }, (e) => setStatus('error', { error: syncErr(e) })));
+    }
+  }
+
+  async function signIn() {
+    if (!auth) return;
+    const provider = new fb.GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: 'select_account' });
+    try {
+      await fb.signInWithPopup(auth, provider);
+    } catch (e) {
+      // Home-screen apps can block popups; fall back to a full-page redirect.
+      if (e && /popup-blocked|operation-not-supported|popup-closed-by-browser/.test(e.code || '')) {
+        sessionStorage.setItem(SYNC_REDIRECT, '1');
+        await fb.signInWithRedirect(auth, provider);
+      } else if (!(e && e.code === 'auth/popup-closed-by-user')) toast(syncErr(e));
+    }
+  }
+
+  async function signOut() {
+    if (!auth) return;
+    await fb.signOut(auth);
+    known = {};
+    saveKnown();
+  }
+
+  window.addEventListener('online', () => { if (uid) push(); });
+  window.addEventListener('offline', () => { if (uid) setStatus('offline'); });
+
+  // firebase.js loads after the app has drawn; start once it is there.
+  if (!boot()) {
+    const s = document.querySelector('script[data-firebase]');
+    if (!s) { setStatus('unavailable'); }
+    else s.addEventListener('load', () => { if (!fb) boot(); });
+  }
+
+  return {
+    get status() { return { ...ui }; },
+    changed() { if (!uid) return; clearTimeout(timer); timer = setTimeout(push, SYNC_DEBOUNCE_MS); },
+    signIn, signOut,
+  };
+}
+
+function syncErr(e) {
+  const code = (e && e.code) || '';
+  if (/permission-denied/.test(code)) return 'This Google account is not allowed to sync';
+  if (/unavailable|network/.test(code)) return 'Offline. Will sync when back online';
+  if (/unauthorized-domain/.test(code)) return 'This site is not an authorized domain in Firebase';
+  return (e && e.message) || 'Sync failed';
+}
+
 // ---- app.js ----
 // PPL Tracker UI. Local-first: everything lives in localStorage; no network calls.
+
 
 
 
@@ -1414,7 +1743,8 @@ function startApp() {
   const mem = new Map();
   const store = storage || { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v), removeItem: (k) => mem.delete(k) };
   let state = loadState(store);
-  const persist = () => { if (!saveState(store, state)) toast('Could not save on this device'); };
+  let sync = null;
+  const persist = () => { if (!saveState(store, state)) toast('Could not save on this device'); if (sync) sync.changed(); };
   if (navigator.storage && navigator.storage.persist && /^https?:$/.test(location.protocol)) navigator.storage.persist().catch(() => {});
 
   // ---------- view state ----------
@@ -1545,10 +1875,23 @@ function startApp() {
   const CHECK_SVG = '<svg class="pill-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   const BADGE_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle class="ring-c" cx="13" cy="13" r="12"/><path class="tick" d="M7.5 13.5l3.6 3.6 7.4-7.6"/></svg>';
 
-  function cardHTML(ex, idx) {
+  // Card subtitle: reps and weight; once sets are logged at different weights, each set's weight.
+  function weightMeta(ex, w) {
+    return `${repsLabel(ex)} · ${weightsLabel(loggedSetWeights(state, today, view.routine, view.split, ex), w)}`;
+  }
+
+  // Bottom-left of a weight card: each set's weight from the last time this split was done.
+  function prevHTML(ex) {
+    const prev = previousSetWeights(state, today, view.routine, view.split, ex);
+    if (!prev || !prev.some((w) => w !== null)) return '';
+    const txt = prev.map((w) => (w === null ? '–' : w)).join(' · ');
+    return `<div class="sets-prev" aria-label="Last time: ${esc(prev.map((w, i) => `set ${i + 1} ${w === null ? 'skipped' : `${w} pounds`}`).join(', '))}">${esc(txt)}</div>`;
+  }
+
+  function cardHTML(ex) {
     const sets = getSets(state, today, view.routine, view.split, ex);
     const w = getWeight(state, today, view.routine, view.split, ex);
-    const meta = ex.type === 'weight' ? `${repsLabel(ex)} · ${w} lb` : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
+    const meta = ex.type === 'weight' ? weightMeta(ex, w) : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
     let controls = '';
     if (ex.type === 'weight') {
       controls = `<div class="stepper">
@@ -1562,12 +1905,11 @@ function startApp() {
       : sets.map((on, i) => `<button class="pill press" type="button" data-act="set" data-i="${i}" aria-pressed="${on}" aria-label="${esc(ex.name)} set ${i + 1} of ${sets.length}"><span class="pill-n">${i + 1}</span>${CHECK_SVG}</button>`).join('');
     return `<article class="card" data-ex="${ex.id}">
       <button class="card-head" type="button" data-act="toggle" aria-expanded="true">
-        <span class="card-idx">${String(idx + 1).padStart(2, '0')}</span>
         <span class="card-title"><span class="card-name">${esc(ex.name)}</span><span class="card-meta">${esc(meta)}</span></span>
         <span class="card-now">NOW</span>
         <span class="card-badge">${BADGE_SVG}</span>
       </button>
-      <div class="card-body"><div class="card-inner"><div class="card-content">${controls}<div class="sets">${pills}</div></div></div></div>
+      <div class="card-body"><div class="card-inner"><div class="card-content">${controls}<div class="sets-row">${prevHTML(ex)}<div class="sets">${pills}</div></div></div></div></div>
     </article>`;
   }
 
@@ -1659,7 +2001,7 @@ function startApp() {
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     if (!card) return;
     const w = getWeight(state, today, view.routine, view.split, ex);
-    card.querySelector('.card-meta').textContent = `${repsLabel(ex)} · ${w} lb`;
+    card.querySelector('.card-meta').textContent = weightMeta(ex, w);
     const input = card.querySelector('input[data-act="weight"]');
     if (input && document.activeElement !== input) input.value = w;
   }
@@ -1671,6 +2013,7 @@ function startApp() {
     const prevTarget = nextTarget();
     setSet(state, today, view.routine, view.split, ex, i, value, nowISO());
     persist();
+    if (ex.type === 'weight') updateCardMeta(ex);
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     const pill = card && card.querySelector(`.pill[data-i="${i}"]`);
     if (value && pill) retrigger(pill, 'pop');
@@ -1838,6 +2181,8 @@ function startApp() {
     setTimeout(() => { m.hidden = true; m.classList.remove('closing'); }, 240);
   }
   $('menuBtn').addEventListener('click', openMenu);
+  // the same menu from the Volume and Calendar headers
+  document.addEventListener('click', (e) => { if (e.target.closest('[data-menu]')) openMenu(); });
   $('menu').addEventListener('click', (e) => {
     if (e.target.closest('[data-close]')) closeMenu();
     else if (e.target.closest('[data-share]')) setTimeout(closeMenu, 50);
@@ -1848,7 +2193,7 @@ function startApp() {
   $('resetBtn').addEventListener('click', () => {
     if (!window.confirm(`Clear today's checked sets for ${view.split}? Logged sessions stay.`)) return;
     const day = getDay(state, today, view.routine, view.split);
-    if (day) { for (const id of Object.keys(day.ex)) day.ex[id].sets = []; day.startedAt = null; }
+    if (day) { for (const id of Object.keys(day.ex)) { day.ex[id].sets = []; delete day.ex[id].setW; } day.startedAt = null; day.updatedAt = nowISO(); }
     undoStacks.delete(undoCtx());
     persist();
     closeMenu();
@@ -2027,9 +2372,11 @@ function startApp() {
     if (!u) { renderBack(); return; }
     clearTimeout(completeTimer);
     const ok = undoApply(state, u);
+    if (state.days[u.key]) state.days[u.key].updatedAt = nowISO(); // so other devices take the undo too
     persist();
     if (!$('complete').hidden) hideCompleteSilently();
     const ex = exById(u.exId);
+    if (ex && ex.type === 'weight') updateCardMeta(ex);
     syncCards();
     renderProgress();
     renderStats(true);
@@ -2125,6 +2472,38 @@ function startApp() {
     openWorkout: (split) => { view.split = split; view.open = new Map(); setView('workout'); renderAll(); },
   });
 
+  // ---------- cloud sync (hosted site only; see src/sync.js) ----------
+  function renderSync(st) {
+    const box = $('syncGroup');
+    if (!box) return;
+    box.hidden = st.status === 'unavailable' || st.status === 'off';
+    $('importBtn').hidden = !box.hidden; // with sync, the database is the backup
+    const label = {
+      'signed-out': ['Sign in with Google', 'Sync this phone and your other devices'],
+      syncing: ['Syncing…', st.email],
+      synced: ['Synced', st.email],
+      offline: ['Offline', 'Saved here. Syncs when back online'],
+      error: ['Sync problem', st.error],
+    }[st.status] || ['Sync', ''];
+    $('syncBtn').querySelector('span').textContent = label[0];
+    $('syncBtn').querySelector('small').textContent = label[1];
+    $('syncBtn').dataset.state = st.status;
+    $('signOutBtn').hidden = st.status === 'signed-out';
+  }
+  sync = mountSync({
+    getState: () => state,
+    setState: (s) => { state = s; saveState(store, state); renderAll(); if (vol) vol.refresh(); if (cal) cal.refresh(); },
+    storage: store, toast, onStatus: renderSync,
+  });
+  renderSync(sync.status);
+  $('syncBtn').addEventListener('click', () => { if (sync.status.status === 'signed-out') { closeMenu(); sync.signIn(); } });
+  $('signOutBtn').addEventListener('click', async () => {
+    if (!window.confirm('Sign out of sync? Everything stays saved on this phone.')) return;
+    closeMenu();
+    await sync.signOut();
+    toast('Signed out. Data stays on this phone.');
+  });
+
   // ---------- views: Workout | Volume | Calendar ----------
   const VIEWS = ['workout', 'volume', 'calendar'];
   let currentView = 'workout';
@@ -2141,6 +2520,8 @@ function startApp() {
     if (vol) vol.show(v === 'volume');
     if (cal) cal.show(v === 'calendar');
     if (v === 'workout' && changed) renderAll();
+    // the same rise-in that Volume and Calendar get, when coming back to the workout
+    document.body.classList.toggle('view-in', v === 'workout' && changed && fromUser);
     if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
   }
   $('viewNav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
