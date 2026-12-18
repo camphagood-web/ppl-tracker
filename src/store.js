@@ -1,6 +1,6 @@
 // Local-first state. localStorage is the only source of truth.
 import { ROUTINES, SPLITS, exerciseList, repsLabel } from './exercises.js';
-import { computeStreak, formatFull, isISODate } from './schedule.js';
+import { computeStreak, formatFull, isISODate, ROTATION, nextInRotation, isTrainingDay, addDays, defaultRoutine } from './schedule.js';
 
 export const STORAGE_KEY = 'ppl.v1';
 export const BACKUP_APP = 'ppl-tracker';
@@ -11,7 +11,7 @@ export function emptyState() {
     weights: {},   // 'routine:exerciseId' -> { w, at }   last logged weight
     days: {},      // 'date|routine|split' -> { startedAt, updatedAt, ex: { id: { sets: [bool], weight } } }
     sessions: [],  // completed sessions, see completeSession()
-    settings: { restSec: 90 },
+    settings: {},
   };
 }
 
@@ -96,6 +96,13 @@ export function setWeight(state, date, routine, split, ex, w, now) {
   return clean;
 }
 
+// Starts the workout clock (the "Start workout" hold) without logging a set. Idempotent.
+export function startDay(state, date, routine, split, now) {
+  const day = touch(state, date, routine, split, now);
+  if (!day.startedAt) day.startedAt = now;
+  return day.startedAt;
+}
+
 export function setSet(state, date, routine, split, ex, index, value, now) {
   const sets = getSets(state, date, routine, split, ex);
   sets[index] = !!value;
@@ -156,6 +163,39 @@ export function completeSession(state, date, routine, split, now) {
   state.sessions.push(session);
   state.sessions.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   return { session, isNew: true };
+}
+
+// ---------- rotation ----------
+// Finished sessions on or before `date`, oldest first (same-day order by finish time).
+function sessionsUpTo(state, date) {
+  return state.sessions.filter((x) => x.date <= date)
+    .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? -1 : 1) : String(a.completedAt || '').localeCompare(String(b.completedAt || ''))));
+}
+
+// Today's split: the last split finished today if there is one, else the one after the last finished workout.
+// It only suggests: any split can still be opened and done, and the next suggestion follows whatever was finished.
+export function suggestedSplit(state, today) {
+  const done = sessionsUpTo(state, today);
+  const last = done[done.length - 1];
+  if (!last) return ROTATION[0];
+  return last.date === today ? last.split : nextInRotation(last.split);
+}
+
+// Upcoming training days after today with the split each would be, if every one is trained in order.
+export function projectRotation(state, today, count) {
+  const out = [];
+  let split = suggestedSplit(state, today);
+  const todayDone = state.sessions.some((x) => x.date === today);
+  // The suggestion belongs to today when today is a training day or already has a workout; otherwise to the next training day.
+  if (isTrainingDay(today) || todayDone) split = nextInRotation(split);
+  let d = today;
+  for (let guard = 0; out.length < count && guard < count * 7; guard++) {
+    d = addDays(d, 1);
+    if (!isTrainingDay(d)) continue;
+    out.push({ date: d, split, routine: defaultRoutine(d) });
+    split = nextInRotation(split);
+  }
+  return out;
 }
 
 export function stats(state, today) {

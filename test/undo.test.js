@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROUTINES } from '../src/exercises.js';
-import { emptyState, setSet, setWeight, getSets, progress, completeSession, stats, undoBegin, undoCommit, undoApply } from '../src/store.js';
-import { volSummary } from '../src/volume.js';
+import { ROUTINES } from '../.e2e/src/exercises.js';
+import { emptyState, setSet, setWeight, getSets, progress, completeSession, stats, undoBegin, undoCommit, undoApply } from '../.e2e/src/store.js';
+import { volSummary } from '../.e2e/src/volume.js';
 
 const clone = (v) => JSON.parse(JSON.stringify(v));
 const D = '2026-12-14'; // Monday

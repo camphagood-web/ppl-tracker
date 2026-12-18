@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROUTINES } from '../src/exercises.js';
+import { ROUTINES } from '../.e2e/src/exercises.js';
 import {
   emptyState, loadState, saveState, setSet, setWeight, getWeight, getSets, progress, completeSession,
   stats, buildSummary, makeBackup, parseBackup, mergeState, STORAGE_KEY,
-} from '../src/store.js';
+} from '../.e2e/src/store.js';
 
 const memStorage = () => { const m = new Map(); return { getItem: (k) => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; };
 const bench = ROUTINES.gym.splits.Push[0];

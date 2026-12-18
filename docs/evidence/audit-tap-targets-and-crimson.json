@@ -1507,36 +1507,6 @@
         "pseudo": null,
         "prop": "border-right-color",
         "interactive": true
-      },
-      {
-        "el": "chip press",
-        "pseudo": null,
-        "prop": "background-color",
-        "interactive": true
-      },
-      {
-        "el": "chip press",
-        "pseudo": null,
-        "prop": "border-top-color",
-        "interactive": true
-      },
-      {
-        "el": "chip press",
-        "pseudo": null,
-        "prop": "border-bottom-color",
-        "interactive": true
-      },
-      {
-        "el": "chip press",
-        "pseudo": null,
-        "prop": "border-left-color",
-        "interactive": true
-      },
-      {
-        "el": "chip press",
-        "pseudo": null,
-        "prop": "border-right-color",
-        "interactive": true
       }
     ],
     "nonInteractive": []

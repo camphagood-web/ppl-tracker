@@ -1,11 +1,11 @@
 {
-  "ranAt": "2026-12-17T23:37:18.729Z",
+  "ranAt": "2026-12-18T00:30:32.786Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
-  "passed": 41,
-  "total": 41,
+  "passed": 39,
+  "total": 39,
   "checks": [
     {
       "id": "DW1",
@@ -64,27 +64,27 @@
     },
     {
       "id": "DW2",
-      "name": "Tuesday 2026-12-15 -> gym Pull",
+      "name": "Tuesday 2026-12-15 -> gym Push",
       "pass": true,
       "detail": {
         "view": {
           "routine": "gym",
-          "split": "Pull"
+          "split": "Push"
         },
-        "selTab": "Pull",
+        "selTab": "Push",
         "selRoutine": "gym"
       }
     },
     {
       "id": "DW2",
-      "name": "Wednesday 2026-12-16 -> gym Legs",
+      "name": "Wednesday 2026-12-16 -> gym Push",
       "pass": true,
       "detail": {
         "view": {
           "routine": "gym",
-          "split": "Legs"
+          "split": "Push"
         },
-        "selTab": "Legs",
+        "selTab": "Push",
         "selRoutine": "gym"
       }
     },
@@ -103,14 +103,14 @@
     },
     {
       "id": "DW2",
-      "name": "Friday 2026-12-18 -> gym Pull",
+      "name": "Friday 2026-12-18 -> gym Push",
       "pass": true,
       "detail": {
         "view": {
           "routine": "gym",
-          "split": "Pull"
+          "split": "Push"
         },
-        "selTab": "Pull",
+        "selTab": "Push",
         "selRoutine": "gym"
       }
     },
@@ -155,14 +155,14 @@
     },
     {
       "id": "DW2",
-      "name": "Fri Jan 1 (pilot) 2027-01-01 -> home Pull",
+      "name": "Fri Jan 1 (pilot) 2027-01-01 -> home Push",
       "pass": true,
       "detail": {
         "view": {
           "routine": "home",
-          "split": "Pull"
+          "split": "Push"
         },
-        "selTab": "Pull",
+        "selTab": "Push",
         "selRoutine": "home"
       }
     },
@@ -196,7 +196,7 @@
       "id": "DW2b",
       "name": "Saturday shows rest-day note with next split",
       "pass": true,
-      "detail": "Rest day. Next up: Push on Monday. Any split can be opened."
+      "detail": "Rest day. Next up: Push. Any split can be opened."
     },
     {
       "id": "DW2c",
@@ -208,30 +208,25 @@
       }
     },
     {
-      "id": "REST1",
-      "name": "Checking a set starts a visible 90s rest countdown",
+      "id": "NOTIMER",
+      "name": "No rest timer: checking a set shows no countdown and the menu has no rest presets; the Elapsed clock is running",
       "pass": true,
       "detail": {
-        "restVisible": true,
-        "restTime": "1:30"
+        "rest": false,
+        "restOpts": false,
+        "elapsed": "0:00",
+        "stats": [
+          "Sessions",
+          "Day streak",
+          "Elapsed"
+        ]
       }
-    },
-    {
-      "id": "REST2",
-      "name": "+30s adds time",
-      "pass": true,
-      "detail": "2:00"
     },
     {
       "id": "FLOW1",
       "name": "After a tap, the next set is highlighted",
       "pass": true,
       "detail": "Bench Press set 2 of 3"
-    },
-    {
-      "id": "REST3",
-      "name": "Skip hides the rest timer",
-      "pass": true
     },
     {
       "id": "DW3a",
@@ -268,16 +263,6 @@
       }
     },
     {
-      "id": "REST4",
-      "name": "At zero the timer shows GO with a pulse cue",
-      "pass": true,
-      "detail": {
-        "cls": "rest is-go",
-        "label": "Go · set 2, Incline DB Press",
-        "time": "0:00"
-      }
-    },
-    {
       "id": "DONE1",
       "name": "Completion moment shows title, session #, streak, sets",
       "pass": true,
@@ -294,7 +279,7 @@
       "pass": true,
       "detail": {
         "title": "PPL session 2026-12-14 Push",
-        "text": "PPL · Push · Gym PPL\nMon Dec 14, 2026 · 2 min\n\n✓ Bench Press: 3/3 sets @ 190 lb (3 × 8)\n✓ Incline DB Press: 3/3 sets @ 65 lb (3 × 8)\n✓ Flat DB Press: 3/3 sets @ 70 lb (3 × 8)\n✓ Chest Flies: 3/3 sets @ 35 lb (3 × 8)\n✓ Incline Chest Flies: 3/3 sets @ 30 lb (3 × 8)\n✓ Pec Deck Machine: 3/3 sets @ 115 lb (3 × 8)\n✓ Cable Tricep Extensions: 3/3 sets @ 55 lb (3 × 8)\n✓ Incline Walk: done (20 min · 3.3 mph · 12.5%)\n\n22/22 sets · Session #1 · Streak 1",
+        "text": "PPL · Push · Gym PPL\nMon Dec 14, 2026 · 1 min\n\n✓ Bench Press: 3/3 sets @ 190 lb (3 × 8)\n✓ Incline DB Press: 3/3 sets @ 65 lb (3 × 8)\n✓ Flat DB Press: 3/3 sets @ 70 lb (3 × 8)\n✓ Chest Flies: 3/3 sets @ 35 lb (3 × 8)\n✓ Incline Chest Flies: 3/3 sets @ 30 lb (3 × 8)\n✓ Pec Deck Machine: 3/3 sets @ 115 lb (3 × 8)\n✓ Cable Tricep Extensions: 3/3 sets @ 55 lb (3 × 8)\n✓ Incline Walk: done (20 min · 3.3 mph · 12.5%)\n\n22/22 sets · Session #1 · Streak 1",
         "files": null
       }
     },
@@ -333,6 +318,15 @@
       "detail": {
         "s": "2",
         "k": "2"
+      }
+    },
+    {
+      "id": "ROT1",
+      "name": "After Mon Push and Tue Pull, a skipped Wednesday leaves Legs as today on Thursday",
+      "pass": true,
+      "detail": {
+        "split": "Legs",
+        "tag": "Today"
       }
     },
     {
@@ -394,7 +388,7 @@
       "name": "Crimson appears only on interactive elements (4 UI states)",
       "pass": true,
       "detail": {
-        "totalCrimsonUses": 270,
+        "totalCrimsonUses": 265,
         "nonInteractive": []
       }
     },

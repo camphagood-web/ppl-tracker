@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ROUTINES, SPLITS } from '../src/exercises.js';
-import { emptyState, setSet, setWeight, completeSession } from '../src/store.js';
+import { ROUTINES, SPLITS } from '../.e2e/src/exercises.js';
+import { emptyState, setSet, setWeight, completeSession } from '../.e2e/src/store.js';
 import {
   VOL_MUSCLES, VOL_MUSCLE_OF, VOL_TARGET, VOL_DEFAULT_REPS, volMuscleOf, volRepsOf, volExerciseLoad, volLoggedDays,
-  volWeekRange, volSummary, volPlanned, volStatus, volRecentSessions, volFormatLbs,
-} from '../src/volume.js';
+  volWeekRange, volSummary, volPlanSplit, volPlannedWeek, volStatus, volFormatLbs,
+} from '../.e2e/src/volume.js';
 
 const ex = (routine, split, id) => ROUTINES[routine].splits[split].find((e) => e.id === id);
 const T = (d, hh = '15') => `${d}T${hh}:00:00.000Z`;
@@ -35,20 +35,48 @@ test('every exercise in both routines maps to a known muscle group (walk = cardi
   assert.equal(VOL_MUSCLES.length, 10);
 });
 
-test('planned 5-day split: Gym PPL (2 Push, 2 Pull, 1 Legs)', () => {
-  assert.deepEqual(volPlanned('gym'), {
+// Sets per muscle for a week of splits (what the old fixed "5-day split" numbers were).
+const weekSets = (routine, splits) => {
+  const out = Object.fromEntries(VOL_MUSCLES.map((m) => [m, 0]));
+  for (const sp of splits) { const p = volPlanSplit(emptyState(), routine, sp); for (const m of VOL_MUSCLES) out[m] += p.muscles[m]; }
+  return out;
+};
+
+test('planned week sets: Gym PPL, Push Pull Legs Push Pull', () => {
+  assert.deepEqual(weekSets('gym', ['Push', 'Pull', 'Legs', 'Push', 'Pull']), {
     Chest: 36, Back: 24, Biceps: 18, Quads: 8, Triceps: 6, 'Rear Delts': 6, 'Front/Side Delts': 0, Hamstrings: 3, Calves: 3, Forearms: 6,
   });
-  const total = Object.values(volPlanned('gym')).reduce((a, b) => a + b, 0);
-  assert.equal(total, 110);
 });
 
-test('planned 5-day split: Home Pilot', () => {
-  assert.deepEqual(volPlanned('home'), {
+test('planned week sets: Home Pilot', () => {
+  assert.deepEqual(weekSets('home', ['Push', 'Pull', 'Legs', 'Push', 'Pull']), {
     Chest: 24, Back: 24, Biceps: 12, Quads: 8, Triceps: 6, 'Rear Delts': 6, 'Front/Side Delts': 12, Hamstrings: 3, Calves: 3, Forearms: 6,
   });
-  const total = Object.values(volPlanned('home')).reduce((a, b) => a + b, 0);
-  assert.equal(total, 104);
+});
+
+test('weekly goal: start weights, every set at its rep target, bodyweight and walks count 0', () => {
+  const s = emptyState();
+  const lbs = ['Push', 'Pull', 'Legs', 'Push', 'Pull'].reduce((a, sp) => a + volPlanSplit(s, 'gym', sp).lbs, 0);
+  assert.equal(lbs, 71265);
+  // Monday with nothing logged: the whole week is projected from the rotation
+  const w = volPlannedWeek(s, '2026-12-14', 'gym');
+  assert.deepEqual(w.days.map((d) => d.split), ['Push', 'Pull', 'Legs', 'Push', 'Pull']);
+  assert.equal(w.lbs, 71265);
+});
+
+test('weekly goal follows what was actually done and the last logged weight', () => {
+  const s = emptyState();
+  // Mon: Pull instead of Push. The rest of the week continues the rotation from Pull.
+  logAll(s, '2026-12-14', 'gym', 'Pull');
+  completeSession(s, '2026-12-14', 'gym', 'Pull', T('2026-12-14', '16'));
+  const w = volPlannedWeek(s, '2026-12-15', 'gym');
+  assert.deepEqual(w.days.map((d) => [d.date, d.split, d.done]), [
+    ['2026-12-14', 'Pull', true], ['2026-12-15', 'Legs', false], ['2026-12-16', 'Push', false], ['2026-12-17', 'Pull', false], ['2026-12-18', 'Legs', false],
+  ]);
+  // a heavier bench raises the Push day: 3 sets × 8 reps × 10 lb more
+  const before = volPlanSplit(s, 'gym', 'Push').lbs;
+  s.weights['gym:bench-press'] = { w: 195, at: T('2026-12-14') };
+  assert.equal(volPlanSplit(s, 'gym', 'Push').lbs - before, 3 * 8 * 10);
 });
 
 test('status chips: under 10, on target 10–16, high above 16', () => {
@@ -162,17 +190,3 @@ test('a completed session with no day record falls back to its snapshot', () => 
   assert.equal(volLoggedDays(imported).length, 1);
 });
 
-test('recent sessions: newest first with sets and pounds', () => {
-  const s = emptyState();
-  logAll(s, '2026-12-14', 'gym', 'Push');
-  completeSession(s, '2026-12-14', 'gym', 'Push', T('2026-12-14', '16'));
-  logAll(s, '2026-12-16', 'gym', 'Legs');
-  completeSession(s, '2026-12-16', 'gym', 'Legs', T('2026-12-16', '16'));
-  const rows = volRecentSessions(s);
-  assert.deepEqual(rows.map((r) => [r.date, r.split]), [['2026-12-16', 'Legs'], ['2026-12-14', 'Push']]);
-  assert.equal(rows[0].sets, 14);
-  assert.equal(rows[0].lbs, 5 * 5 * 225 + 3 * 8 * (130 + 115 + 140));
-  assert.equal(rows[1].sets, 21);
-  assert.deepEqual(volRecentSessions(emptyState()), []);
-  assert.equal(volRecentSessions(s, 1).length, 1);
-});

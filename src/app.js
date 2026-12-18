@@ -1,12 +1,13 @@
 // PPL Tracker UI. Local-first: everything lives in localStorage; no network calls.
-import { ROUTINES, SPLITS, exerciseList, repsLabel } from './exercises.js';
-import { nyToday, isISODate, splitForDate, defaultRoutine, isWeekday, formatLong, formatShort } from './schedule.js';
+import { ROUTINES, SPLITS, ROUTINE_IDS, DEFAULT_ROUTINE, exerciseList, repsLabel } from './exercises.js';
+import { nyToday, isISODate, defaultRoutine, isTrainingDay, formatLong, formatShort } from './schedule.js';
 import {
   loadState, saveState, getSets, getWeight, setWeight, setSet, progress, findSession, completeSession,
   stats, buildSummary, makeBackup, parseBackup, mergeState, getDay, setCount, emptyState,
-  undoBegin, undoCommit, undoApply,
+  undoBegin, undoCommit, undoApply, startDay, suggestedSplit,
 } from './store.js';
 import { mountVolume } from './volume-ui.js';
+import { mountCalendar } from './calendar-ui.js';
 
 export function startApp() {
   const $ = (id) => document.getElementById(id);
@@ -26,7 +27,7 @@ export function startApp() {
   const params = new URLSearchParams(location.search);
   const dateOverride = isISODate(params.get('date')) ? params.get('date') : null;
   let today = dateOverride || nyToday();
-  const view = { routine: 'gym', split: 'Push', open: new Map() }; // open: exId -> bool (manual expand/collapse)
+  const view = { routine: DEFAULT_ROUTINE, split: 'Push', open: new Map() }; // open: exId -> bool (manual expand/collapse)
 
   function routineFor(date) {
     const o = state.settings.routineOverride;
@@ -34,7 +35,7 @@ export function startApp() {
   }
   function resetView() {
     view.routine = routineFor(today);
-    view.split = splitForDate(today);
+    view.split = suggestedSplit(state, today); // next in the rotation; any split can still be opened
     view.open = new Map();
   }
   resetView();
@@ -71,7 +72,6 @@ export function startApp() {
   const list = () => exerciseList(view.routine, view.split);
   const exById = (id) => list().find((e) => e.id === id);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`;
   const scrollBehavior = () => (reduceMotion.matches ? 'auto' : 'smooth');
   function retrigger(el, cls) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
 
@@ -98,26 +98,32 @@ export function startApp() {
 
   // ---------- rendering ----------
   function renderHeader() {
-    const sched = splitForDate(today);
-    const weekend = !isWeekday(today);
+    const sched = suggestedSplit(state, today);
+    const weekend = !isTrainingDay(today);
     $('dateLabel').textContent = formatLong(today) + (dateOverride ? ' · test date' : '');
     $('title').textContent = view.split;
-    $('titleSub').textContent = ROUTINES[view.routine].name;
     const note = $('dayNote');
-    if (weekend) { note.hidden = false; note.textContent = `Rest day. Next up: ${sched} on Monday. Any split can be opened.`; }
+    if (weekend) { note.hidden = false; note.textContent = `Rest day. Next up: ${sched}. Any split can be opened.`; }
     else note.hidden = true;
 
     const seg = $('routineSeg');
-    seg.dataset.active = view.routine;
+    seg.dataset.pos = String(Math.max(0, ROUTINE_IDS.indexOf(view.routine)));
     seg.querySelectorAll('[data-routine]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.routine === view.routine)));
 
+    renderTabs();
+    renderStats(false);
+  }
+
+  // Split tabs: the selected one, and the Today (or Next, on a rest day) tag on the rotation's suggestion.
+  function renderTabs() {
+    const sched = suggestedSplit(state, today);
+    const weekend = !isTrainingDay(today);
     const tabs = $('splitTabs');
     tabs.querySelectorAll('[data-split]').forEach((b) => {
       b.setAttribute('aria-selected', String(b.dataset.split === view.split));
       b.querySelector('.tab-tag').textContent = b.dataset.split === sched ? (weekend ? 'Next' : 'Today') : '';
     });
     tabs.querySelector('.tab-ink').style.transform = `translateX(${SPLITS.indexOf(view.split) * 100}%)`;
-    renderStats(false);
   }
 
   let lastStats = { count: -1, streak: -1 };
@@ -132,6 +138,7 @@ export function startApp() {
     renderElapsed();
   }
 
+  const fmtClock = (sec) => `${Math.floor(sec / 60)}:${String(Math.max(0, sec % 60)).padStart(2, '0')}`;
   function renderElapsed() {
     const session = findSession(state, today, view.routine, view.split);
     const day = getDay(state, today, view.routine, view.split);
@@ -217,13 +224,22 @@ export function startApp() {
     }
   }
 
+  // Before the first hold of the day, the red button starts the workout clock instead of logging a set.
+  function notStarted() {
+    const day = getDay(state, today, view.routine, view.split);
+    return !(day && day.startedAt) && !findSession(state, today, view.routine, view.split);
+  }
+
   function renderCTA(target = nextTarget()) {
     const dock = $('dock'), cta = $('cta');
     const session = findSession(state, today, view.routine, view.split);
     if (target) {
       cta.classList.remove('alt');
       const w = getWeight(state, today, view.routine, view.split, target.ex);
-      if (target.ex.type === 'timed') {
+      if (notStarted()) {
+        $('ctaK').textContent = 'Start workout';
+        $('ctaV').textContent = `${view.split} · first up ${target.ex.name}`;
+      } else if (target.ex.type === 'timed') {
         $('ctaK').textContent = 'Mark done';
         $('ctaV').textContent = `${target.ex.name} · ${target.ex.detail}`;
       } else {
@@ -273,17 +289,16 @@ export function startApp() {
     if (!value) return;
     const { done, total } = progress(state, today, view.routine, view.split);
     if (done === total) {
-      stopRest(true);
       const { session, isNew } = completeSession(state, today, view.routine, view.split, nowISO());
       persist();
       renderProgress();
       renderCTA();
       renderStats(true);
+      renderTabs();
       clearTimeout(completeTimer);
       if (isNew) completeTimer = setTimeout(() => { if (findSession(state, today, view.routine, view.split) === session) showComplete(session); }, reduceMotion.matches ? 0 : 450);
       return;
     }
-    if (ex.type !== 'timed') startRest();
     // Move focus to the next set; when an exercise finishes, glide to the next one.
     const target = nextTarget();
     if (!target) return;
@@ -316,57 +331,6 @@ export function startApp() {
     renderCTA();
     return w;
   }
-
-  // ---------- rest timer ----------
-  const rest = { endsAt: 0, total: 0, timer: 0, hideTimer: 0 };
-  function startRest(seconds = state.settings.restSec || 90) {
-    clearTimeout(rest.hideTimer);
-    rest.total = seconds * 1000;
-    rest.endsAt = Date.now() + rest.total;
-    const el = $('rest');
-    el.hidden = false;
-    el.classList.remove('is-go');
-    retrigger(el, 'rest');
-    clearInterval(rest.timer);
-    rest.timer = setInterval(tickRest, 200);
-    tickRest();
-  }
-  function tickRest() {
-    if (!rest.endsAt) return;
-    const left = rest.endsAt - Date.now();
-    const target = nextTarget();
-    const nextTxt = !target ? '' : target.ex.type === 'timed' ? `Next · ${target.ex.name}` : target.i > 0 ? `Next · set ${target.i + 1} of ${target.total}` : `Next · ${target.ex.name}`;
-    if (left <= 0) {
-      clearInterval(rest.timer);
-      rest.endsAt = 0;
-      $('restTime').textContent = '0:00';
-      $('restLabel').textContent = target ? `Go · ${target.ex.type === 'timed' ? target.ex.name : `set ${target.i + 1}, ${target.ex.name}`}` : 'Go';
-      $('restFill').style.transform = 'scaleX(0)';
-      const el = $('rest');
-      el.classList.add('is-go');
-      haptic([90, 70, 90]);
-      rest.hideTimer = setTimeout(() => { el.hidden = true; el.classList.remove('is-go'); }, 5000);
-      return;
-    }
-    $('restTime').textContent = fmtClock(Math.ceil(left / 1000));
-    $('restLabel').textContent = nextTxt || 'Rest';
-    $('restFill').style.transform = `scaleX(${Math.max(0, left / rest.total)})`;
-  }
-  function stopRest(silent) {
-    clearInterval(rest.timer);
-    clearTimeout(rest.hideTimer);
-    rest.endsAt = 0;
-    $('rest').hidden = true;
-    if (!silent) haptic(6);
-  }
-  $('restSkip').addEventListener('click', () => stopRest(false));
-  $('restAdd').addEventListener('click', () => {
-    haptic(8);
-    if (!rest.endsAt) { startRest(30); return; }
-    rest.endsAt += 30000;
-    rest.total += 30000;
-    tickRest();
-  });
 
   // ---------- completion ----------
   let lastFocus = null;
@@ -470,7 +434,6 @@ export function startApp() {
     const m = $('menu');
     m.classList.remove('closing');
     m.hidden = false;
-    m.querySelectorAll('[data-rest]').forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.rest) === state.settings.restSec)));
     haptic(8);
   }
   function closeMenu() {
@@ -485,14 +448,6 @@ export function startApp() {
     if (e.target.closest('[data-close]')) closeMenu();
     else if (e.target.closest('[data-share]')) setTimeout(closeMenu, 50);
   });
-  $('restOpts').addEventListener('click', (e) => {
-    const b = e.target.closest('[data-rest]');
-    if (!b) return;
-    state.settings.restSec = Number(b.dataset.rest);
-    persist();
-    haptic(8);
-    $('restOpts').querySelectorAll('[data-rest]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-  });
   $('exportBtn').addEventListener('click', () => { closeMenu(); exportBackup(); });
   $('importBtn').addEventListener('click', () => { $('importFile').value = ''; $('importFile').click(); });
   $('importFile').addEventListener('change', (e) => { closeMenu(); const f = e.target.files && e.target.files[0]; if (f) importBackup(f); });
@@ -503,7 +458,6 @@ export function startApp() {
     undoStacks.delete(undoCtx());
     persist();
     closeMenu();
-    stopRest(true);
     view.open = new Map();
     renderList();
     renderElapsed();
@@ -523,7 +477,6 @@ export function startApp() {
     state.settings.routineOverride = { date: today, routine: view.routine };
     persist();
     view.open = new Map();
-    stopRest(true);
     renderAll();
   });
 
@@ -533,14 +486,13 @@ export function startApp() {
     haptic(8);
     view.split = b.dataset.split;
     view.open = new Map();
-    stopRest(true);
     renderAll();
   });
 
   // ---------- red button: hold to confirm ----------
-  // The button only acts after a ~1 s press-and-hold (touch, mouse, or Space/Enter held down).
+  // The button only acts after a 0.7 s press-and-hold (touch, mouse, or Space/Enter held down).
   // A crimson fill sweeps across while held; letting go early springs it back and shows a hint.
-  const HOLD_MS = 1000;
+  const HOLD_MS = 700;
   const cta = $('cta'), ctaFill = $('ctaFill');
   const holdCta = { active: false, src: null, pointerId: null, t0: 0, anim: null, timer: 0, done: false, token: 0, hintTimer: 0 };
   const cssVar = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -607,11 +559,18 @@ export function startApp() {
     holdCta.anim = ctaFill.animate([{ transform: `scaleX(${from})` }, { transform: 'scaleX(0)' }],
       { duration: reduceMotion.matches ? 1 : 520, easing: cssVar('--spring-soft') || 'ease-out', fill: 'forwards' });
     holdCta.anim.finished.then(() => { if (holdCta.token === token) cta.classList.remove('holding'); }, () => {});
-    showHint();
+    showHint(notStarted() ? 'Hold to start' : undefined);
   }
 
   function ctaConfirm() {
     const t = nextTarget();
+    if (t && notStarted()) {
+      startDay(state, today, view.routine, view.split, nowISO());
+      persist();
+      renderElapsed();
+      renderCTA();
+      return;
+    }
     if (t) {
       const begin = undoBegin(state, today, view.routine, view.split, t.ex.id, t.i);
       toggleSet(t.ex, t.i, true);
@@ -675,12 +634,12 @@ export function startApp() {
     clearTimeout(completeTimer);
     const ok = undoApply(state, u);
     persist();
-    stopRest(true);
     if (!$('complete').hidden) hideCompleteSilently();
     const ex = exById(u.exId);
     syncCards();
     renderProgress();
     renderStats(true);
+    renderTabs();
     renderElapsed();
     if (vol) vol.refresh();
     haptic(10);
@@ -743,13 +702,11 @@ export function startApp() {
     e.target.value = getWeight(state, today, view.routine, view.split, ex);
   });
 
-  // keep the elapsed clock and rest timer honest after the phone sleeps; roll over at midnight
+  // keep the elapsed clock honest after the phone sleeps; roll over at midnight
   setInterval(renderElapsed, 1000);
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState !== 'visible') return;
-    if (!dateOverride && nyToday() !== today) { today = nyToday(); undoStacks.clear(); resetView(); stopRest(true); renderAll(); return; }
-    if (document.visibilityState !== 'visible') holdRelease();
-    tickRest();
+    if (!dateOverride && nyToday() !== today) { today = nyToday(); undoStacks.clear(); resetView(); renderAll(); return; }
     renderElapsed();
   });
 
@@ -760,9 +717,40 @@ export function startApp() {
 
 
   if (!storage) setTimeout(() => toast('Storage is blocked here. Data will not be saved.'), 600);
-  let vol = null;
+  // Routine switch labels come from workouts.md (default routine on the left).
+  $('routineSeg').querySelectorAll('[data-routine]').forEach((b, i) => {
+    const r = ROUTINES[ROUTINE_IDS[i]];
+    if (r) { b.dataset.routine = r.id; b.textContent = r.name; }
+  });
+
+  let vol = null, cal = null;
   renderAll();
   vol = mountVolume({ getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic, reduceMotion });
+  cal = mountCalendar({
+    getState: () => state, getToday: () => today, getRoutine: () => view.routine, haptic,
+    openWorkout: (split) => { view.split = split; view.open = new Map(); setView('workout'); renderAll(); },
+  });
+
+  // ---------- views: Workout | Volume | Calendar ----------
+  const VIEWS = ['workout', 'volume', 'calendar'];
+  let currentView = 'workout';
+  function setView(v, fromUser = true) {
+    if (!VIEWS.includes(v)) return;
+    const changed = v !== currentView;
+    currentView = v;
+    document.body.dataset.view = v;
+    const nav = $('viewNav');
+    nav.dataset.active = v;
+    nav.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
+    $('volume').hidden = v !== 'volume';
+    $('calendar').hidden = v !== 'calendar';
+    if (vol) vol.show(v === 'volume');
+    if (cal) cal.show(v === 'calendar');
+    if (v === 'workout' && changed) renderAll();
+    if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
+  }
+  $('viewNav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+  setView('workout', false);
 
   // test hook (read-only snapshot)
   window.__ppl = { get state() { return JSON.parse(JSON.stringify(state)); }, get today() { return today; }, get view() { return { routine: view.routine, split: view.split }; }, get undoDepth() { const st = undoStacks.get(undoCtx()); return st ? st.length : 0; }, HOLD_MS, emptyState, setCount };

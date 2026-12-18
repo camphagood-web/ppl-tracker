@@ -26,43 +26,34 @@ Whichever way you use it, **export a backup now and then** (Menu → Export back
 
 In Safari: open the served URL → Share button → **Add to Home Screen** → Add. The app opens full screen with the navy status bar. The home-screen app has its own storage, separate from Safari tabs. To carry data over, use Export / Import backup.
 
-## Unlocking (password, Face ID)
+## Changing the workout
 
-The app opens on a lock screen. The password lives only in `PASSWORD.txt` on the Mac (gitignored, never committed). It decrypts the Apple Watch history in the browser, so nothing is sent anywhere and unlocking works offline.
-
-**Easiest way to get Face ID autofill on the iPhone:**
-1. On the Mac, open https://camphagood-web.github.io/ppl-tracker/ in Safari. Copy the password from `PASSWORD.txt`, paste it, and tap Unlock. If Safari offers to save the password, accept.
-2. If Safari doesn't offer, open the **Passwords** app on the Mac → **+** → Website `camphagood-web.github.io`, User `camp`, Password from `PASSWORD.txt` → Save.
-3. iCloud Keychain syncs it to the iPhone. On the phone's lock screen, tap the password field, choose the suggested `camp` login, and Face ID fills it in.
-
-**Keep unlocked on this device** (on by default) remembers the unlock and the decrypted Watch history in this browser's storage, so the app opens straight in, offline too. Menu → **Lock** clears that and asks for the password again; logged workouts stay. Untick the box to unlock for the current visit only.
-
-**What the password does and doesn't protect.** The Watch history ships encrypted (PBKDF2-SHA256 with 600,000 iterations, then AES-256-GCM with a random salt and IV), so the live site and repo don't expose it in readable form. The routine, exercises and starting weights are not secret: they're plain in the app code and the public repo, and the lock screen only hides them from casual viewing. Logged workouts never leave the phone.
-
-**Changing the password:** replace the contents of `PASSWORD.txt` (12+ characters), run `npm run build`, then commit and deploy. The build re-encrypts the history; anyone with "Keep unlocked" on must unlock again.
+The whole workout is in [`workouts.md`](workouts.md): exercises, sets, reps, starting weights, muscle groups, training days, the rotation and both routines. Edit it (or have an agent edit it), then `npm run build`. A mistake stops the build with the line number. See AGENTS.md for the rules (keep each exercise's id when renaming it) and the deploy steps.
 
 ## Using it
 
-- **Routine switch** at the top: Gym PPL or Home Pilot. Home Pilot is the default Dec 21, 2026 – Jan 3, 2027. A manual switch sticks for that day only.
-- **Today's split** is auto-selected (America/New_York): Mon Push, Tue Pull, Wed Legs, Thu Push, Fri Pull. Sat/Sun show Monday's split (Push). Any tab can be opened.
-- **One-thumb logging:** press and hold the big crimson button at the bottom for about a second to log the next set. A crimson fill sweeps across while you hold, and it confirms with a check and a haptic when the fill completes. Letting go early, or a quick tap, does nothing (a quick tap shows "Hold to confirm"). Holding Space or Enter works too. You can also tap any set pill directly.
-- **Back:** after the red button logs a set, a **‹ Back** button appears beside it. Back undoes the last thing the red button did and returns to the previous step: the set unchecks, the progress bar drops back, and if that set finished the workout, the session, streak and Volume totals go back too. Tap it again to step further back. A weight you changed after logging is kept. After each set, the rest timer starts and the next set is highlighted. When an exercise is done, its card collapses with a check and the list glides to the next exercise.
-- **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight. Bodyweight and timed items have no weight control.
-- **Rest timer:** 90 s by default (change it in Menu). Tap **+30s** or **Skip**. At zero it shows GO, pulses and vibrates where the device supports it.
-- **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email. A "workout complete" banner stays on the page.
-- **Apple Watch history:** the collapsed drawer at the bottom shows the synced Watch sessions once unlocked. It's read-only.
+- **Three views at the top:** Workout, Volume and Calendar.
+- **Routine switch:** Gym PPL or Home Pilot. Home Pilot is the default Dec 21, 2026 – Jan 3, 2027. A manual switch sticks for that day only.
+- **Today's split follows the rotation** (Push → Pull → Legs, repeating): it's the split after the last workout you finished, tagged "Today" ("Next" on weekends). Skipping a day doesn't move it. Any split can still be opened, including the same one twice in a row; the next suggestion follows what you actually did.
+- **Hold to start:** before the first set, the big crimson button reads "Start workout". Hold it 0.7 s to start the Elapsed clock.
+- **One-thumb logging:** then hold the same button 0.7 s to log the next set. A crimson fill sweeps across while you hold, and it confirms with a check and a haptic. Letting go early or a quick tap does nothing. Holding Space or Enter works too. You can also tap a set circle directly (they sit on the right for the thumb).
+- **Back:** after the red button logs a set, **‹ Back** appears beside it and undoes the last thing the button did, including finishing a workout.
+- **Weights:** −5 / +5 (press and hold to repeat), or tap the number to type it. A weight pre-fills from the last logged value for that exercise in that routine, otherwise from the starting weight.
+- **Timing:** there is no rest timer (use the Watch). The Elapsed stat counts from the start of the workout.
+- **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email.
 
 ## Volume view
+- **Work done:** pounds moved, hard sets and sessions, for **This Week** (Mon–Sun) or **All Time**.
+- **Weekly goal (This Week):** the pounds your planned week adds up to. That's the workouts finished this week plus the rotation over the remaining training days, every set at its rep target at your current weights. Bodyweight and walks count 0. There's nothing to set: it moves with your plan and your weights.
+- **Muscle volume:** a bar per muscle group against a 10 sets/week target. Toggle **Logged This Week** or **Planned This Week** (the same week the goal uses).
 
-Switch between **Workout** and **Volume** at the very top. The lock screen covers both.
-- **Work done:** total pounds moved, hard sets logged and sessions completed, for **This Week** (Mon–Sun) or **All Time**.
-- **Muscle volume:** a bar per muscle group (chest, back, biceps, quads, triceps, rear delts, front/side delts, hamstrings, calves, forearms) against a 10 sets/week target, marked under, on target or high. Toggle **Logged This Week** or **Planned 5-Day Split** (what the full schedule would give you).
-- **Recent sessions:** the last few logged sessions with sets and pounds.
-- It updates live as you log sets. Only lifting logged in this app counts; Apple Watch history stays separate.
+## Calendar view
+- A month grid with each finished workout marked by its split, today outlined with the split that's next, and rest days dimmed.
+- Tap any day to see that workout: duration, sets, pounds moved, and every exercise with sets done and weight. Today's panel has a button to open its split.
+- **Show upcoming** (off by default) projects the rotation over the coming training days.
 
 ### Rules worth knowing
-- **Streak** = consecutive scheduled training days (Mon–Fri) with a completed session. Weekends never break it, and weekend sessions don't add to it. Today counts once it's done; an unfinished today doesn't break the streak until the day is over. Apple Watch history doesn't count toward the streak or the session count.
-- **Session count** = sessions logged in this app.
+- **Streak** = consecutive training days (Mon–Fri) with a completed session. Weekends never break it, and weekend sessions don't add to it. An unfinished today doesn't break it until the day is over.
 - A session is logged once per date + routine + split. Unchecking a set afterwards doesn't un-log it.
 
 ## Share, export and backup
@@ -82,7 +73,7 @@ The app is live on GitHub Pages at https://camphagood-web.github.io/ppl-tracker/
 To publish a change:
 
 ```bash
-npm run build && npm test && npm run e2e   # rebuild site/ and verify
+npm run build && npm test && npm run e2e   # rebuild and verify
 git add -A && git commit -m "..."
 git push origin main
 npm run deploy                              # pushes site/ to gh-pages
@@ -95,10 +86,11 @@ The service worker's cache name changes with every build, so phones pick up the 
 
 ```bash
 npm install          # only dev dependency: playwright (for tests and icons)
-npm run build        # src/ -> site/ and dist-single/ppl-tracker.html (re-encrypts the Watch vault if PASSWORD.txt + private/ exist)
-npm test             # unit tests: schedule, streak, store, summary, backup merge
-npm run e2e          # build + headless checks (lock, workout, volume) at 393x852, writes docs/evidence/ (needs PASSWORD.txt + private/)
-npm run e2e:volume   # Volume view checks only
+npm run build        # workouts.md -> src/plan.js, then src/ -> site/ and dist-single/ppl-tracker.html
+npm run plan:check   # check workouts.md only
+npm test             # unit tests: plan, rotation, schedule, streak, store, volume, backup merge
+npm run e2e          # build + headless checks (workout, volume, calendar, hold) at 393x852, writes docs/evidence/
+npm run e2e:volume   # Volume and Calendar checks only
 npm run e2e:hold     # hold-to-confirm and Back checks only (writes docs/evidence/hold/)
 npm run serve        # serve site/ at http://localhost:8080
 npm run icons        # re-render PNG icons from src/icons/icon.svg

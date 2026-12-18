@@ -12,3 +12,4 @@ backups/
 PASSWORD.txt
 private/
 docs/evidence/private/
+.e2e/

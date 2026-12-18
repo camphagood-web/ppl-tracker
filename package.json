@@ -7,14 +7,16 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "build:artifact": "node scripts/build.mjs && node scripts/build-artifact.mjs",
-    "test": "node --test test/*.test.js",
-    "e2e": "node scripts/build.mjs && node scripts/e2e.mjs && node scripts/e2e-volume.mjs && node scripts/e2e-hold.mjs",
-    "e2e:hold": "node scripts/build.mjs && node scripts/e2e-hold.mjs",
-    "e2e:volume": "node scripts/build.mjs && node scripts/e2e-volume.mjs",
+    "test": "npm run build:e2e --silent && node --test test/*.test.js",
+    "e2e": "npm run build:e2e && node scripts/e2e.mjs && node scripts/e2e-volume.mjs && node scripts/e2e-hold.mjs",
+    "e2e:hold": "npm run build:e2e && node scripts/e2e-hold.mjs",
+    "e2e:volume": "npm run build:e2e && node scripts/e2e-volume.mjs",
     "e2e:artifact": "node scripts/build.mjs && node scripts/build-artifact.mjs && node scripts/e2e-artifact.mjs",
     "icons": "node scripts/make-icons.mjs",
     "serve": "python3 -m http.server 8080 --directory site",
-    "deploy": "git subtree push --prefix site origin gh-pages"
+    "deploy": "git subtree push --prefix site origin gh-pages",
+    "build:e2e": "node scripts/build.mjs && node scripts/build.mjs --plan test/fixtures/workouts.md --out .e2e",
+    "plan:check": "node scripts/plan.mjs --check workouts.md"
   },
   "devDependencies": {
     "playwright": "^1.66.0"

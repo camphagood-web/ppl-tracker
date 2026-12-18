@@ -29,14 +29,14 @@ const SEED = String.raw`
   const state = emptyState();
   const iso = (date, min) => new Date(Date.parse(date + 'T11:15:00.000Z') + min * 60000).toISOString();
   let n = 0;
-  // a couple of missed weekdays so it looks lived-in (the 7th and 13th most recent), which caps the streak at 6
+  // a couple of missed training days so it looks lived-in (the 7th and 13th most recent), which caps the streak at 6
   const weekdays = [];
-  for (let back = 1; back <= 28; back++) if (isWeekday(addDays(today, -back))) weekdays.push(addDays(today, -back));
+  for (let back = 1; back <= 28; back++) if (isTrainingDay(addDays(today, -back))) weekdays.push(addDays(today, -back));
   const skip = new Set([weekdays[6], weekdays[12]]);
   for (let back = 28; back >= 1; back--) {
     const d = addDays(today, -back);
-    if (!isWeekday(d) || skip.has(d)) continue;
-    const routine = defaultRoutine(d), split = splitForDate(d);
+    if (!isTrainingDay(d) || skip.has(d)) continue;
+    const routine = defaultRoutine(d), split = suggestedSplit(state, d); // follows the rotation
     const progressLb = Math.floor((28 - back) / 7) * 5; // +5 lb a week
     let t = 0;
     exerciseList(routine, split).forEach((ex, xi) => {
@@ -52,7 +52,7 @@ const SEED = String.raw`
     n++;
   }
   // Today: workout in progress, started 24 minutes ago, two exercises done and one set into the third.
-  const routine = defaultRoutine(today), split = splitForDate(today);
+  const routine = defaultRoutine(today), split = suggestedSplit(state, today);
   const start = Date.now() - 24 * 60000;
   let t = 0;
   exerciseList(routine, split).slice(0, 3).forEach((ex, xi) => {

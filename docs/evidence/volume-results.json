@@ -1,12 +1,12 @@
 {
-  "ranAt": "2026-12-17T23:37:43.373Z",
+  "ranAt": "2026-12-18T00:31:00.757Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
   "today": "2026-12-17",
-  "passed": 25,
-  "total": 25,
+  "passed": 33,
+  "total": 33,
   "checks": [
     {
       "id": "V-DEFAULT",
@@ -61,9 +61,15 @@
       }
     },
     {
-      "id": "V-EMPTY",
-      "name": "Recent sessions shows the friendly empty state with a preview of what unlocks",
-      "pass": true
+      "id": "V-GOAL-FRESH",
+      "name": "Weekly goal comes from the planned week (Thu: Push today, Pull Friday), nothing to edit, Recent sessions gone",
+      "pass": true,
+      "detail": {
+        "text": "0 of 28,200 lbs · 0%",
+        "plan": "Push · Pull",
+        "recent": 0,
+        "edit": 0
+      }
     },
     {
       "id": "V-TARGET",
@@ -93,28 +99,28 @@
     },
     {
       "id": "V-PLAN-GYM",
-      "name": "Planned 5-Day Split (Gym PPL): Chest 36 High, Back 24 High, Quads 8 Under 10, every group matches the plan",
+      "name": "Planned This Week (Gym PPL, Push + Pull left): Chest 18 High, Back 12 On target, Quads 0, every group matches",
       "pass": true,
       "detail": {
-        "Chest": "36 High",
-        "Back": "24 High",
-        "Biceps": "18 High",
-        "Quads": "8 Under 10",
-        "Triceps": "6 Under 10",
-        "Rear Delts": "6 Under 10",
+        "Chest": "18 High",
+        "Back": "12 On target",
+        "Biceps": "9 Under 10",
+        "Quads": "0 Under 10",
+        "Triceps": "3 Under 10",
+        "Rear Delts": "3 Under 10",
         "Front/Side Delts": "0 Under 10",
-        "Hamstrings": "3 Under 10",
-        "Calves": "3 Under 10",
-        "Forearms": "6 Under 10"
+        "Hamstrings": "0 Under 10",
+        "Calves": "0 Under 10",
+        "Forearms": "3 Under 10"
       }
     },
     {
       "id": "V-PLAN-HOME",
-      "name": "Planned bars follow the selected routine (Home Pilot: Chest 24, Front/Side Delts 12)",
+      "name": "Planned bars follow the selected routine (Home Pilot: Chest 12, Front/Side Delts 6)",
       "pass": true,
       "detail": {
-        "chest": 24,
-        "delts": 12
+        "chest": 12,
+        "delts": 6
       }
     },
     {
@@ -179,16 +185,30 @@
     },
     {
       "id": "V-SESSION",
-      "name": "Completed Push session: Sessions 1, 21 hard sets (walk excluded), recent list row with sets and lbs",
+      "name": "Completed Push session: Sessions 1, 21 hard sets (walk excluded)",
       "pass": true,
       "detail": {
         "lbs": 13320,
         "sets": 21,
         "sessions": 1,
-        "lbsText": "13,320",
-        "rows": [
-          "Thu 12/17\n          PushGym\n          21 sets13,320 lb"
-        ]
+        "lbsText": "13,320"
+      }
+    },
+    {
+      "id": "C-SESSION",
+      "name": "Calendar marks today Push and its details show duration, 21 sets, pounds and every exercise",
+      "pass": true,
+      "detail": {
+        "done": true,
+        "label": "Push",
+        "title": "Push Gym PPL",
+        "stats": [
+          "571m",
+          "21",
+          "13,320"
+        ],
+        "rows": 8,
+        "eyebrow": "Today · Push done"
       }
     },
     {
@@ -277,6 +297,83 @@
       "name": "Range label switches to All time",
       "pass": true,
       "detail": "All time · every logged set"
+    },
+    {
+      "id": "V-GOAL",
+      "name": "Goal: Mon–Wed as done plus Push today and Pull Friday, at current weights",
+      "pass": true,
+      "detail": {
+        "text": "50,745 of 71,265 lbs · 71%",
+        "plan": "Push · Pull · Legs · Push · Pull",
+        "expect": 71265
+      }
+    },
+    {
+      "id": "C-RENDER",
+      "name": "Calendar: December 2026, finished days marked by split, today shows Push next, projection off by default, 44pt buttons",
+      "pass": true,
+      "detail": {
+        "done": [
+          "08 Pull",
+          "09 Legs",
+          "14 Push",
+          "15 Pull",
+          "16 Legs"
+        ],
+        "planned": 0,
+        "today": "Push",
+        "month": "December 2026",
+        "pressed": "false",
+        "small": 0,
+        "dayH": 52
+      }
+    },
+    {
+      "id": "C-PROJECT",
+      "name": "Show upcoming projects the rotation over training days only (Fri Pull, Mon Legs, Tue Push)",
+      "pass": true,
+      "detail": [
+        "18 Pull",
+        "21 Legs",
+        "22 Push",
+        "23 Pull"
+      ]
+    },
+    {
+      "id": "C-DETAIL",
+      "name": "Tapping a past day shows that workout and its exercises",
+      "pass": true,
+      "detail": {
+        "title": "Legs Gym PPL",
+        "rows": 5
+      }
+    },
+    {
+      "id": "C-NAV",
+      "name": "Month buttons move back and forward (November, January 2027)",
+      "pass": true,
+      "detail": {
+        "prevMonth": "November 2026",
+        "nextMonth": "January 2027"
+      }
+    },
+    {
+      "id": "C-OPEN",
+      "name": "Open Push from the Calendar goes to the Workout view on Push",
+      "pass": true,
+      "detail": {
+        "view": "workout",
+        "split": "Push"
+      }
+    },
+    {
+      "id": "C-OVERFLOW",
+      "name": "No horizontal overflow with the Calendar",
+      "pass": true,
+      "detail": {
+        "docW": 393,
+        "bodyW": 393
+      }
     },
     {
       "id": "V-ERR4",

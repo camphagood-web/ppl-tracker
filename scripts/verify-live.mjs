@@ -54,16 +54,26 @@ await p.screenshot({ path: `${OUT}/live-volume-393x852.png` });
 check('L-VOLUME', 'Volume tab renders hero stats, muscle-group bars and the Logged/Planned toggle', v0.hero && v0.bars >= 10 && v0.logged && v0.planned && plannedOn === 'true', { ...v0, plannedSelectable: plannedOn === 'true' });
 await p.click('#viewNav [data-view="workout"]');
 await p.waitForTimeout(500);
-{ // press-and-hold ~1 s (works on the hold-to-confirm build and on the older tap build)
-  const bb = await p.locator('#cta').boundingBox();
-  await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
-  await p.mouse.down(); await p.waitForTimeout(1150); await p.mouse.up();
+{ // press and hold the red button; the first hold of a fresh day starts the workout, the next logs a set
+  const hold = async () => {
+    const bb = await p.locator('#cta').boundingBox();
+    await p.mouse.move(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    await p.mouse.down(); await p.waitForTimeout(1150); await p.mouse.up();
+    await p.waitForTimeout(700);
+  };
+  if ((await p.locator('#ctaK').textContent()) === 'Start workout') await hold();
+  await hold();
 }
 await p.waitForTimeout(300);
 await p.click('#viewNav [data-view="volume"]');
 await p.waitForTimeout(900);
 const v1 = await volHero();
-check('L-VOLLIVE', 'Logging a set updates Volume live (sets +1, pounds up)', v1.sets === v0.sets + 1 && v1.lbs > v0.lbs, { before: { sets: v0.sets, lbs: v0.lbs }, after: v1 });
+check('L-VOLLIVE', 'Logging a set updates Volume live (sets +1, pounds not down; a bodyweight first set adds 0)', v1.sets === v0.sets + 1 && v1.lbs >= v0.lbs, { before: { sets: v0.sets, lbs: v0.lbs }, after: v1 });
+await p.click('#viewNav [data-view="calendar"]');
+await p.waitForTimeout(600);
+const cal = await p.evaluate(() => ({ days: document.querySelectorAll('.cal-day:not(.is-blank)').length, today: !!document.querySelector('.cal-day.is-today'), projection: document.getElementById('calProject').getAttribute('aria-pressed'), scrollW: document.documentElement.scrollWidth }));
+await p.screenshot({ path: `${OUT}/live-calendar-393x852.png` });
+check('L-CALENDAR', 'Calendar tab shows this month with today marked, projection off, no horizontal scroll', cal.days >= 28 && cal.today && cal.projection === 'false' && cal.scrollW <= 393, cal);
 await p.click('#viewNav [data-view="workout"]');
 await p.waitForTimeout(300);
 

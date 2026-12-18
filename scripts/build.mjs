@@ -1,18 +1,33 @@
 // Builds two outputs from src/ with no dependencies:
 //   site/                      index.html + app.css + app.js + manifest + icons + optional service worker
 //   dist-single/ppl-tracker.html  one self-contained file (CSS, JS and icons inlined, no service worker)
-import { readFile, writeFile, mkdir, rm, copyFile } from 'node:fs/promises';
+// First it turns workouts.md into src/plan.js (scripts/plan.mjs); a mistake in workouts.md stops the build.
+//   --plan FILE   build from another workouts file (the e2e fixture) instead of workouts.md
+//   --out DIR     write site/, dist-single/ and a copy of src/ (with that plan) under DIR instead of the repo
+import { readFile, writeFile, mkdir, rm, copyFile, cp } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+import { writePlan } from './plan.mjs';
+
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const arg = (name) => { const i = process.argv.indexOf(name); return i > 0 ? path.resolve(process.argv[i + 1]) : null; };
+const planMd = arg('--plan') || path.join(repo, 'workouts.md');
+const root = arg('--out') || repo;
+if (root !== repo) {
+  // a private copy of src/ so the generated plan.js never touches the real one
+  await rm(path.join(root, 'src'), { recursive: true, force: true });
+  await mkdir(root, { recursive: true });
+  await cp(path.join(repo, 'src'), path.join(root, 'src'), { recursive: true });
+}
+await writePlan({ md: planMd, out: path.join(root, 'src', 'plan.js') });
 const src = (p) => path.join(root, 'src', p);
 const read = (p) => readFile(src(p), 'utf8');
 
 // Concatenate the ES modules into one classic script (works from file://, where module imports don't).
-const MODULES = ['exercises.js', 'schedule.js', 'store.js', 'volume.js', 'volume-ui.js', 'app.js'];
+const MODULES = ['plan.js', 'exercises.js', 'schedule.js', 'store.js', 'volume.js', 'volume-ui.js', 'calendar-ui.js', 'app.js'];
 let body = '';
 for (const m of MODULES) {
   let code = await read(m);
@@ -22,7 +37,7 @@ for (const m of MODULES) {
   body += `\n// ---- ${m} ----\n${code}`;
 }
 const js = `(function () {\n'use strict';\n${body}\nstartApp();\n})();\n`;
-const css = (await read('app.css')) + '\n' + (await read('volume.css'));
+const css = (await read('app.css')) + '\n' + (await read('volume.css')) + '\n' + (await read('calendar.css'));
 const html = await read('index.html');
 
 await rm(path.join(root, 'site'), { recursive: true, force: true });

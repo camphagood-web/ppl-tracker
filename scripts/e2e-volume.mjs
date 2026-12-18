@@ -4,9 +4,9 @@ import { chromium } from 'playwright';
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { ROUTINES } from '../src/exercises.js';
-import { emptyState, setSet, completeSession, STORAGE_KEY } from '../src/store.js';
-import { volPlanned, volSummary } from '../src/volume.js';
+import { ROUTINES } from '../.e2e/src/exercises.js';
+import { emptyState, setSet, completeSession, STORAGE_KEY } from '../.e2e/src/store.js';
+import { volPlannedWeek, volSummary, volFormatLbs } from '../.e2e/src/volume.js';
 
 
 // The red button is press-and-hold (~1 s). Real mouse down, hold, release.
@@ -21,7 +21,7 @@ async function holdCTA(page, ms = 1150) {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EVID = path.join(root, 'docs/evidence');
-const SINGLE = path.join(root, 'dist-single/ppl-tracker.html');
+const SINGLE = path.join(root, '.e2e/dist-single/ppl-tracker.html');
 const TODAY = '2026-12-17'; // Thursday
 const url = (date = TODAY) => `${pathToFileURL(SINGLE).href}?date=${date}`;
 const shot = (name) => path.join(EVID, name);
@@ -94,7 +94,10 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   check('V-CLEAN', 'Workout UI (cards, dock, header, split tabs) is hidden in the Volume view', Object.values(hidden).every((x) => !x), hidden);
   const h = await hero(page);
   check('V-ZERO', 'Hero reads 0 lbs / 0 sets / 0 sessions on a fresh device ', h.lbs === 0 && h.sets === 0 && h.sessions === 0 && h.lbsText === '0', h);
-  check('V-EMPTY', 'Recent sessions shows the friendly empty state with a preview of what unlocks', await visible(page, '.vol-empty') && (await page.locator('.vol-empty-list li').count()) === 3);
+  const freshPlan = volPlannedWeek(emptyState(), TODAY, 'gym');
+  const goal = { text: await page.textContent('#volGoalText'), plan: await page.textContent('#volGoalPlan'), recent: await page.locator('#volRecent').count(), edit: await page.locator('#volGoalEdit, #volGoalInput').count() };
+  check('V-GOAL-FRESH', 'Weekly goal comes from the planned week (Thu: Push today, Pull Friday), nothing to edit, Recent sessions gone',
+    goal.text === `0 of ${volFormatLbs(freshPlan.lbs)} lbs · 0%` && goal.plan === 'Push · Pull' && goal.recent === 0 && goal.edit === 0, goal);
   const tgt = await page.evaluate(() => getComputedStyle(document.querySelector('.vbar-target')).left);
   check('V-TARGET', '10-set target line drawn on each bar', (await page.locator('.vbar-target').count()) === 10 && tgt !== 'auto', { left: tgt });
   let m = await overflow(page);
@@ -105,14 +108,14 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   check('V-OVERFLOW-B', 'No horizontal overflow in the Volume view (scrolled to bottom)', noOverflow(m), m);
   await page.screenshot({ path: shot('volume-summary-empty-393x852.png') });
 
-  // Planned 5-Day Split toggle: Gym PPL numbers
+  // Planned This Week toggle: the same week the goal uses
   await page.evaluate(() => window.scrollTo(0, 0));
   await page.click('#volModeSeg [data-mode="planned"]');
   await settle(page);
   let b = await bars(page);
-  const gym = volPlanned('gym');
-  check('V-PLAN-GYM', 'Planned 5-Day Split (Gym PPL): Chest 36 High, Back 24 High, Quads 8 Under 10, every group matches the plan',
-    Object.entries(gym).every(([k, n]) => b[k].n === n) && b.Chest.chip === 'High' && b.Back.chip === 'High' && b.Quads.chip === 'Under 10',
+  const gym = volPlannedWeek(emptyState(), TODAY, 'gym').muscles;
+  check('V-PLAN-GYM', 'Planned This Week (Gym PPL, Push + Pull left): Chest 18 High, Back 12 On target, Quads 0, every group matches',
+    Object.entries(gym).every(([k, n]) => b[k].n === n) && b.Chest.n === 18 && b.Chest.chip === 'High' && b.Back.n === 12 && b.Quads.n === 0,
     Object.fromEntries(Object.entries(b).map(([k, v]) => [k, `${v.n} ${v.chip}`])));
 
   // Routine switch on the Workout view carries over to the planned bars
@@ -123,9 +126,9 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   await page.click('#viewNav [data-view="volume"]');
   await settle(page);
   b = await bars(page);
-  const home = volPlanned('home');
-  check('V-PLAN-HOME', 'Planned bars follow the selected routine (Home Pilot: Chest 24, Front/Side Delts 12)',
-    Object.entries(home).every(([k, n]) => b[k].n === n) && b.Chest.n === 24 && b['Front/Side Delts'].n === 12,
+  const home = volPlannedWeek(emptyState(), TODAY, 'home').muscles;
+  check('V-PLAN-HOME', 'Planned bars follow the selected routine (Home Pilot: Chest 12, Front/Side Delts 6)',
+    Object.entries(home).every(([k, n]) => b[k].n === n) && b.Chest.n === 12 && b['Front/Side Delts'].n === 6,
     { chest: b.Chest.n, delts: b['Front/Side Delts'].n });
   check('V-ERR1', 'No console or page errors', page.__errors.length === 0, page.__errors);
   await ctx.close();
@@ -175,7 +178,7 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
 }
 
 // ---------------------------------------------------------------------------
-// 3. Completing a session (through the real UI) bumps Sessions and fills Recent sessions
+// 3. Completing a session (through the real UI) bumps Sessions and marks the day on the Calendar
 {
   const { ctx, page } = await newPage();
   await go(page, url());
@@ -189,9 +192,17 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   await page.click('#viewNav [data-view="volume"]');
   await settle(page);
   const h = await hero(page);
-  const rows = await page.locator('#volRecent .vrow').allTextContents();
-  check('V-SESSION', 'Completed Push session: Sessions 1, 21 hard sets (walk excluded), recent list row with sets and lbs',
-    h.sessions === 1 && h.sets === 21 && rows.length === 1 && /Push/.test(rows[0]) && /21 sets/.test(rows[0]) && /lb/.test(rows[0]), { ...h, rows });
+  check('V-SESSION', 'Completed Push session: Sessions 1, 21 hard sets (walk excluded)', h.sessions === 1 && h.sets === 21, h);
+  await page.click('#viewNav [data-view="calendar"]');
+  await settle(page);
+  const cal = await page.evaluate((d) => {
+    const cell = document.querySelector(`.cal-day[data-date="${d}"]`);
+    const stats = [...document.querySelectorAll('#calDetail .cal-stat-v')].map((e) => e.textContent);
+    return { done: cell.classList.contains('is-done'), label: cell.querySelector('.cal-split').textContent, title: document.querySelector('#calDetail .cal-d-title')?.textContent, stats,
+      rows: document.querySelectorAll('#calDetail .cal-exlist li').length, eyebrow: document.getElementById('calToday').textContent };
+  }, TODAY);
+  check('C-SESSION', 'Calendar marks today Push and its details show duration, 21 sets, pounds and every exercise',
+    cal.done && cal.label === 'Push' && /^Push/.test(cal.title) && cal.stats[1] === '21' && /\d/.test(cal.stats[2]) && cal.rows === ROUTINES.gym.splits.Push.length && /Push done/.test(cal.eyebrow), cal);
   const stat = await page.evaluate(() => window.__ppl.state.sessions.length);
   check('V-COUNT', 'Session count matches the logged-session store', stat === h.sessions, { stored: stat });
   check('V-ERR3', 'No console or page errors', page.__errors.length === 0, page.__errors);
@@ -236,9 +247,56 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   const label = await page.textContent('#volRangeLabel');
   check('V-ALL-LABEL', 'Range label switches to All time', /All time/i.test(label), label);
 
+  await page.click('#volRangeSeg [data-range="week"]');
+  await settle(page, 900);
+  const wk = volPlannedWeek(s, TODAY, 'gym');
+  const g = { text: await page.textContent('#volGoalText'), plan: await page.textContent('#volGoalPlan') };
+  check('V-GOAL', 'Goal: Mon–Wed as done plus Push today and Pull Friday, at current weights',
+    g.plan === 'Push · Pull · Legs · Push · Pull' && g.text === `${volFormatLbs(week.lbs)} of ${volFormatLbs(wk.lbs)} lbs · ${Math.round((week.lbs / wk.lbs) * 100)}%`, { ...g, expect: wk.lbs });
   await page.click('#volModeSeg [data-mode="planned"]');
   await settle(page, 1000);
   await page.screenshot({ path: shot('volume-summary-planned-393x852.png') });
+
+  // Calendar with that history
+  await page.click('#viewNav [data-view="calendar"]');
+  await settle(page, 600);
+  const c0 = await page.evaluate(() => ({
+    done: [...document.querySelectorAll('.cal-day.is-done')].map((e) => `${e.dataset.date.slice(8)} ${e.querySelector('.cal-split').textContent}`),
+    planned: document.querySelectorAll('.cal-day.is-planned').length,
+    today: document.querySelector('.cal-day.is-today .cal-split').textContent,
+    month: document.getElementById('calMonth').textContent,
+    pressed: document.getElementById('calProject').getAttribute('aria-pressed'),
+    small: [...document.querySelectorAll('#calendar button')].filter((b) => !b.classList.contains('cal-day') && b.getBoundingClientRect().height < 44).length,
+    dayH: Math.min(...[...document.querySelectorAll('.cal-day:not(.is-blank)')].map((b) => b.getBoundingClientRect().height)),
+  }));
+  check('C-RENDER', 'Calendar: December 2026, finished days marked by split, today shows Push next, projection off by default, 44pt buttons',
+    c0.month === 'December 2026' && c0.done.join(',') === '08 Pull,09 Legs,14 Push,15 Pull,16 Legs' && c0.today === 'Push' && c0.planned === 0 && c0.pressed === 'false' && c0.small === 0 && c0.dayH >= 44, c0);
+  await page.screenshot({ path: shot('calendar-393x852.png') });
+  await page.click('#calProject');
+  await settle(page, 300);
+  const c1 = await page.evaluate(() => [...document.querySelectorAll('.cal-day.is-planned')].slice(0, 4).map((e) => `${e.dataset.date.slice(8)} ${e.querySelector('.cal-split').textContent}`));
+  check('C-PROJECT', 'Show upcoming projects the rotation over training days only (Fri Pull, Mon Legs, Tue Push)',
+    c1.join(',') === '18 Pull,21 Legs,22 Push,23 Pull', c1);
+  await page.screenshot({ path: shot('calendar-upcoming-393x852.png') });
+  await page.click('.cal-day[data-date="2026-12-09"]');
+  await settle(page, 300);
+  const c2 = await page.evaluate(() => ({ title: document.querySelector('#calDetail .cal-d-title')?.textContent, rows: document.querySelectorAll('#calDetail .cal-exlist li').length }));
+  check('C-DETAIL', 'Tapping a past day shows that workout and its exercises', /^Legs/.test(c2.title || '') && c2.rows === ROUTINES.gym.splits.Legs.length, c2);
+  await page.click('#calPrev');
+  await settle(page, 200);
+  const prevMonth = await page.textContent('#calMonth');
+  await page.click('#calNext');
+  await page.click('#calNext');
+  const nextMonth = await page.textContent('#calMonth');
+  check('C-NAV', 'Month buttons move back and forward (November, January 2027)', prevMonth === 'November 2026' && nextMonth === 'January 2027', { prevMonth, nextMonth });
+  await page.click('#calNext'); await page.click('#calPrev'); await page.click('#calPrev');
+  await page.click('.cal-day[data-date="2026-12-17"]');
+  await page.click('#calDetail [data-go]');
+  await settle(page, 500);
+  const opened = await page.evaluate(() => ({ view: document.body.dataset.view, split: window.__ppl.view.split }));
+  check('C-OPEN', 'Open Push from the Calendar goes to the Workout view on Push', opened.view === 'workout' && opened.split === 'Push', opened);
+  const mc = await overflow(page);
+  check('C-OVERFLOW', 'No horizontal overflow with the Calendar', noOverflow(mc), mc);
   check('V-ERR4', 'No console or page errors', page.__errors.length === 0, page.__errors);
   await ctx.close();
 }

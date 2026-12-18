@@ -1,58 +1,20 @@
-// Volume math: muscle-group mapping, tonnage, weekly filtering and the planned 5-day split.
+// Volume math: muscle-group mapping, tonnage, weekly filtering and the planned week.
 // Pure functions over the stored state (no DOM). Every module-level name starts with VOL/vol,
-// because the build concatenates all modules into one scope.
+// because the build concatenates all modules into one scope. Targets, muscle groups and each
+// exercise's muscle come from workouts.md (src/plan.js).
+import { PLAN } from './plan.js';
 import { ROUTINES, SPLITS, exerciseList } from './exercises.js';
-import { addDays, dayOfWeek } from './schedule.js';
+import { addDays, dayOfWeek, isTrainingDay } from './schedule.js';
+import { suggestedSplit, projectRotation } from './store.js';
 
-export const VOL_TARGET = 10;   // weekly hard sets per muscle group
-export const VOL_HIGH = 16;     // above this the chip reads "High"
-export const VOL_DEFAULT_REPS = 8; // used for tonnage when an exercise has no rep target (e.g. "3 sets")
-export const VOL_WEEK_PLAN = { Push: 2, Pull: 2, Legs: 1 }; // 5-day week: Mon Push, Tue Pull, Wed Legs, Thu Push, Fri Pull
+export const VOL_TARGET = PLAN.settings.target;            // weekly hard sets per muscle group
+export const VOL_HIGH = PLAN.settings.high;                // above this the chip reads "High"
+export const VOL_DEFAULT_REPS = PLAN.settings.defaultReps; // used for tonnage when an exercise has no rep target
+export const VOL_MUSCLES = PLAN.muscles;
 
-export const VOL_MUSCLES = [
-  'Chest', 'Back', 'Biceps', 'Quads', 'Triceps', 'Rear Delts', 'Front/Side Delts', 'Hamstrings', 'Calves', 'Forearms',
-];
-
-// Primary muscle group per exercise id, for both routines. null = cardio, never counted.
-export const VOL_MUSCLE_OF = {
-  // Gym PPL · Push
-  'bench-press': 'Chest',
-  'incline-db-press': 'Chest',
-  'flat-db-press': 'Chest',
-  'chest-flies': 'Chest',
-  'incline-chest-flies': 'Chest',
-  'pec-deck': 'Chest',
-  'cable-tricep-ext': 'Triceps',
-  'incline-walk': null,
-  // Gym PPL · Pull
-  'pull-up-warmup': 'Back',
-  'barbell-rows': 'Back',
-  'lat-pulldown': 'Back',
-  'cable-rows': 'Back',
-  'rear-delt-flies': 'Rear Delts',
-  'wide-bicep-curls': 'Biceps',
-  'forearm-curls': 'Forearms',
-  'preacher-curls': 'Biceps',
-  'hammer-curls': 'Biceps',
-  // Gym PPL · Legs
-  'back-squats': 'Quads',
-  'quad-extensions': 'Quads',
-  'hamstring-curls': 'Hamstrings',
-  'calf-raises': 'Calves',
-  // Home Pilot (shared ids above keep the same muscle)
-  'ohp-wedged-incline': 'Front/Side Delts',
-  'ceiling-cable-fly': 'Chest',
-  'floor-cable-fly': 'Chest',
-  'db-lateral-raises': 'Front/Side Delts',
-  'ceiling-cable-tricep-ext': 'Triceps',
-  'ceiling-cable-rear-delt': 'Rear Delts',
-  'wide-db-bicep-curls': 'Biceps',
-  'db-forearm-curls': 'Forearms',
-  'db-hammer-curls': 'Biceps',
-  'rdls': 'Hamstrings',
-  'bulgarian-split-squats': 'Quads',
-  'standing-calf-raises': 'Calves',
-};
+// Primary muscle group per exercise id, across both routines. null = cardio, never counted.
+export const VOL_MUSCLE_OF = {};
+for (const r of PLAN.routines) for (const s of SPLITS) for (const e of r.splits[s]) VOL_MUSCLE_OF[e.id] = e.muscle;
 
 export function volMuscleOf(exId) {
   return Object.prototype.hasOwnProperty.call(VOL_MUSCLE_OF, exId) ? VOL_MUSCLE_OF[exId] : null;
@@ -140,35 +102,50 @@ export function volSummary(state, today, range = 'week') {
   return { range, start: r ? r.start : null, end: r ? r.end : null, lbs: Math.round(lbs), sets, sessions, muscles };
 }
 
-// Weekly sets per muscle group if the plan is run as written: 2 Push, 2 Pull, 1 Legs.
-export function volPlanned(routineId) {
+// One planned split at the weights you use now (last logged per exercise, else the starting weight).
+// Every set counts at its rep target, so the plan is the full workout as written.
+export function volPlanSplit(state, routine, split) {
   const muscles = volEmptyMuscles();
-  for (const split of SPLITS) {
-    const times = VOL_WEEK_PLAN[split] || 0;
-    for (const ex of exerciseList(routineId, split)) {
-      const m = volMuscleOf(ex.id);
-      if (m && ex.type !== 'timed') muscles[m] += ex.sets * times;
-    }
+  let lbs = 0, sets = 0;
+  for (const ex of exerciseList(routine, split)) {
+    const m = volMuscleOf(ex.id);
+    if (!m || ex.type === 'timed') continue;
+    muscles[m] += ex.sets;
+    sets += ex.sets;
+    if (ex.type !== 'weight') continue;
+    const last = state.weights && state.weights[`${routine}:${ex.id}`];
+    const w = last && typeof last.w === 'number' ? last.w : ex.weight || 0;
+    lbs += ex.sets * volRepsOf(ex) * w;
   }
-  return muscles;
+  return { lbs, sets, muscles };
+}
+
+// This Monday–Sunday as planned: workouts already finished this week, plus the rotation over the
+// remaining training days (today included when it has no workout yet). The weekly volume goal.
+export function volPlannedWeek(state, today, todayRoutine) {
+  const { start, end } = volWeekRange(today);
+  const days = (state.sessions || []).filter((x) => x.date >= start && x.date <= today)
+    .map((x) => ({ date: x.date, split: x.split, routine: x.routine, done: true }));
+  if (isTrainingDay(today) && !days.some((d) => d.date === today)) {
+    days.push({ date: today, split: suggestedSplit(state, today), routine: todayRoutine, done: false });
+  }
+  for (const p of projectRotation(state, today, 7)) if (p.date <= end) days.push({ ...p, done: false });
+  days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const muscles = volEmptyMuscles();
+  let lbs = 0, sets = 0;
+  for (const d of days) {
+    if (!ROUTINES[d.routine]) continue;
+    const p = volPlanSplit(state, d.routine, d.split);
+    lbs += p.lbs; sets += p.sets;
+    for (const m of VOL_MUSCLES) muscles[m] += p.muscles[m];
+  }
+  return { start, end, days, lbs: Math.round(lbs), sets, muscles };
 }
 
 export function volStatus(sets) {
   if (sets > VOL_HIGH) return { key: 'high', label: 'High' };
   if (sets >= VOL_TARGET) return { key: 'on', label: 'On target' };
   return { key: 'under', label: `Under ${VOL_TARGET}` };
-}
-
-// Completed logged sessions, newest first, with their sets and pounds.
-export function volRecentSessions(state, limit = 10) {
-  const byKey = new Map(volLoggedDays(state).map((d) => [d.key, d]));
-  return [...(state.sessions || [])]
-    .sort((a, b) => (a.date !== b.date ? (a.date < b.date ? 1 : -1) : String(b.completedAt || '').localeCompare(String(a.completedAt || ''))))
-    .slice(0, limit)
-    .map((s) => {
-      const d = byKey.get(s.id);
-      return { id: s.id, date: s.date, routine: s.routine, split: s.split, sets: d ? d.sets : 0, lbs: d ? Math.round(d.lbs) : 0, durationMin: s.durationMin ?? null };
-    });
 }
 
 export function volFormatLbs(n) {

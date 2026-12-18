@@ -1,11 +1,11 @@
 {
-  "ranAt": "2026-12-17T23:39:15.156Z",
+  "ranAt": "2026-12-18T00:32:49.950Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
-  "passed": 24,
-  "total": 24,
+  "passed": 26,
+  "total": 26,
   "checks": [
     {
       "id": "B0",
@@ -14,11 +14,11 @@
     },
     {
       "id": "H1",
-      "name": "Quick tap (80 ms, mouse) logs nothing and shows \"Hold to confirm\"",
+      "name": "Quick tap (80 ms, mouse) before the workout starts does nothing and shows \"Hold to start\"",
       "pass": true,
       "detail": {
         "sets": 0,
-        "hint": "Hold to confirm",
+        "hint": "Hold to start",
         "hintShown": true
       }
     },
@@ -28,19 +28,35 @@
       "pass": true,
       "detail": {
         "sets": 0,
-        "fillAt600": 0.687,
-        "fillJustAfterRelease": 0.571,
+        "fillAt600": 0.948,
+        "fillJustAfterRelease": 0.788,
         "fillAfterSpring": 0,
         "holding": false
       }
     },
     {
       "id": "H2b",
-      "name": "Release at ~940 ms still does nothing",
+      "name": "Release at ~640 ms still does nothing",
       "pass": true,
       "detail": {
         "sets": 0
       }
+    },
+    {
+      "id": "H-START",
+      "name": "The first full hold starts the workout (clock on, button now logs set 1), no set logged",
+      "pass": true,
+      "detail": {
+        "sets": 0,
+        "k": "Log set 1 / 3",
+        "startedAt": true,
+        "elapsed": "0:00"
+      }
+    },
+    {
+      "id": "H1b",
+      "name": "After the start, a quick tap shows \"Hold to confirm\"",
+      "pass": true
     },
     {
       "id": "H3",
@@ -49,7 +65,7 @@
       "detail": {
         "sets": 1,
         "confirmedClass": true,
-        "firmHaptic": 1,
+        "firmHaptic": 2,
         "pressed": "true"
       }
     },
@@ -136,18 +152,18 @@
           "split": "Pull",
           "equal": true,
           "backVisible": true,
-          "progBefore": "1 / 28 sets",
-          "progAfterConfirm": "2 / 28 sets",
-          "progAfterBack": "1 / 28 sets"
+          "progBefore": "0 / 28 sets",
+          "progAfterConfirm": "1 / 28 sets",
+          "progAfterBack": "0 / 28 sets"
         },
         {
           "routine": "gym",
           "split": "Legs",
           "equal": true,
           "backVisible": true,
-          "progBefore": "1 / 15 sets",
-          "progAfterConfirm": "2 / 15 sets",
-          "progAfterBack": "1 / 15 sets"
+          "progBefore": "0 / 15 sets",
+          "progAfterConfirm": "1 / 15 sets",
+          "progAfterBack": "0 / 15 sets"
         },
         {
           "routine": "home",
@@ -163,24 +179,24 @@
           "split": "Pull",
           "equal": true,
           "backVisible": true,
-          "progBefore": "1 / 24 sets",
-          "progAfterConfirm": "2 / 24 sets",
-          "progAfterBack": "1 / 24 sets"
+          "progBefore": "0 / 24 sets",
+          "progAfterConfirm": "1 / 24 sets",
+          "progAfterBack": "0 / 24 sets"
         },
         {
           "routine": "home",
           "split": "Legs",
           "equal": true,
           "backVisible": true,
-          "progBefore": "1 / 14 sets",
-          "progAfterConfirm": "2 / 14 sets",
-          "progAfterBack": "1 / 14 sets"
+          "progBefore": "0 / 14 sets",
+          "progAfterConfirm": "1 / 14 sets",
+          "progAfterBack": "0 / 14 sets"
         }
       ]
     },
     {
       "id": "L1",
-      "name": "At 393 px with Back + rest timer showing: no horizontal overflow, Back ≥ 44 pt, button fully on screen",
+      "name": "At 393 px with Back showing: no horizontal overflow, Back ≥ 44 pt, button fully on screen",
       "pass": true,
       "detail": {
         "scrollW": 393,
@@ -278,19 +294,19 @@
       "detail": [
         {
           "ms": 80,
-          "fill": 0.029
+          "fill": 0.047
         },
         {
           "ms": 330,
-          "fill": 0.291
+          "fill": 0.493
         },
         {
           "ms": 580,
-          "fill": 0.664
+          "fill": 0.932
         },
         {
           "ms": 830,
-          "fill": 0.937
+          "fill": 1
         }
       ]
     },

@@ -5,12 +5,12 @@ import { mkdir, rm, readFile, writeFile, readdir, rename } from 'node:fs/promise
 import { createServer } from 'node:http';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { ROUTINES } from '../src/exercises.js';
-import { emptyState, setSet, STORAGE_KEY } from '../src/store.js';
+import { ROUTINES } from '../.e2e/src/exercises.js';
+import { emptyState, setSet, STORAGE_KEY } from '../.e2e/src/store.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const EVID = path.join(root, 'docs/evidence');
-const SINGLE = path.join(root, 'dist-single/ppl-tracker.html');
+const SINGLE = path.join(root, '.e2e/dist-single/ppl-tracker.html');
 const url = (date) => pathToFileURL(SINGLE).href + (date ? `?date=${date}` : '');
 const shot = (name) => path.join(EVID, name);
 
@@ -95,18 +95,18 @@ async function unfreeze(page) {
 }
 
 // ---------------------------------------------------------------------------
-// 2. Split auto-select and Home Pilot default
+// 2. Split auto-select (rotation: with no history it starts at Push) and Home Pilot default
 {
   const cases = [
     ['2026-12-14', 'Monday', 'gym', 'Push', '02-split-monday.png'],
-    ['2026-12-15', 'Tuesday', 'gym', 'Pull', null],
-    ['2026-12-16', 'Wednesday', 'gym', 'Legs', null],
+    ['2026-12-15', 'Tuesday', 'gym', 'Push', null],
+    ['2026-12-16', 'Wednesday', 'gym', 'Push', null],
     ['2026-12-17', 'Thursday', 'gym', 'Push', '03-split-thursday.png'],
-    ['2026-12-18', 'Friday', 'gym', 'Pull', null],
+    ['2026-12-18', 'Friday', 'gym', 'Push', null],
     ['2026-12-19', 'Saturday', 'gym', 'Push', '04-split-saturday.png'],
     ['2026-12-20', 'Sunday (day before pilot)', 'gym', 'Push', null],
     ['2026-12-21', 'Mon Dec 21 (pilot day 1)', 'home', 'Push', '05-home-pilot-dec21.png'],
-    ['2027-01-01', 'Fri Jan 1 (pilot)', 'home', 'Pull', null],
+    ['2027-01-01', 'Fri Jan 1 (pilot)', 'home', 'Push', null],
     ['2027-01-03', 'Sun Jan 3 (pilot last day)', 'home', 'Push', null],
     ['2027-01-04', 'Mon Jan 4 (after pilot)', 'gym', 'Push', null],
   ];
@@ -159,20 +159,16 @@ async function unfreeze(page) {
   }
   await unfreeze(page);
   await settle(page, 300);
-  await page.screenshot({ path: shot('07-rest-timer-running.png') });
-  const restVisible = await page.locator('#rest').isVisible();
-  const restTime = await txt(page, '#restTime');
-  check('REST1', 'Checking a set starts a visible 90s rest countdown', restVisible && /^1:(29|30)$/.test(restTime), { restVisible, restTime });
-  // +30s
-  await page.click('#restAdd');
-  const plus30 = await txt(page, '#restTime');
-  check('REST2', '+30s adds time', /^(1:59|2:00)$/.test(plus30), plus30);
+  await page.screenshot({ path: shot('07-after-first-set-no-timer.png') });
+  const noTimer = await page.evaluate(() => ({
+    rest: !!document.getElementById('rest'), restOpts: !!document.getElementById('restOpts'), elapsed: document.getElementById('statTime')?.textContent,
+    stats: [...document.querySelectorAll('.stats .stat-k')].map((k) => k.textContent),
+  }));
+  check('NOTIMER', 'No rest timer: checking a set shows no countdown and the menu has no rest presets; the Elapsed clock is running',
+    !noTimer.rest && !noTimer.restOpts && /^0:0\d$/.test(noTimer.elapsed) && JSON.stringify(noTimer.stats) === JSON.stringify(['Sessions', 'Day streak', 'Elapsed']), noTimer);
   // focus moved to next set
   const nextIs = await page.locator('.pill.is-next').getAttribute('aria-label');
   check('FLOW1', 'After a tap, the next set is highlighted', /Bench Press set 2/.test(nextIs), nextIs);
-  // skip
-  await page.click('#restSkip');
-  check('REST3', 'Skip hides the rest timer', !(await page.locator('#rest').isVisible()));
 
   await benchPill(1).click();
   await settle(page, 300);
@@ -196,14 +192,6 @@ async function unfreeze(page) {
   }));
   check('FLOW2', 'Finished exercise collapses with a check; next exercise is highlighted', prog.benchDone && prog.benchCollapsed && prog.current === 'incline-db-press', prog);
 
-  // rest timer reaching zero (fast-forward the clock)
-  await page.clock.install();
-  await holdCTA(page); // incline set 1
-  await page.clock.fastForward(91000);
-  await page.waitForTimeout(120);
-  await page.screenshot({ path: shot('11-rest-timer-zero-cue.png') });
-  const goState = await page.evaluate(() => ({ cls: document.getElementById('rest').className, label: document.getElementById('restLabel').textContent, time: document.getElementById('restTime').textContent }));
-  check('REST4', 'At zero the timer shows GO with a pulse cue', /is-go/.test(goState.cls) && goState.time === '0:00' && /^Go/.test(goState.label), goState);
 
   // complete the rest of the workout via the one-thumb CTA
   const statsBefore = await page.evaluate(() => ({ s: document.getElementById('statSessions').textContent, k: document.getElementById('statStreak').textContent }));
@@ -258,8 +246,13 @@ async function unfreeze(page) {
   const tue = await page.evaluate(() => ({ s: document.getElementById('statSessions').textContent, k: document.getElementById('statStreak').textContent }));
   check('DW3c', 'Second weekday session: count 2, streak 2', tue.s === '2' && tue.k === '2', tue);
 
-  // Thursday Push: pre-filled from Monday's logged weight, sets fresh
+  // Thursday (Wednesday skipped): the rotation waits, so Legs is today's split and tagged Today
   await go(page, url('2026-12-17'));
+  await settle(page);
+  const rot = await page.evaluate(() => ({ split: window.__ppl.view.split, tag: document.querySelector('.tab[data-split="Legs"] .tab-tag').textContent }));
+  check('ROT1', 'After Mon Push and Tue Pull, a skipped Wednesday leaves Legs as today on Thursday', rot.split === 'Legs' && rot.tag === 'Today', rot);
+  // Any split can still be opened: Push, pre-filled from Monday's logged weight, sets fresh
+  await page.click('.tab[data-split="Push"]');
   await settle(page);
   await page.screenshot({ path: shot('15-prefill-thursday.png') });
   const pre = await page.evaluate(() => ({ w: document.querySelector('.card[data-ex="bench-press"] input').value, anyChecked: !!document.querySelector('.pill[aria-pressed="true"]') }));
@@ -285,6 +278,8 @@ async function unfreeze(page) {
   await fresh.page.setInputFiles('#importFile', backupPath);
   await settle(fresh.page, 600);
   await fresh.page.screenshot({ path: shot('19-import-on-fresh-device.png') });
+  await fresh.page.click('.tab[data-split="Push"]'); // the rotation now suggests Legs; open Push to read its weight
+  await settle(fresh.page, 300);
   const imp = await fresh.page.evaluate(() => ({ count: document.getElementById('statSessions').textContent, w: document.querySelector('.card[data-ex="bench-press"] input').value, toast: document.getElementById('toast').textContent }));
   await fresh.page.reload();
   const impReload = await fresh.page.evaluate(() => document.getElementById('statSessions').textContent);
@@ -393,7 +388,7 @@ async function unfreeze(page) {
 // ---------------------------------------------------------------------------
 // Optional site/ build: service worker registers and the app works offline when served
 {
-  const SITE = path.join(root, 'site');
+  const SITE = path.join(root, '.e2e/site');
   const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
   const notFound = [];
   const server = createServer(async (req, res) => {
@@ -423,7 +418,7 @@ async function unfreeze(page) {
 }
 
 // ---------------------------------------------------------------------------
-// Screen recording of the core flow (check animation, rest timer, progression, completion, share)
+// Screen recording of the core flow (check animation, progression, completion, share)
 {
   const vdir = path.join(EVID, 'video-tmp');
   const ctx = await browser.newContext({ ...device, deviceScaleFactor: 2, recordVideo: { dir: vdir, size: VIEWPORT } });
@@ -435,9 +430,6 @@ async function unfreeze(page) {
   await page.waitForTimeout(700);
   await page.locator('.card[data-ex="bench-press"] .pill[data-i="0"]').click();
   await page.waitForTimeout(2200);
-  await page.click('#restAdd');
-  await page.waitForTimeout(1000);
-  await page.click('#restSkip');
   await page.waitForTimeout(600);
   await holdCTA(page);
   await page.waitForTimeout(1300);

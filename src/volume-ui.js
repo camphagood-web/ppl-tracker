@@ -1,10 +1,9 @@
-// Volume view: Workout | Volume switch, hero "work done" card, muscle-group bars, recent sessions.
-// Builds its own markup inside #volume so index.html and app.js only need a mount point and one call.
+// Volume view: hero "work done" card with the weekly goal, and muscle-group bars.
+// Builds its own markup inside #volume; app.js switches views and calls render() / refresh().
 // Module-level names start with vol/VOL (the build concatenates every module into one scope).
 import { ROUTINES } from './exercises.js';
-import { formatShort } from './schedule.js';
 import {
-  VOL_MUSCLES, VOL_TARGET, VOL_HIGH, VOL_WEEK_PLAN, volSummary, volPlanned, volStatus, volRecentSessions, volFormatLbs,
+  VOL_MUSCLES, VOL_TARGET, VOL_HIGH, volSummary, volPlannedWeek, volStatus, volFormatLbs,
 } from './volume.js';
 
 const VOL_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -24,6 +23,11 @@ const VOL_SKELETON = `
   <section class="vol-hero" aria-label="Totals">
     <div class="vol-hero-k">Total moved</div>
     <div class="vol-hero-v"><span class="vol-num" id="volLbs" data-value="0">0</span><span class="vol-unit">lbs</span></div>
+    <div class="vol-goal" id="volGoal">
+      <div class="vol-goal-text"><span class="stat-k">Weekly goal · planned week</span><span class="vol-goal-n" id="volGoalText">–</span></div>
+      <div class="vol-goal-track" aria-hidden="true"><div class="vol-goal-fill" id="volGoalFill"></div></div>
+      <p class="vol-goal-plan" id="volGoalPlan"></p>
+    </div>
     <div class="vol-hero-row">
       <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSets" data-value="0">0</span><span class="stat-k">Hard sets logged</span></div>
       <div class="vol-stat"><span class="vol-num vol-stat-v" id="volSessions" data-value="0">0</span><span class="stat-k">Sessions completed</span></div>
@@ -37,7 +41,7 @@ const VOL_SKELETON = `
     <div class="seg vol-seg vol-seg-sm" role="tablist" aria-label="Muscle volume source" id="volModeSeg" data-pos="0">
       <span class="seg-thumb" aria-hidden="true"></span>
       <button class="seg-btn press" type="button" role="tab" data-mode="logged">Logged This Week</button>
-      <button class="seg-btn press" type="button" role="tab" data-mode="planned">Planned 5-Day Split</button>
+      <button class="seg-btn press" type="button" role="tab" data-mode="planned">Planned This Week</button>
     </div>
     <ul class="vol-bars" id="volBars">${VOL_MUSCLES.map((m) => `
       <li class="vbar" data-muscle="${volEsc(m)}">
@@ -47,22 +51,14 @@ const VOL_SKELETON = `
     </ul>
     <p class="vol-note" id="volBarsNote"></p>
   </section>
-  <section class="vol-block" aria-labelledby="volRecentTitle">
-    <div class="vol-block-head">
-      <h2 class="vol-h2" id="volRecentTitle">Recent sessions</h2>
-      <span class="drawer-count" id="volRecentCount">0</span>
-    </div>
-    <div id="volRecent"></div>
-  </section>
   <p class="foot">Logged lifting only.</p>`;
 
 export function mountVolume({ getState, getToday, getRoutine, haptic = () => {}, reduceMotion }) {
   const root = document.getElementById('volume');
-  const nav = document.getElementById('viewNav');
-  if (!root || !nav) return null;
+  if (!root) return null;
   root.innerHTML = VOL_SKELETON;
   const q = (sel) => root.querySelector(sel);
-  const ui = { view: 'workout', range: 'week', mode: 'logged' };
+  const ui = { range: 'week', mode: 'logged', shown: false };
   const still = () => !!(reduceMotion && reduceMotion.matches);
 
   // Baseline for the "just hit 10" highlight: logged sets per muscle as of the last render (or mount).
@@ -89,6 +85,8 @@ export function mountVolume({ getState, getToday, getRoutine, haptic = () => {},
     seg.dataset.pos = String(Math.max(0, btns.findIndex((b) => b.getAttribute(attr) === value)));
   }
 
+  const routineNow = () => (ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0]);
+
   function renderHero(state, today) {
     const s = volSummary(state, today, ui.range);
     q('#volRangeLabel').textContent = ui.range === 'week' ? `This week · ${volMonDay(s.start)} – ${volMonDay(s.end)}` : 'All time · every logged set';
@@ -96,12 +94,31 @@ export function mountVolume({ getState, getToday, getRoutine, haptic = () => {},
     countTo(q('#volSets'), s.sets);
     countTo(q('#volSessions'), s.sessions);
     setSeg(q('#volRangeSeg'), 'data-range', ui.range);
+    renderGoal(state, today);
+  }
+
+  // Weekly goal: the pounds this week's plan adds up to (workouts done plus the rotation over the
+  // remaining training days, every set at its rep target and today's weights). Nothing to set.
+  function renderGoal(state, today) {
+    const box = q('#volGoal');
+    box.hidden = ui.range !== 'week';
+    if (box.hidden) return;
+    const plan = volPlannedWeek(state, today, routineNow());
+    const lbs = volSummary(state, today, 'week').lbs;
+    const goal = plan.lbs;
+    const hit = goal > 0 && lbs >= goal;
+    q('#volGoalText').textContent = !goal ? 'No lifting planned this week'
+      : hit ? `Goal hit · ${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs`
+      : `${volFormatLbs(lbs)} of ${volFormatLbs(goal)} lbs · ${Math.round((lbs / goal) * 100)}%`;
+    q('#volGoalFill').style.transform = `scaleX(${goal ? Math.min(1, lbs / goal) : 0})`;
+    box.classList.toggle('is-hit', hit);
+    q('#volGoalPlan').textContent = plan.days.length ? plan.days.map((d) => d.split).join(' · ') : '';
   }
 
   function renderBars(state, today) {
-    const routine = ROUTINES[getRoutine()] ? getRoutine() : 'gym';
     const logged = volSummary(state, today, 'week').muscles;
-    const values = ui.mode === 'planned' ? volPlanned(routine) : logged;
+    const plan = ui.mode === 'planned' ? volPlannedWeek(state, today, routineNow()) : null;
+    const values = plan ? plan.muscles : logged;
     const scale = Math.max(VOL_HIGH + 4, ...VOL_MUSCLES.map((m) => values[m]));
     const targetPct = `${(VOL_TARGET / scale) * 100}%`;
     q('#volBars').dataset.mode = ui.mode;
@@ -126,67 +143,27 @@ export function mountVolume({ getState, getToday, getRoutine, haptic = () => {},
     });
     if (ui.mode === 'logged') lastLogged = logged;
     const hit = VOL_MUSCLES.filter((m) => values[m] >= VOL_TARGET).length;
-    q('#volBarsNote').textContent = ui.mode === 'planned'
-      ? `${ROUTINES[routine].name} as written: ${VOL_WEEK_PLAN.Push} Push · ${VOL_WEEK_PLAN.Pull} Pull · ${VOL_WEEK_PLAN.Legs} Legs. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+. Walks excluded.`
+    q('#volBarsNote').textContent = plan
+      ? `This week as planned: ${plan.days.map((d) => d.split).join(' · ') || 'nothing'}. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+. Walks excluded.`
       : `Checked sets, Mon – Sun. ${hit} of ${VOL_MUSCLES.length} groups at ${VOL_TARGET}+ so far.`;
     setSeg(q('#volModeSeg'), 'data-mode', ui.mode);
-  }
-
-  function renderRecent(state, today) {
-    const rows = volRecentSessions(state, 8);
-    const box = q('#volRecent');
-    q('#volRecentCount').textContent = state.sessions.length;
-    if (rows.length) {
-      box.innerHTML = `<ul class="vol-list">${rows.map((r) => `
-        <li class="vrow"><span class="vrow-date">${volEsc(formatShort(r.date))}</span>
-          <span class="vrow-split">${volEsc(r.split)}<small>${volEsc(ROUTINES[r.routine] ? ROUTINES[r.routine].short : r.routine)}</small></span>
-          <span class="vrow-num">${r.sets} sets</span><span class="vrow-num vrow-lbs">${volFormatLbs(r.lbs)} lb</span></li>`).join('')}</ul>`;
-      return;
-    }
-    const anyLogged = volSummary(state, today, 'all').sets > 0;
-    box.innerHTML = `<div class="vol-empty">
-      <p class="vol-empty-t">${anyLogged ? 'No finished sessions yet' : 'Nothing logged yet'}</p>
-      <p class="vol-empty-s">${anyLogged ? 'Check off every set of a split and it lands here with its sets and pounds.' : 'Check off your first set on the Workout tab and this fills in:'}</p>
-      ${anyLogged ? '' : `<ul class="vol-empty-list">
-        <li><b>lbs</b>Pounds moved, set by set</li>
-        <li><b>${VOL_TARGET}</b>Each muscle group's march to ${VOL_TARGET} sets</li>
-        <li><b>✓</b>Every finished session, with its tonnage</li></ul>`}
-      <button class="chip press vol-empty-go" type="button" data-view="workout">Go to Workout</button>
-    </div>`;
   }
 
   function render() {
     const state = getState(), today = getToday();
     renderHero(state, today);
     renderBars(state, today);
-    renderRecent(state, today);
   }
 
-  function setView(v, fromUser = true) {
-    if (v !== 'workout' && v !== 'volume') return;
-    const changed = v !== ui.view;
-    ui.view = v;
-    document.body.dataset.view = v;
-    root.hidden = v !== 'volume';
-    nav.dataset.active = v;
-    nav.querySelectorAll('[data-view]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === v)));
-    if (v === 'volume') render();
-    if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
-  }
-
-  nav.addEventListener('click', (e) => {
-    const b = e.target.closest('[data-view]');
-    if (b) setView(b.dataset.view);
-  });
   root.addEventListener('click', (e) => {
     const r = e.target.closest('[data-range]');
     const m = e.target.closest('[data-mode]');
-    const v = e.target.closest('[data-view]');
     if (r && r.dataset.range !== ui.range) { ui.range = r.dataset.range; haptic(8); renderHero(getState(), getToday()); }
     else if (m && m.dataset.mode !== ui.mode) { ui.mode = m.dataset.mode; haptic(8); renderBars(getState(), getToday()); }
-    else if (v) setView(v.dataset.view);
   });
 
-  setView('workout', false);
-  return { setView, refresh: () => { if (ui.view === 'volume') render(); } };
+  return {
+    show(on) { ui.shown = on; if (on) render(); },
+    refresh() { if (ui.shown) render(); },
+  };
 }

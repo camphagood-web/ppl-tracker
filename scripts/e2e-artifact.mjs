@@ -57,7 +57,7 @@ check('A-HIST', 'Sample history has 15+ logged sessions', open.sessions >= 15, {
 check('A-WIDTH', 'No horizontal scroll at 393px', open.scrollW <= 393, { scrollW: open.scrollW });
 
 await hold();
-await page.screenshot({ path: shot('02-after-hold-rest-and-back.png') });
+await page.screenshot({ path: shot('02-after-hold-back.png') });
 const after = await page.evaluate(() => ({ prog: document.getElementById('progLabel').textContent, back: !document.getElementById('backBtn').hidden, undo: window.__ppl.undoDepth }));
 check('A-HOLD', 'Holding the red button logs a set and shows Back', Number(after.prog.match(/\d+/)[0]) === done + 1 && after.back, after);
 await page.click('#backBtn'); await wait(300);

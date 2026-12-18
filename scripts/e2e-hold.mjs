@@ -4,12 +4,12 @@ import { chromium } from 'playwright';
 import { mkdir, rm, readFile, writeFile, readdir, rename } from 'node:fs/promises';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import path from 'node:path';
-import { ROUTINES } from '../src/exercises.js';
-import { emptyState, setSet, completeSession, STORAGE_KEY } from '../src/store.js';
+import { ROUTINES } from '../.e2e/src/exercises.js';
+import { emptyState, setSet, completeSession, STORAGE_KEY } from '../.e2e/src/store.js';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(root, 'docs/evidence/hold');
-const SINGLE = path.join(root, 'dist-single/ppl-tracker.html');
+const SINGLE = path.join(root, '.e2e/dist-single/ppl-tracker.html');
 const url = (date) => pathToFileURL(SINGLE).href + (date ? `?date=${date}` : '');
 const shot = (n) => path.join(OUT, n);
 // read into memory only; never printed or written
@@ -40,10 +40,15 @@ async function newPage(opts = {}) {
   page.on('console', (m) => { if (m.type() === 'error') page.__errors.push(m.text()); });
   return { ctx, page };
 }
-async function go(page, u) {
-  await page.goto(u);
-}
 const wait = (page, ms) => page.waitForTimeout(ms);
+// Opens the app. On a day with nothing logged the red button first reads "Start workout";
+// unless start is false, hold it once so the next hold logs a set.
+async function go(page, u, start = true) {
+  await page.goto(u);
+  if (!start) return;
+  await wait(page, 500);
+  if ((await page.locator('#ctaK').textContent()) === 'Start workout') { await mouseHold(page, 1000); await wait(page, 700); }
+}
 async function seed(page, state) {
   await page.evaluate(([k, v]) => localStorage.setItem(k, v), [STORAGE_KEY, JSON.stringify(state)]);
   await page.reload();
@@ -92,10 +97,10 @@ function logAll(s, date, routine, split, except = 0) {
 const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JSON.stringify(x) === JSON.stringify(v)).length, v);
 
 // ---------------------------------------------------------------------------
-// 1. Pointer: a quick tap and an early release do nothing; a full hold confirms exactly once.
+// 1. Pointer: a quick tap and an early release do nothing; the first full hold starts the workout, the next logs one set.
 {
   const { ctx, page } = await newPage();
-  await go(page, url('2026-12-14'));
+  await go(page, url('2026-12-14'), false);
   await wait(page, 600);
   check('B0', 'Back is hidden before anything is confirmed', await page.locator('#backBtn').isHidden());
 
@@ -103,7 +108,7 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
   await wait(page, 120);
   const tap = { sets: await doneSets(page), hint: await page.locator('#ctaHint').textContent(), hintShown: await page.evaluate(() => document.getElementById('ctaHint').classList.contains('show')) };
   await page.screenshot({ path: shot('01-quick-tap-hint.png') });
-  check('H1', 'Quick tap (80 ms, mouse) logs nothing and shows "Hold to confirm"', tap.sets === 0 && tap.hint === 'Hold to confirm' && tap.hintShown, tap);
+  check('H1', 'Quick tap (80 ms, mouse) before the workout starts does nothing and shows "Hold to start"', tap.sets === 0 && tap.hint === 'Hold to start' && tap.hintShown, tap);
 
   const c = await ctaCenter(page);
   await page.mouse.move(c.x, c.y);
@@ -117,22 +122,33 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
   const rel = { sets: await doneSets(page), fillAt600: mid, fillJustAfterRelease: justAfter, fillAfterSpring: await fillScale(page), holding: await page.evaluate(() => document.getElementById('cta').classList.contains('holding')) };
   check('H2', 'Release at 600 ms: fill was part-way, springs back to empty, nothing logged', rel.sets === 0 && rel.fillAt600 > 0.25 && rel.fillAt600 < 0.98 && rel.fillAfterSpring < 0.02 && !rel.holding, rel);
 
-  // release at 950 ms, just under the threshold
-  await mouseHold(page, 940);
+  // release at 640 ms, just under the 0.7 s threshold
+  await mouseHold(page, 640);
   await wait(page, 700);
-  check('H2b', 'Release at ~940 ms still does nothing', (await doneSets(page)) === 0, { sets: await doneSets(page) });
+  check('H2b', 'Release at ~640 ms still does nothing', (await doneSets(page)) === 0 && (await page.locator('#ctaK').textContent()) === 'Start workout', { sets: await doneSets(page) });
+
+  // first full hold starts the workout clock and logs nothing
+  await mouseHold(page, 1000);
+  await wait(page, 700);
+  const started = { sets: await doneSets(page), k: await page.locator('#ctaK').textContent(), startedAt: await page.evaluate(() => Object.values(window.__ppl.state.days).some((d) => d.startedAt)), elapsed: await page.locator('#statTime').textContent() };
+  check('H-START', 'The first full hold starts the workout (clock on, button now logs set 1), no set logged', started.sets === 0 && started.startedAt && /^Log set 1/.test(started.k) && /^0:0\d$/.test(started.elapsed), started);
+  const vib0 = await vibCount(page, 35);
+  await page.mouse.move(0, 0);
+  await page.evaluate(() => { const h = document.getElementById('ctaHint'); h.classList.remove('show'); });
+  await mouseHold(page, 80);
+  await wait(page, 120);
+  check('H1b', 'After the start, a quick tap shows "Hold to confirm"', (await page.locator('#ctaHint').textContent()) === 'Hold to confirm');
 
   await mouseHold(page, 1200);
   await wait(page, 150);
   const full = { sets: await doneSets(page), confirmedClass: await page.evaluate(() => document.getElementById('cta').classList.contains('confirmed')), firmHaptic: await vibCount(page, 35), pressed: await page.locator('.card[data-ex="bench-press"] .pill[data-i="0"]').getAttribute('aria-pressed') };
-  check('H3', 'Full 1.2 s hold logs exactly one set, with the check pop and one firm haptic', full.sets === 1 && full.confirmedClass && full.firmHaptic === 1 && full.pressed === 'true', full);
+  check('H3', 'Full 1.2 s hold logs exactly one set, with the check pop and one firm haptic', full.sets === 1 && full.confirmedClass && full.firmHaptic - vib0 === 1 && full.pressed === 'true', full);
   await wait(page, 800);
   await mouseHold(page, 3000);
   await wait(page, 300);
-  check('H3b', 'Holding 3 s confirms only once (no repeat while held)', (await doneSets(page)) === 2 && (await vibCount(page, 35)) === 2, { sets: await doneSets(page) });
+  check('H3b', 'Holding 3 s confirms only once (no repeat while held)', (await doneSets(page)) === 2 && (await vibCount(page, 35)) - vib0 === 2, { sets: await doneSets(page) });
 
   // dragging off the button cancels
-  await page.click('#restSkip').catch(() => {});
   await wait(page, 200);
   const c2 = await ctaCenter(page);
   await page.mouse.move(c2.x, c2.y);
@@ -165,7 +181,7 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
 // 2. Touch (CDP touch events) and keyboard (Space / Enter held)
 {
   const { ctx, page } = await newPage();
-  await go(page, url('2026-12-21')); // Home Pilot Monday
+  await go(page, url('2026-12-21')); // Home Pilot Monday (workout started by go())
   await wait(page, 600);
   await touchHold(page, 90);
   await wait(page, 200);
@@ -235,12 +251,12 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
   await wait(page, 300);
   const legs0 = await snap(page);
   for (let i = 0; i < 3; i++) { await mouseHold(page, 1150); await wait(page, 200); }
-  await page.screenshot({ path: shot('05-back-visible-with-rest-timer.png') });
+  await page.screenshot({ path: shot('05-back-visible.png') });
   const layout = await page.evaluate(() => {
     const b = document.getElementById('backBtn').getBoundingClientRect(), c = document.getElementById('cta').getBoundingClientRect();
     return { scrollW: document.documentElement.scrollWidth, back: { w: Math.round(b.width), h: Math.round(b.height) }, cta: { left: Math.round(c.left), right: Math.round(c.right), w: Math.round(c.width) } };
   });
-  check('L1', 'At 393 px with Back + rest timer showing: no horizontal overflow, Back ≥ 44 pt, button fully on screen', layout.scrollW <= 393 && layout.back.w >= 44 && layout.back.h >= 44 && layout.cta.right <= 393 && layout.cta.left >= 0, layout);
+  check('L1', 'At 393 px with Back showing: no horizontal overflow, Back ≥ 44 pt, button fully on screen', layout.scrollW <= 393 && layout.back.w >= 44 && layout.back.h >= 44 && layout.cta.right <= 393 && layout.cta.left >= 0, layout);
   for (let i = 0; i < 3; i++) { await page.click('#backBtn'); await wait(page, 250); }
   const legs1 = await snap(page);
   check('B3', 'Three confirms then three Backs returns to the starting state; Back hides when nothing is left', JSON.stringify(legs0) === JSON.stringify(legs1) && await page.locator('#backBtn').isHidden(), { depth: await page.evaluate(() => window.__ppl.undoDepth) });
@@ -255,8 +271,8 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
   await go(page, url('2026-12-14'));
   await wait(page, 400);
   const s = emptyState();
-  logAll(s, '2026-12-11', 'gym', 'Pull'); // Friday done -> streak 1
-  completeSession(s, '2026-12-11', 'gym', 'Pull', '2026-12-11T21:00:00.000Z');
+  logAll(s, '2026-12-11', 'gym', 'Legs'); // Friday Legs done -> streak 1, Monday's rotation is Push
+  completeSession(s, '2026-12-11', 'gym', 'Legs', '2026-12-11T21:00:00.000Z');
   logAll(s, '2026-12-14', 'gym', 'Push', 1); // Monday: everything but the walk
   await seed(page, s);
   const before = await snap(page);
@@ -362,13 +378,13 @@ const vibCount = (page, v) => page.evaluate((v) => window.__vib.filter((x) => JS
   await mouseHold(page, 90); await wait(page, 1600);          // quick tap -> hint
   await mouseHold(page, 550); await wait(page, 1400);         // early release -> springs back
   await mouseHold(page, 1250); await wait(page, 1500);        // full hold -> fill, check pop, set logged
-  await page.click('#restSkip'); await wait(page, 500);
+  await wait(page, 500);
   await mouseHold(page, 1250); await wait(page, 1400);        // second set
   await page.click('#backBtn'); await wait(page, 1400);       // Back
   await page.click('#backBtn'); await wait(page, 1400);       // Back again
   const s = emptyState();
-  logAll(s, '2026-12-11', 'gym', 'Pull');
-  completeSession(s, '2026-12-11', 'gym', 'Pull', '2026-12-11T21:00:00.000Z');
+  logAll(s, '2026-12-11', 'gym', 'Legs');
+  completeSession(s, '2026-12-11', 'gym', 'Legs', '2026-12-11T21:00:00.000Z');
   logAll(s, '2026-12-14', 'gym', 'Push', 1);
   await seed(page, s);
   await wait(page, 1000);

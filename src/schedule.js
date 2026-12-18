@@ -1,11 +1,12 @@
 // Date + schedule logic. All dates are 'YYYY-MM-DD' strings in America/New_York.
+// Training days, the rotation and each routine's dates come from workouts.md (src/plan.js).
+import { PLAN } from './plan.js';
 
 export const TZ = 'America/New_York';
-export const HOME_PILOT_START = '2026-12-21';
-export const HOME_PILOT_END = '2027-01-03';
-
-// Mon Push, Tue Pull, Wed Legs, Thu Push, Fri Pull. Sat/Sun show the next Monday's split (Push).
-const DOW_SPLIT = ['Push', 'Push', 'Pull', 'Legs', 'Push', 'Pull', 'Push']; // index = getUTCDay(), 0 = Sunday
+export const ROTATION = PLAN.rotation;                  // e.g. ['Push', 'Pull', 'Legs']
+const SCHED_TRAINING_DAYS = new Set(PLAN.settings.trainingDays); // getUTCDay() numbers, 0 = Sunday
+const SCHED_DEFAULT_ROUTINE = PLAN.routines.find((r) => !r.dates).id;
+const SCHED_DATED = PLAN.routines.filter((r) => r.dates);
 
 export function nyToday(now = new Date()) {
   // en-CA formats as YYYY-MM-DD
@@ -31,9 +32,9 @@ export function dayOfWeek(date) {
   return parseDate(date).getUTCDay();
 }
 
-export function isWeekday(date) {
-  const d = dayOfWeek(date);
-  return d >= 1 && d <= 5;
+// A training day per workouts.md (Mon–Fri today). Other days are rest days.
+export function isTrainingDay(date) {
+  return SCHED_TRAINING_DAYS.has(dayOfWeek(date));
 }
 
 export function addDays(date, n) {
@@ -42,24 +43,35 @@ export function addDays(date, n) {
   return toISO(d);
 }
 
-export function splitForDate(date) {
-  return DOW_SPLIT[dayOfWeek(date)];
+// The split after `split` in the rotation (the first one when there is no previous workout).
+export function nextInRotation(split) {
+  const i = ROTATION.indexOf(split);
+  return ROTATION[i < 0 ? 0 : (i + 1) % ROTATION.length];
 }
 
+// The next training day on or after `date`.
+export function nextTrainingDay(date) {
+  let d = date;
+  for (let i = 0; i < 7 && !isTrainingDay(d); i++) d = addDays(d, 1);
+  return d;
+}
+
+// The routine whose dates cover `date`, else the default routine.
 export function defaultRoutine(date) {
-  return date >= HOME_PILOT_START && date <= HOME_PILOT_END ? 'home' : 'gym';
+  const r = SCHED_DATED.find((x) => date >= x.dates.start && date <= x.dates.end);
+  return r ? r.id : SCHED_DEFAULT_ROUTINE;
 }
 
-// Streak = consecutive scheduled training days (Mon–Fri) with a completed session.
-// Weekends never break the streak (and weekend sessions don't add to it).
-// Today counts if done; if today is a weekday and not done yet, it doesn't break the streak.
+// Streak = consecutive training days with a completed session.
+// Rest days never break the streak (and rest-day sessions don't add to it).
+// Today counts if done; if today is a training day and not done yet, it doesn't break the streak.
 export function computeStreak(sessionDates, today) {
   const done = new Set(sessionDates);
   let d = today;
-  if (isWeekday(d) && !done.has(d)) d = addDays(d, -1);
+  if (isTrainingDay(d) && !done.has(d)) d = addDays(d, -1);
   let streak = 0;
   for (let i = 0; i < 4000; i++) {
-    if (!isWeekday(d)) { d = addDays(d, -1); continue; }
+    if (!isTrainingDay(d)) { d = addDays(d, -1); continue; }
     if (!done.has(d)) break;
     streak++;
     d = addDays(d, -1);
