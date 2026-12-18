@@ -263,8 +263,8 @@ const PLAN = {
       "name": "Home Pilot",
       "short": "Home",
       "dates": {
-        "start": "2026-12-21",
-        "end": "2027-01-03"
+        "start": "2026-12-22",
+        "end": "2026-12-31"
       },
       "splits": {
         "Push": [
@@ -278,22 +278,13 @@ const PLAN = {
             "muscle": "Chest"
           },
           {
-            "id": "flat-db-press",
-            "name": "Flat DB Press",
+            "id": "incline-db-press",
+            "name": "Incline DB Press",
             "type": "weight",
             "sets": 3,
             "reps": "8",
-            "weight": 70,
+            "weight": 65,
             "muscle": "Chest"
-          },
-          {
-            "id": "ohp-wedged-incline",
-            "name": "Barbell OHP / Wedged Incline",
-            "type": "weight",
-            "sets": 3,
-            "reps": "8",
-            "weight": 105,
-            "muscle": "Front/Side Delts"
           },
           {
             "id": "ceiling-cable-fly",
@@ -305,13 +296,13 @@ const PLAN = {
             "muscle": "Chest"
           },
           {
-            "id": "floor-cable-fly",
-            "name": "Floor-Cable Low-to-High Fly",
+            "id": "ohp-wedged-incline",
+            "name": "Barbell Overhead Press",
             "type": "weight",
             "sets": 3,
             "reps": "8",
-            "weight": 25,
-            "muscle": "Chest"
+            "weight": 105,
+            "muscle": "Front/Side Delts"
           },
           {
             "id": "db-lateral-raises",
@@ -324,12 +315,40 @@ const PLAN = {
           },
           {
             "id": "ceiling-cable-tricep-ext",
-            "name": "Ceiling-Cable Tricep Ext.",
+            "name": "Ceiling-Cable Tricep Pushdown",
             "type": "weight",
             "sets": 3,
             "reps": "8",
             "weight": 55,
             "muscle": "Triceps"
+          },
+          {
+            "id": "overhead-cable-tricep-ext",
+            "name": "Overhead Cable Tricep Ext.",
+            "type": "weight",
+            "sets": 3,
+            "reps": "10",
+            "weight": 45,
+            "muscle": "Triceps"
+          },
+          {
+            "id": "ceiling-cable-rear-delt",
+            "name": "Ceiling-Cable Rear Delt Pulls",
+            "type": "weight",
+            "sets": 3,
+            "reps": "12",
+            "weight": 40,
+            "muscle": "Rear Delts"
+          },
+          {
+            "id": "run-1-mile",
+            "name": "Run",
+            "type": "timed",
+            "sets": 1,
+            "reps": null,
+            "weight": null,
+            "muscle": null,
+            "detail": "1 mile minimum"
           }
         ],
         "Pull": [
@@ -353,7 +372,7 @@ const PLAN = {
           },
           {
             "id": "lat-pulldown",
-            "name": "Seated Lat Pulldown",
+            "name": "Cable Lat Pulldown",
             "type": "weight",
             "sets": 3,
             "reps": "8",
@@ -370,12 +389,12 @@ const PLAN = {
             "muscle": "Back"
           },
           {
-            "id": "ceiling-cable-rear-delt",
-            "name": "Ceiling-Cable Rear Delt Pulls",
+            "id": "db-rear-delt-flies",
+            "name": "DB Rear Delt Flies",
             "type": "weight",
             "sets": 3,
             "reps": "12",
-            "weight": 40,
+            "weight": 15,
             "muscle": "Rear Delts"
           },
           {
@@ -388,6 +407,15 @@ const PLAN = {
             "muscle": "Biceps"
           },
           {
+            "id": "db-hammer-curls",
+            "name": "DB Hammer Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": null,
+            "weight": 30,
+            "muscle": "Biceps"
+          },
+          {
             "id": "db-forearm-curls",
             "name": "DB Forearm Curls",
             "type": "weight",
@@ -397,13 +425,14 @@ const PLAN = {
             "muscle": "Forearms"
           },
           {
-            "id": "db-hammer-curls",
-            "name": "DB / Floor-Cable Hammer Curls",
-            "type": "weight",
-            "sets": 3,
+            "id": "run-1-mile",
+            "name": "Run",
+            "type": "timed",
+            "sets": 1,
             "reps": null,
-            "weight": 30,
-            "muscle": "Biceps"
+            "weight": null,
+            "muscle": null,
+            "detail": "1 mile minimum"
           }
         ],
         "Legs": [
@@ -417,15 +446,6 @@ const PLAN = {
             "muscle": "Quads"
           },
           {
-            "id": "rdls",
-            "name": "Barbell or DB RDLs",
-            "type": "weight",
-            "sets": 3,
-            "reps": "8",
-            "weight": 185,
-            "muscle": "Hamstrings"
-          },
-          {
             "id": "bulgarian-split-squats",
             "name": "DB Bulgarian Split Squats",
             "type": "weight",
@@ -435,6 +455,24 @@ const PLAN = {
             "muscle": "Quads"
           },
           {
+            "id": "rdls",
+            "name": "Barbell RDLs",
+            "type": "weight",
+            "sets": 3,
+            "reps": "8",
+            "weight": 185,
+            "muscle": "Hamstrings"
+          },
+          {
+            "id": "floor-cable-leg-curl",
+            "name": "Floor-Cable Lying Leg Curl",
+            "type": "weight",
+            "sets": 3,
+            "reps": "10",
+            "weight": 40,
+            "muscle": "Hamstrings"
+          },
+          {
             "id": "standing-calf-raises",
             "name": "Standing Calf Raises",
             "type": "weight",
@@ -442,6 +480,34 @@ const PLAN = {
             "reps": "12–15",
             "weight": 135,
             "muscle": "Calves"
+          },
+          {
+            "id": "seated-db-calf-raises",
+            "name": "Seated DB Calf Raises",
+            "type": "weight",
+            "sets": 3,
+            "reps": "15",
+            "weight": 50,
+            "muscle": "Calves"
+          },
+          {
+            "id": "db-reverse-curls",
+            "name": "DB Reverse Curls",
+            "type": "weight",
+            "sets": 3,
+            "reps": "10",
+            "weight": 20,
+            "muscle": "Forearms"
+          },
+          {
+            "id": "run-1-mile",
+            "name": "Run",
+            "type": "timed",
+            "sets": 1,
+            "reps": null,
+            "weight": null,
+            "muscle": null,
+            "detail": "1 mile minimum"
           }
         ]
       }
@@ -491,6 +557,12 @@ const ROTATION = PLAN.rotation;                  // e.g. ['Push', 'Pull', 'Legs'
 const SCHED_TRAINING_DAYS = new Set(PLAN.settings.trainingDays); // getUTCDay() numbers, 0 = Sunday
 const SCHED_DEFAULT_ROUTINE = PLAN.routines.find((r) => !r.dates).id;
 const SCHED_DATED = PLAN.routines.filter((r) => r.dates);
+
+// The pilot: the dated routine, if workouts.md has one. Its Mode switch, Calendar dots and label show
+// until its end date; after that the app runs on the default routine only, and its logged workouts stay
+// in history. Delete the routine from workouts.md to remove it for good.
+const PILOT = SCHED_DATED[0] || null;
+const pilotOn = (today) => !!PILOT && today <= PILOT.dates.end;
 
 function nyToday(now = new Date()) {
   // en-CA formats as YYYY-MM-DD
@@ -806,7 +878,8 @@ function suggestedSplit(state, today) {
 }
 
 // Upcoming training days after today with the split each would be, if every one is trained in order.
-function projectRotation(state, today, count) {
+// `routine` (optional): plan every projected day with this routine (the Gym / Home switch); otherwise each date's own.
+function projectRotation(state, today, count, routine = null) {
   const out = [];
   let split = suggestedSplit(state, today);
   const todayDone = state.sessions.some((x) => x.date === today);
@@ -816,7 +889,7 @@ function projectRotation(state, today, count) {
   for (let guard = 0; out.length < count && guard < count * 7; guard++) {
     d = addDays(d, 1);
     if (!isTrainingDay(d)) continue;
-    out.push({ date: d, split, routine: defaultRoutine(d) });
+    out.push({ date: d, split, routine: routine || defaultRoutine(d) });
     split = nextInRotation(split);
   }
   return out;
@@ -1101,7 +1174,7 @@ function volPlannedWeek(state, today, todayRoutine) {
   if (isTrainingDay(today) && !days.some((d) => d.date === today)) {
     days.push({ date: today, split: suggestedSplit(state, today), routine: todayRoutine, done: false });
   }
-  for (const p of projectRotation(state, today, 7)) if (p.date <= end) days.push({ ...p, done: false });
+  for (const p of projectRotation(state, today, 7, todayRoutine)) if (p.date <= end) days.push({ ...p, done: false });
   days.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
   const muscles = volEmptyMuscles();
   let lbs = 0, sets = 0;
@@ -1325,6 +1398,8 @@ const CAL_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'Jul
 const CAL_DOW = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const calEsc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const calPad = (n) => String(n).padStart(2, '0');
+const CAL_PILOT = Object.values(ROUTINES).find((r) => r.dates) || null; // the dated routine (Home Pilot)
+const calShort = (iso) => `${CAL_MONTHS[Number(iso.slice(5, 7)) - 1].slice(0, 3)} ${Number(iso.slice(8))}`;
 
 const CAL_SKELETON = `
   <div class="cal-head top top-row">
@@ -1344,6 +1419,7 @@ const CAL_SKELETON = `
   </div>
   <div class="cal-dow" aria-hidden="true">${CAL_DOW.map((d) => `<span>${d}</span>`).join('')}</div>
   <div class="cal-grid" id="calGrid" role="grid" aria-label="Workouts by day"></div>
+  <p class="cal-pilot-key" id="calPilotKey" hidden></p>
   <button class="cal-toggle" type="button" id="calProject" aria-pressed="false">
     <span>Show upcoming</span><span class="cal-switch" aria-hidden="true"><i></i></span>
   </button>
@@ -1369,12 +1445,14 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
     if (!ui.month) ui.month = today.slice(0, 7);
     if (!ui.selected) ui.selected = today;
     const byDate = sessionsByDate(state);
-    const projected = new Map(ui.project ? projectRotation(state, today, 70).map((p) => [p.date, p]) : []);
+    const routineNow = ROUTINES[getRoutine()] ? getRoutine() : Object.keys(ROUTINES)[0];
+    const pilotMode = !!CAL_PILOT && routineNow === CAL_PILOT.id; // pilot dots only in pilot mode
+    const projected = new Map(ui.project ? projectRotation(state, today, 70, routineNow).map((p) => [p.date, p]) : []);
     const next = suggestedSplit(state, today);
     const doneToday = byDate.has(today);
 
     q('#calToday').textContent = doneToday ? `Today · ${byDate.get(today).map((s) => s.split).join(' + ')} done`
-      : isTrainingDay(today) ? `Today · ${next} is next` : `Rest day · ${next} is next`;
+      : isTrainingDay(today) ? `Today · ${next}` : 'Rest day';
 
     const [y, mo] = ui.month.split('-').map(Number);
     q('#calMonth').textContent = `${CAL_MONTHS[mo - 1]} ${y}`;
@@ -1395,11 +1473,17 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       if (!isTrainingDay(date)) cls += ' is-rest';
       if (isToday) cls += ' is-today';
       if (date === ui.selected) cls += ' is-selected';
-      const aria = `${formatFull(date)}${done.length ? `, ${done.map((s) => s.split).join(' and ')} done` : isToday && isTrainingDay(today) ? `, ${next} next` : p ? `, ${p.split} planned` : ''}`;
+      const pilot = pilotMode && date >= CAL_PILOT.dates.start && date <= CAL_PILOT.dates.end;
+      const aria = `${formatFull(date)}${pilot ? `, ${CAL_PILOT.name}` : ''}${done.length ? `, ${done.map((s) => s.split).join(' and ')} done` : isToday && isTrainingDay(today) ? `, ${next} next` : p ? `, ${p.split} planned` : ''}`;
       html += `<button class="${cls}" type="button" data-date="${date}" aria-label="${calEsc(aria)}" aria-pressed="${date === ui.selected}">
-        <span class="cal-n">${d}</span><span class="cal-split">${calEsc(label)}</span></button>`;
+        <span class="cal-n">${d}</span><span class="cal-split">${calEsc(label)}</span>${pilot ? '<i class="cal-pilot" aria-hidden="true"></i>' : ''}</button>`;
     }
     q('#calGrid').innerHTML = html;
+    // legend for the pilot dots, only on months that have pilot days
+    const monthEnd = `${ui.month}-${calPad(daysIn)}`;
+    const showPilot = pilotMode && CAL_PILOT.dates.start <= monthEnd && CAL_PILOT.dates.end >= first;
+    q('#calPilotKey').hidden = !showPilot;
+    if (showPilot) q('#calPilotKey').innerHTML = `<i class="cal-pilot" aria-hidden="true"></i>${calEsc(CAL_PILOT.name)} · ${calEsc(calShort(CAL_PILOT.dates.start))} – ${calEsc(calShort(CAL_PILOT.dates.end))}`;
     q('#calProject').setAttribute('aria-pressed', String(ui.project));
     // Back to today: shows today's date; faded when the calendar is already on today
     q('#calGoTodayN').textContent = String(Number(today.slice(8)));
@@ -1439,9 +1523,11 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
       body = `<h3 class="cal-d-title">${calEsc(next)}</h3>
         <button class="cta press cal-go" type="button" data-go="${calEsc(next)}"><span class="cta-k">Open ${calEsc(next)}</span><span class="cta-v">${pr ? 'Continue workout' : `first up ${calEsc((exerciseList(routineId, next)[0] || {}).name || next)}`}</span></button>`;
     } else if (projected.has(date)) {
-      body = `<h3 class="cal-d-title">${calEsc(projected.get(date).split)}</h3>`;
+      const p = projected.get(date);
+      const rows = exerciseList(p.routine, p.split).map((e) => `<li><span class="cal-ex">${calEsc(e.name)}</span><span class="cal-ex-v">${calEsc(repsLabel(e))}</span></li>`).join('');
+      body = `<h3 class="cal-d-title">${calEsc(p.split)}</h3><p class="cal-d-routine">${calEsc(ROUTINES[p.routine].name)}</p><ul class="cal-exlist">${rows}</ul>`;
     } else if (date > today) {
-      body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day. Turn on Show upcoming to see its split.' : 'Rest day.'}</p>`;
+      body = `<p class="cal-d-note">${isTrainingDay(date) ? 'Training day.' : 'Rest day.'}</p>`;
     } else {
       body = `<p class="cal-d-note">${isTrainingDay(date) ? 'No workout logged.' : 'Rest day.'}</p>`;
     }
@@ -1805,6 +1891,7 @@ function startApp() {
 
   function routineFor(date) {
     const o = state.settings.routineOverride;
+    if (PILOT && o && o.routine === PILOT.id && !pilotOn(date)) return defaultRoutine(date); // pilot over
     return o && o.date === date && ROUTINES[o.routine] ? o.routine : defaultRoutine(date);
   }
   function resetView() {
@@ -1874,12 +1961,15 @@ function startApp() {
   function renderHeader() {
     const sched = suggestedSplit(state, today);
     const weekend = !isTrainingDay(today);
-    $('dateLabel').textContent = formatLong(today) + (dateOverride ? ' · test date' : '');
+    // the mode lives in the menu now, so say it here when it isn't the default routine
+    $('dateLabel').textContent = formatLong(today) + (view.routine !== DEFAULT_ROUTINE && ROUTINES[view.routine] ? ` · ${ROUTINES[view.routine].short}` : '') + (dateOverride ? ' · test date' : '');
     $('title').textContent = view.split;
     const note = $('dayNote');
     if (weekend) { note.hidden = false; note.textContent = `Rest day. Next up: ${sched}. Any split can be opened.`; }
     else note.hidden = true;
 
+    // Mode (Gym / pilot) is offered only while there is a pilot that hasn't ended
+    document.querySelector('#menu .sheet-mode').hidden = !pilotOn(today) || ROUTINE_IDS.length < 2;
     const seg = $('routineSeg');
     seg.dataset.pos = String(Math.max(0, ROUTINE_IDS.indexOf(view.routine)));
     seg.querySelectorAll('[data-routine]').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.routine === view.routine)));
@@ -1925,10 +2015,8 @@ function startApp() {
   const CHECK_SVG = '<svg class="pill-check" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>';
   const BADGE_SVG = '<svg viewBox="0 0 26 26" aria-hidden="true"><circle class="ring-c" cx="13" cy="13" r="12"/><path class="tick" d="M7.5 13.5l3.6 3.6 7.4-7.6"/></svg>';
 
-  // Card subtitle: reps and weight; once sets are logged at different weights, each set's weight.
-  function weightMeta(ex, w) {
-    return `${repsLabel(ex)} · ${weightsLabel(loggedSetWeights(state, today, view.routine, view.split, ex), w)}`;
-  }
+  // Card subtitle: just the sets and reps (the weight is in the stepper, last time's weights under it).
+  function weightMeta(ex) { return repsLabel(ex); }
 
   // Bottom-left of a weight card: each set's weight from the last time this split was done.
   function prevHTML(ex) {
@@ -1941,7 +2029,7 @@ function startApp() {
   function cardHTML(ex) {
     const sets = getSets(state, today, view.routine, view.split, ex);
     const w = getWeight(state, today, view.routine, view.split, ex);
-    const meta = ex.type === 'weight' ? weightMeta(ex, w) : ex.type === 'bw' ? `${repsLabel(ex)} · BW` : repsLabel(ex);
+    const meta = weightMeta(ex);
     let controls = '';
     if (ex.type === 'weight') {
       controls = `<div class="stepper">
@@ -2051,7 +2139,7 @@ function startApp() {
     const card = document.querySelector(`.card[data-ex="${ex.id}"]`);
     if (!card) return;
     const w = getWeight(state, today, view.routine, view.split, ex);
-    card.querySelector('.card-meta').textContent = weightMeta(ex, w);
+    card.querySelector('.card-meta').textContent = weightMeta(ex);
     const input = card.querySelector('input[data-act="weight"]');
     if (input && document.activeElement !== input) input.value = w;
   }
@@ -2267,6 +2355,9 @@ function startApp() {
     persist();
     view.open = new Map();
     renderAll();
+    if (vol) vol.refresh();
+    if (cal) cal.refresh();
+    setTimeout(closeMenu, reduceMotion.matches ? 0 : 280); // let the switch slide, then show the app in that mode
   });
 
   $('splitTabs').addEventListener('click', (e) => {
