@@ -393,9 +393,14 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 body:is([data-view="volume"], [data-view="calendar"]) :is(.app > .top, #sticky, #dayNote, #doneBanner, #list, .app > .foot, #dock) { display: none !important; }
 body:is([data-view="volume"], [data-view="calendar"]) .app { padding-bottom: calc(var(--sab) + var(--nav-h) + 28px); }
 
-/* back to Workout: rise in like the other two views */
-body.view-in :is(.app > .top, #sticky, #dayNote, #doneBanner, #list) { animation: rise 0.45s var(--spring); }
-@media (prefers-reduced-motion: reduce) { body.view-in :is(.app > .top, #sticky, #dayNote, #doneBanner, #list) { animation: none; } }
+/* switching views (tap or swipe): the new view slides in from its side of Workout | Volume | Calendar */
+.app { touch-action: pan-y; } /* vertical scroll stays native; horizontal drags reach the swipe handler */
+#volCards { touch-action: pan-x pan-y; }
+body[data-enter="next"] :is(#volume, #calendar, .app > .top, #sticky, #dayNote, #doneBanner, #list) { animation: enterNext 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
+body[data-enter="prev"] :is(#volume, #calendar, .app > .top, #sticky, #dayNote, #doneBanner, #list) { animation: enterPrev 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes enterNext { 0% { opacity: 0; transform: translateX(28%); } 100% { opacity: 1; transform: none; } }
+@keyframes enterPrev { 0% { opacity: 0; transform: translateX(-28%); } 100% { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { body[data-enter] :is(#volume, #calendar, .app > .top, #sticky, #dayNote, #doneBanner, #list) { animation: none; } }
 
 /* ---------- Volume view ---------- */
 .vol { animation: rise 0.45s var(--spring); }
@@ -497,7 +502,7 @@ body.view-in :is(.app > .top, #sticky, #dayNote, #doneBanner, #list) { animation
 .cal-bar > #calPrev { justify-self: start; }
 .cal-bar > .cal-bar-end { justify-self: end; }
 .cal-bar .icon-btn svg { fill: none; stroke: var(--white); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cal-bar-end { display: flex; align-items: center; gap: 4px; }
+.cal-bar-end { display: flex; align-items: center; gap: 10px; }
 .cal-go-today svg text { fill: var(--white); stroke: none; font: 700 7.5px/1 var(--display); }
 .cal-go-today.is-here { opacity: 0.4; }
 .cal-month { margin: 0; font: 600 17px/1.2 var(--display); }

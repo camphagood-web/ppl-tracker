@@ -40,6 +40,7 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
   if (!root) return null;
   root.innerHTML = CAL_SKELETON;
   const q = (sel) => root.querySelector(sel);
+  const calReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ui = { shown: false, month: null, selected: null, project: false };
 
   function sessionsByDate(state) {
@@ -138,15 +139,64 @@ export function mountCalendar({ getState, getToday, getRoutine, haptic = () => {
     const go = e.target.closest('[data-go]');
     if (day) { ui.selected = day.dataset.date; haptic(6); render(); }
     else if (go) { haptic(8); openWorkout(go.dataset.go); }
-    else if (e.target.closest('#calPrev') || e.target.closest('#calNext')) {
-      const [y, m] = ui.month.split('-').map(Number);
-      const d = new Date(Date.UTC(y, m - 1 + (e.target.closest('#calPrev') ? -1 : 1), 1));
-      ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
-      haptic(6); render();
-    } else if (e.target.closest('#calGoToday')) {
+    else if (e.target.closest('#calPrev') || e.target.closest('#calNext')) shiftMonth(e.target.closest('#calPrev') ? -1 : 1); else if (e.target.closest('#calGoToday')) {
       const t = getToday(); ui.month = t.slice(0, 7); ui.selected = t; haptic(8); render();
     } else if (e.target.closest('#calProject')) { ui.project = !ui.project; haptic(8); render(); }
   });
+
+  // the month moves by `by`; the new month slides in from the side it came from
+  function shiftMonth(by, fromX = 0) {
+    const [y, m] = ui.month.split('-').map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + by, 1));
+    ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
+    haptic(6); render();
+    const grid = q('#calGrid');
+    if (calReduce.matches) { grid.style.transform = ''; return; }
+    grid.animate([{ transform: `translateX(${by > 0 ? Math.max(60, grid.offsetWidth * 0.5 + fromX) : Math.min(-60, -grid.offsetWidth * 0.5 + fromX)}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }],
+      { duration: 300, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    grid.style.transform = '';
+  }
+
+  // Swipe the month grid like the Volume cards: it follows the finger; let go past ~22% (or flick) for the
+  // next or previous month, otherwise it springs back. The page-level view swipe ignores the grid.
+  (function monthSwipe() {
+    const grid = q('#calGrid');
+    let g = null;
+    grid.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null };
+    });
+    grid.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.mode) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { g.mode = 'x'; try { grid.setPointerCapture(e.pointerId); } catch {} }
+        else if (Math.abs(dy) > 10) { g = null; return; }
+        else return;
+      }
+      g.dx = dx;
+      grid.style.transition = 'none';
+      grid.style.transform = `translateX(${dx}px)`;
+      grid.style.opacity = String(1 - Math.min(0.6, Math.abs(dx) / grid.offsetWidth));
+    });
+    const end = (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const done = g; g = null;
+      if (done.mode !== 'x') return;
+      const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+      window.addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', eat, true), 80);
+      const v = Math.abs(done.dx) / Math.max(1, performance.now() - done.t);
+      grid.style.opacity = '';
+      if (Math.abs(done.dx) > grid.offsetWidth * 0.22 || (v > 0.45 && Math.abs(done.dx) > 40)) { grid.style.transition = ''; shiftMonth(done.dx < 0 ? 1 : -1, done.dx); }
+      else {
+        grid.style.transition = calReduce.matches ? '' : 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+        grid.style.transform = '';
+      }
+    };
+    grid.addEventListener('pointerup', end);
+    grid.addEventListener('pointercancel', (e) => { if (g && e.pointerId === g.id) { g = null; grid.style.transform = ''; grid.style.opacity = ''; } });
+  })();
 
   return {
     show(on) { ui.shown = on; if (on) { ui.month = getToday().slice(0, 7); ui.selected = getToday(); render(); } },

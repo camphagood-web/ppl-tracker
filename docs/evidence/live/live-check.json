@@ -1,6 +1,6 @@
 {
   "url": "https://camphagood-web.github.io/ppl-tracker/",
-  "checkedAt": "2026-12-18T00:34:50.302Z",
+  "checkedAt": "2026-12-18T16:54:12.524Z",
   "passed": 9,
   "total": 9,
   "checks": [
@@ -12,6 +12,7 @@
         "/": 200,
         "index.html": 200,
         "app.js": 200,
+        "firebase.js": 200,
         "app.css": 200,
         "sw.js": 200,
         "manifest.webmanifest": 200,
@@ -41,16 +42,14 @@
     },
     {
       "id": "L-VOLUME",
-      "name": "Volume tab renders hero stats, muscle-group bars and the Logged/Planned toggle",
+      "name": "Volume tab renders hero stats and muscle-group bars as count / target",
       "pass": true,
       "detail": {
         "hero": true,
         "bars": 10,
-        "logged": true,
-        "planned": true,
+        "countOf": true,
         "sets": 0,
-        "lbs": 0,
-        "plannedSelectable": true
+        "lbs": 0
       }
     },
     {

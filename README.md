@@ -47,6 +47,10 @@ The whole workout is in [`workouts.md`](workouts.md): exercises, sets, reps, sta
 - **Timing:** there is no rest timer (use the Watch). The Elapsed stat counts from the start of the workout.
 - **Completion:** when every set is checked, the session is logged and a completion screen offers Share / Copy / Email.
 
+## Moving around
+- **Swipe** left or right anywhere on the page to move between Workout, Volume and Calendar; the page follows your finger and the tab marker slides with it. Tapping a tab does the same.
+- On Volume, swiping the top cards switches This Week / All Time; on Calendar, swiping the month grid changes month. Swipe outside them to change tabs.
+
 ## Volume view
 - **Work done:** pounds moved, hard sets and sessions, for **This Week** (Sunday–Saturday, with a check for each day you trained) or **All Time**; swipe between the two cards.
 - **Weekly goal (This Week):** the pounds your planned week adds up to. That's the workouts finished this week plus the rotation over the remaining training days, every set at its rep target at your current weights. Bodyweight and walks count 0. There's nothing to set: it moves with your plan and your weights.

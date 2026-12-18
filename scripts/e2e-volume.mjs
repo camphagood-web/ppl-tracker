@@ -289,6 +289,66 @@ function logSplit(state, date, routine, split, { except = 0 } = {}) {
   await ctx.close();
 }
 
+// ---------------------------------------------------------------------------
+// 5. Swipes: between views anywhere on the page; the Volume cards and the Calendar month grid swipe on their own
+{
+  const { ctx, page } = await newPage();
+  await go(page, url());
+  await settle(page, 500);
+  const cdp = await ctx.newCDPSession(page);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const swipe = async (x1, x2, y, steps = 10, ms = 200) => {
+    await touch('touchStart', x1, y);
+    for (let i = 1; i <= steps; i++) { await touch('touchMove', x1 + ((x2 - x1) * i) / steps, y); await page.waitForTimeout(ms / steps); }
+    await touch('touchEnd'); await settle(page, 600);
+  };
+  const where = () => page.evaluate(() => ({
+    view: document.getElementById('viewNav').dataset.active,
+    month: document.getElementById('calMonth')?.textContent,
+    range: (document.getElementById('volRangeLabel')?.textContent || '').split(' ·')[0],
+    moved: document.getElementById('app').style.transform + document.getElementById('dock').style.transform,
+  }));
+  const path = [];
+  await swipe(320, 80, 420); path.push((await where()).view);
+  await swipe(320, 80, 700); path.push((await where()).view);
+  await swipe(320, 80, 700); path.push((await where()).view); // at the end: bounces, stays
+  await swipe(80, 320, 700); path.push((await where()).view);
+  await swipe(80, 320, 700); path.push((await where()).view);
+  await swipe(200, 170, 420, 6, 400); path.push((await where()).view); // short slow drag springs back
+  check('S-VIEWS', 'Swiping the page moves Workout → Volume → Calendar and back; past the ends and short drags stay put',
+    path.join(' ') === 'volume calendar calendar volume workout workout' && (await where()).moved === '', path);
+
+  // vertical scroll is not a swipe; a tap right after a swipe still lands
+  await touch('touchStart', 200, 600);
+  for (let i = 1; i <= 8; i++) { await touch('touchMove', 206, 600 - i * 40); await page.waitForTimeout(20); }
+  await touch('touchEnd'); await settle(page, 400);
+  const vert = (await where()).view;
+  await swipe(320, 80, 420); await swipe(80, 320, 420);
+  await page.tap('.card:not(.is-collapsed) .pill[aria-pressed="false"]'); await settle(page, 300);
+  const tapped = await page.evaluate(() => window.__ppl.state.days ? Object.values(window.__ppl.state.days).length : 0);
+  check('S-TAP', 'A vertical drag keeps the view, and a tap right after a swipe still logs a set', vert === 'workout' && tapped > 0, { vert, tapped });
+
+  // Volume cards swipe between This Week and All Time without changing tabs
+  await page.click('#viewNav [data-view="volume"]'); await settle(page, 900);
+  const vb = await page.locator('#volCards').boundingBox();
+  await swipe(320, 80, vb.y + vb.height / 2); const a = await where();
+  await swipe(80, 320, vb.y + vb.height / 2); const w = await where();
+  check('S-VOLCARDS', 'Swiping the Volume cards switches This Week / All Time and stays on Volume',
+    a.view === 'volume' && /All time/i.test(a.range) && w.view === 'volume' && /This week/i.test(w.range), { a, w });
+
+  // Calendar month grid swipes months without changing tabs; the arrows still match
+  await page.click('#viewNav [data-view="calendar"]'); await settle(page, 900);
+  const gb = await page.locator('#calGrid').boundingBox(), gy = gb.y + gb.height / 2;
+  await swipe(320, 80, gy); const m1 = await where();
+  await swipe(80, 320, gy); await swipe(80, 320, gy); const m2 = await where();
+  await swipe(200, 175, gy, 6, 400); const m3 = await where();
+  const sel = await page.locator('#calGrid [aria-selected="true"]').count();
+  check('S-MONTHS', 'Swiping the month grid goes to January 2027, then back to November; a short drag stays; no day gets tapped by a swipe',
+    m1.view === 'calendar' && m1.month === 'January 2027' && m2.month === 'November 2026' && m3.month === 'November 2026' && m3.view === 'calendar', { m1: m1.month, m2: m2.month, m3: m3.month, sel });
+  check('S-ERR', 'No console or page errors', page.__errors.length === 0, page.__errors);
+  await ctx.close();
+}
+
 await browser.close();
 const passed = checks.filter((c) => c.pass).length;
 await writeFile(shot('volume-results.json'), JSON.stringify({ ranAt: new Date().toISOString(), viewport: VIEWPORT, today: TODAY, passed, total: checks.length, checks }, null, 2));

@@ -5,7 +5,7 @@
 .cal-bar > #calPrev { justify-self: start; }
 .cal-bar > .cal-bar-end { justify-self: end; }
 .cal-bar .icon-btn svg { fill: none; stroke: var(--white); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.cal-bar-end { display: flex; align-items: center; gap: 4px; }
+.cal-bar-end { display: flex; align-items: center; gap: 10px; }
 .cal-go-today svg text { fill: var(--white); stroke: none; font: 700 7.5px/1 var(--display); }
 .cal-go-today.is-here { opacity: 0.4; }
 .cal-month { margin: 0; font: 600 17px/1.2 var(--display); }

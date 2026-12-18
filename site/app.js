@@ -1354,6 +1354,7 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
   if (!root) return null;
   root.innerHTML = CAL_SKELETON;
   const q = (sel) => root.querySelector(sel);
+  const calReduce = window.matchMedia('(prefers-reduced-motion: reduce)');
   const ui = { shown: false, month: null, selected: null, project: false };
 
   function sessionsByDate(state) {
@@ -1452,15 +1453,64 @@ function mountCalendar({ getState, getToday, getRoutine, haptic = () => {}, open
     const go = e.target.closest('[data-go]');
     if (day) { ui.selected = day.dataset.date; haptic(6); render(); }
     else if (go) { haptic(8); openWorkout(go.dataset.go); }
-    else if (e.target.closest('#calPrev') || e.target.closest('#calNext')) {
-      const [y, m] = ui.month.split('-').map(Number);
-      const d = new Date(Date.UTC(y, m - 1 + (e.target.closest('#calPrev') ? -1 : 1), 1));
-      ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
-      haptic(6); render();
-    } else if (e.target.closest('#calGoToday')) {
+    else if (e.target.closest('#calPrev') || e.target.closest('#calNext')) shiftMonth(e.target.closest('#calPrev') ? -1 : 1); else if (e.target.closest('#calGoToday')) {
       const t = getToday(); ui.month = t.slice(0, 7); ui.selected = t; haptic(8); render();
     } else if (e.target.closest('#calProject')) { ui.project = !ui.project; haptic(8); render(); }
   });
+
+  // the month moves by `by`; the new month slides in from the side it came from
+  function shiftMonth(by, fromX = 0) {
+    const [y, m] = ui.month.split('-').map(Number);
+    const d = new Date(Date.UTC(y, m - 1 + by, 1));
+    ui.month = `${d.getUTCFullYear()}-${calPad(d.getUTCMonth() + 1)}`;
+    haptic(6); render();
+    const grid = q('#calGrid');
+    if (calReduce.matches) { grid.style.transform = ''; return; }
+    grid.animate([{ transform: `translateX(${by > 0 ? Math.max(60, grid.offsetWidth * 0.5 + fromX) : Math.min(-60, -grid.offsetWidth * 0.5 + fromX)}px)`, opacity: 0.2 }, { transform: 'none', opacity: 1 }],
+      { duration: 300, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' });
+    grid.style.transform = '';
+  }
+
+  // Swipe the month grid like the Volume cards: it follows the finger; let go past ~22% (or flick) for the
+  // next or previous month, otherwise it springs back. The page-level view swipe ignores the grid.
+  (function monthSwipe() {
+    const grid = q('#calGrid');
+    let g = null;
+    grid.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !e.isPrimary) return;
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null };
+    });
+    grid.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.mode) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { g.mode = 'x'; try { grid.setPointerCapture(e.pointerId); } catch {} }
+        else if (Math.abs(dy) > 10) { g = null; return; }
+        else return;
+      }
+      g.dx = dx;
+      grid.style.transition = 'none';
+      grid.style.transform = `translateX(${dx}px)`;
+      grid.style.opacity = String(1 - Math.min(0.6, Math.abs(dx) / grid.offsetWidth));
+    });
+    const end = (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const done = g; g = null;
+      if (done.mode !== 'x') return;
+      const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+      window.addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', eat, true), 80);
+      const v = Math.abs(done.dx) / Math.max(1, performance.now() - done.t);
+      grid.style.opacity = '';
+      if (Math.abs(done.dx) > grid.offsetWidth * 0.22 || (v > 0.45 && Math.abs(done.dx) > 40)) { grid.style.transition = ''; shiftMonth(done.dx < 0 ? 1 : -1, done.dx); }
+      else {
+        grid.style.transition = calReduce.matches ? '' : 'transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1)';
+        grid.style.transform = '';
+      }
+    };
+    grid.addEventListener('pointerup', end);
+    grid.addEventListener('pointercancel', (e) => { if (g && e.pointerId === g.id) { g = null; grid.style.transform = ''; grid.style.opacity = ''; } });
+  })();
 
   return {
     show(on) { ui.shown = on; if (on) { ui.month = getToday().slice(0, 7); ui.selected = getToday(); render(); } },
@@ -2510,6 +2560,7 @@ function startApp() {
   function setView(v, fromUser = true) {
     if (!VIEWS.includes(v)) return;
     const changed = v !== currentView;
+    const dir = VIEWS.indexOf(v) > VIEWS.indexOf(currentView) ? 'next' : 'prev';
     currentView = v;
     document.body.dataset.view = v;
     const nav = $('viewNav');
@@ -2520,11 +2571,66 @@ function startApp() {
     if (vol) vol.show(v === 'volume');
     if (cal) cal.show(v === 'calendar');
     if (v === 'workout' && changed) renderAll();
-    // the same rise-in that Volume and Calendar get, when coming back to the workout
-    document.body.classList.toggle('view-in', v === 'workout' && changed && fromUser);
-    if (changed && fromUser) { haptic(8); window.scrollTo({ top: 0, behavior: 'auto' }); }
+    // the new view slides in from the side it lives on (Workout | Volume | Calendar), for taps and swipes alike
+    if (changed && fromUser) {
+      delete document.body.dataset.enter; void document.body.offsetWidth;
+      document.body.dataset.enter = dir;
+      haptic(8); window.scrollTo({ top: 0, behavior: 'auto' });
+    }
   }
   $('viewNav').addEventListener('click', (e) => { const b = e.target.closest('[data-view]'); if (b) setView(b.dataset.view); });
+
+  // Swipe between views anywhere in the open page: the page follows the finger and the tab marker slides
+  // along; letting go past ~22% of the width (or with a quick flick) switches. Vertical scrolls, the Volume
+  // cards' own swipe, text fields and open sheets are left alone.
+  (function viewSwipe() {
+    const app = $('app'), dock = $('dock'), ink = document.querySelector('#viewNav .views-ink');
+    // the red-button dock moves with the Workout page (left alone while it's tucked away)
+    const movers = () => (currentView === 'workout' && !dock.classList.contains('is-hidden') ? [app, dock] : [app]);
+    const place = (x, tr) => movers().forEach((el) => { el.style.transition = tr; el.style.transform = x ? `translateX(${x}px)` : ''; });
+    const SKIP = '#volCards, #calGrid, input, textarea, select, .sheet-wrap, .overlay';
+    let g = null;
+    const reset = (animate) => {
+      place(0, animate && !reduceMotion.matches ? 'transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1)' : '');
+      ink.style.transform = ''; ink.style.transition = '';
+      setTimeout(() => { app.style.transition = ''; dock.style.transition = ''; }, 340);
+    };
+    app.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0 || !e.isPrimary || e.target.closest(SKIP)) return;
+      if (e.clientX < 16 || e.clientX > window.innerWidth - 16) return; // leave the screen edges to iOS
+      g = { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now(), dx: 0, mode: null };
+    });
+    app.addEventListener('pointermove', (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const dx = e.clientX - g.x, dy = e.clientY - g.y;
+      if (!g.mode) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.4) { g.mode = 'x'; try { app.setPointerCapture(e.pointerId); } catch {} }
+        else if (Math.abs(dy) > 10) { g = null; return; }
+        else return;
+      }
+      const i = VIEWS.indexOf(currentView), target = VIEWS[i + (dx < 0 ? 1 : -1)];
+      g.dx = dx; g.target = target;
+      const w = window.innerWidth, shown = target ? dx * 0.6 : dx * 0.18; // rubber-band past the ends
+      place(shown, 'none');
+      ink.style.transition = 'none';
+      ink.style.transform = `translateX(${(i - (target ? dx / w : dx / w / 4)) * 100}%)`;
+    });
+    const end = (e) => {
+      if (!g || e.pointerId !== g.id) return;
+      const done = g; g = null;
+      if (done.mode !== 'x') return;
+      const v = Math.abs(done.dx) / Math.max(1, performance.now() - done.t);
+      const go = done.target && (Math.abs(done.dx) > window.innerWidth * 0.22 || (v > 0.45 && Math.abs(done.dx) > 40));
+      // the drag shouldn't also click whatever it started on
+      const eat = (c) => { c.stopPropagation(); c.preventDefault(); };
+      window.addEventListener('click', eat, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', eat, true), 80); // only the click that ends this drag
+      if (go) { place(0, ''); dock.style.transition = ''; ink.style.transform = ''; ink.style.transition = ''; setView(done.target); }
+      else reset(true);
+    };
+    app.addEventListener('pointerup', end);
+    app.addEventListener('pointercancel', (e) => { if (g && e.pointerId === g.id) { g = null; reset(true); } });
+  })();
   setView('workout', false);
 
   // test hook (read-only snapshot)

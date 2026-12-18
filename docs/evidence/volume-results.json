@@ -1,12 +1,12 @@
 {
-  "ranAt": "2026-12-18T16:50:08.619Z",
+  "ranAt": "2026-12-18T17:36:01.541Z",
   "viewport": {
     "width": 393,
     "height": 852
   },
   "today": "2026-12-17",
-  "passed": 33,
-  "total": 33,
+  "passed": 38,
+  "total": 38,
   "checks": [
     {
       "id": "V-DEFAULT",
@@ -187,7 +187,7 @@
         "label": "Push",
         "title": "Push",
         "stats": [
-          "1550m",
+          "1596m",
           "21",
           "13,320"
         ],
@@ -378,6 +378,64 @@
     },
     {
       "id": "V-ERR4",
+      "name": "No console or page errors",
+      "pass": true,
+      "detail": []
+    },
+    {
+      "id": "S-VIEWS",
+      "name": "Swiping the page moves Workout → Volume → Calendar and back; past the ends and short drags stay put",
+      "pass": true,
+      "detail": [
+        "volume",
+        "calendar",
+        "calendar",
+        "volume",
+        "workout",
+        "workout"
+      ]
+    },
+    {
+      "id": "S-TAP",
+      "name": "A vertical drag keeps the view, and a tap right after a swipe still logs a set",
+      "pass": true,
+      "detail": {
+        "vert": "workout",
+        "tapped": 1
+      }
+    },
+    {
+      "id": "S-VOLCARDS",
+      "name": "Swiping the Volume cards switches This Week / All Time and stays on Volume",
+      "pass": true,
+      "detail": {
+        "a": {
+          "view": "volume",
+          "month": "December 2026",
+          "range": "All time",
+          "moved": ""
+        },
+        "w": {
+          "view": "volume",
+          "month": "December 2026",
+          "range": "This week",
+          "moved": ""
+        }
+      }
+    },
+    {
+      "id": "S-MONTHS",
+      "name": "Swiping the month grid goes to January 2027, then back to November; a short drag stays; no day gets tapped by a swipe",
+      "pass": true,
+      "detail": {
+        "m1": "January 2027",
+        "m2": "November 2026",
+        "m3": "November 2026",
+        "sel": 0
+      }
+    },
+    {
+      "id": "S-ERR",
       "name": "No console or page errors",
       "pass": true,
       "detail": []
